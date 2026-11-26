@@ -1,0 +1,2352 @@
+# Big Data Analytics — mavzular, g'oyalar va hisob-kitoblar
+
+Bu qo'llanma 1–11-hafta ma'ruzalari asosida yozilgan (8-hafta fayli papkada yo'q). Har bir mavzu bir xil tartibda tushuntiriladi:
+
+- **G'oya** — oddiy tilda, misol yoki o'xshatish bilan.
+- **Rasm** — jarayonni ko'z bilan ko'rish uchun.
+- **Formula va hisob** — qadamma-qadam, raqamlar kompyuterda tekshirilgan.
+- **Real hayotda** — bu usul qayerda ishlatiladi.
+- **Imtihon maslahati** — ko'p uchraydigan xatolar.
+
+**Baholash:** Midterm 48%, Final 50%, 2 ta uy vazifasi 2%. Imtihondagi hisob masalalari eng muhim qism.
+
+**Mundarija**
+
+1. Big Data va Cloud Computing
+2. MapReduce (Word Count, Combine, Inverted Index, PageRank, Matritsa)
+3. Hadoop (HDFS, JobTracker, Partitioner)
+4. Collaborative Filtering va Jaccard o'xshashligi
+5. K-means klasterlash va Silhouette
+6. Data Mining turlari
+7. Frequent Patterns va Apriori
+8. Klassifikatsiya asoslari
+9. Decision Tree va Information Gain
+10. Modelni baholash (Confusion matrix, Precision, Recall, F1)
+11. Ensemble: Bagging, Boosting, AdaBoost
+12. Neyron tarmoqlar, Least Squares, Gradient Descent
+13. Back Propagation (to'liq ishlangan misollar)
+14. Imtihon uchun formulalar ro'yxati
+15. Mashq masalalar (javoblari bilan)
+
+---
+
+## 1. Big Data va Cloud Computing (1-hafta)
+
+### G'oya
+"Big Data" — bitta kompyuter saqlay olmaydigan yoki o'z vaqtida qayta ishlay olmaydigan darajada katta ma'lumot. Masalan, telefon operatorida har bir qo'ng'iroq, SMS va internet sessiyasi yozuv qoldiradi: kuniga milliardlab qator. Bunday hajmni bitta serverda tahlil qilib bo'lmaydi. Ish ko'p kompyuterga bo'lib beriladi.
+
+Slayddagi JSON yozuvi aynan shunday qo'ng'iroq yozuvi:
+```
+{"S_id": "xx", "R_id": "yy", "S_time": "20201010150021", "E_time": "20201010150313",
+ "S_cid": "aa", "R_cid": "bb"}
+```
+`S_id` — qo'ng'iroq qilgan, `R_id` — qabul qilgan, `S_time`/`E_time` — boshlanish va tugash vaqti (2020-10-10 15:00:21 → 15:03:13, ya'ni 2 daqiqa 52 soniya), `S_cid`/`R_cid` — ikkala tomon ulangan bazaviy stansiyalar. Bazaviy stansiya odamning taxminiy joylashuvini bildiradi.
+
+### Ma'ruzadagi real misol: Seuldagi tungi avtobus
+Telefon operatori ma'lumotidan har bir hudud uchun **"tunda shu hududda turgan odamlar soni − shu hududda yashovchilar soni"** hisoblangan. Farq katta bo'lsa, u yerda tunda ko'p odam bor, lekin ular u yerda yashamaydi. Demak ular uyga qaytishi kerak. Tungi avtobus marshruti shu nuqtalardan o'tadigan qilib qayta chizilgan. Ma'lumot to'g'ridan-to'g'ri shahar xizmatini yaxshilagan.
+
+### Big Data tahlili jarayoni
+
+![Big Data tahlili jarayoni](figures/f01_pipeline.svg)
+
+Bosqichlar bir-biriga bog'liq. Masalan, algoritm yomon natija bersa, ko'pincha muammo o'zgaruvchilarni noto'g'ri tanlashda bo'ladi va orqaga qaytish kerak. Shuning uchun jarayon **sinov-xato (trial & error)** bilan takrorlanadi.
+
+### Cloud Computing
+Katta hisoblash quvvati va xotira talab qiladigan ishlar shaxsiy kompyuterda emas, markaziy serverlarda (bulutda) bajariladi.
+
+**Google nega o'z tizimini qurdi?**
+- Web hajmi har yili kamida 2 barobar o'sadi. Butun Web'ni qidirish uchun indekslash kerak.
+- Tijoriy ma'lumotlar bazasi (DBMS) faqat ma'lum chegaragacha kengayadi, juda qimmat. Kuchi yetmasa, yangi, yanada qimmat server sotib olish kerak.
+- Google qimmat super-server o'rniga minglab **arzon oddiy kompyuter (commodity PC)** ishlatgan: 2006-yilda ~450 000 PC, 2008-yilda 200+ klaster (har birida 1000–5000 PC), 2009-yilda 50 milliard sahifa indekslangan. Bu Yahoo'ga nisbatan ancha arzon bo'lgan.
+
+**Uchta asosiy muammo va yechim:**
+
+| Muammo | Ma'nosi | Google yechimi |
+|---|---|---|
+| Transparency | Taqsimlangan dastur yozish juda qiyin | MapReduce: dasturchi faqat Map va Reduce yozadi |
+| Fault tolerance | Minglab arzon kompyuterda doim nimadir buziladi | GFS ma'lumotni nusxalaydi, vazifa qayta ishga tushadi |
+| Scalability | Ko'proq ma'lumot = ko'proq qurilma | Shunchaki yangi arzon PC qo'shiladi |
+
+**Google steki:** Linux → GFS (fayl tizimi) → BigTable (taqsimlangan DB) → MapReduce.
+**Hadoop steki (ochiq kodli nusxa):** Linux → HDFS → HBase → MapReduce → Hive (SQL), Pig.
+
+> **Real hayotda:** Bugun bu g'oya Amazon Web Services, Google Cloud, Microsoft Azure kabi bulut xizmatlariga aylangan. Kompaniya o'z serverini sotib olmay, kerakli soat davomida mingta kompyuterni ijaraga oladi.
+
+---
+
+## 2. MapReduce
+
+### G'oya
+O'xshatish: kutubxonadagi 1 million kitobda har bir so'z necha marta uchrashini sanash kerak. Bitta odam yillab sanaydi. Lekin 1000 odamga kitoblarni bo'lib bersak (**Map**), har biri o'z qismini sanaydi. Keyin "a" harfi bilan boshlanadigan so'zlar natijasini bir kishi, "b" harfidagilarni boshqa kishi yig'adi (**Shuffle**), va ular yakuniy sonni chiqaradi (**Reduce**).
+
+Hamma narsa **(kalit, qiymat)** juftligi ko'rinishida ishlaydi:
+```
+Map:     (K_in, V_in)              →  list(K_inter, V_inter)
+Reduce:  (K_inter, list(V_inter))  →  list(K_out, V_out)
+```
+Bosqichlar: **Input → Map → Shuffle & Sort → Reduce → Output**. Dasturchi faqat Map va Reduce funksiyasini yozadi. Taqsimlash, tarmoq, nosozlik va yuklamani muvozanatlash Hadoop zimmasida.
+
+### 2.1 Word Count (so'z sanash)
+
+![MapReduce Word Count](figures/f02_wordcount.svg)
+
+Kirish: 3 ta qator (har biri alohida Mapper'ga boradi)
+```
+"the quick brown fox"
+"the fox ate the mouse"
+"how now brown cow"
+```
+**1-qadam: Map** — har bir so'z uchun (so'z, 1):
+```
+Mapper1: (the,1) (quick,1) (brown,1) (fox,1)
+Mapper2: (the,1) (fox,1) (ate,1) (the,1) (mouse,1)
+Mapper3: (how,1) (now,1) (brown,1) (cow,1)
+```
+**2-qadam: Shuffle & Sort** — bir xil kalitlar yig'iladi:
+```
+the → [1, 1, 1]    brown → [1, 1]    fox → [1, 1]
+quick → [1], ate → [1], mouse → [1], how → [1], now → [1], cow → [1]
+```
+**3-qadam: Reduce** — ro'yxat qo'shiladi:
+```
+the=3, brown=2, fox=2, quick=1, ate=1, mouse=1, how=1, now=1, cow=1
+```
+Java kodida `map()` har bir token uchun `out.collect(word, ONE)` chaqiradi. `reduce()` esa `sum += values.next()` qilib, `(key, sum)` chiqaradi. `main()` dagi `setCombinerClass(ReduceClass)` — Reducer Combiner sifatida ham ishlatiladi degani.
+
+### 2.2 Combine funksiyasi
+Combine — **har bir mashinaning ichida**, ma'lumot tarmoqqa chiqmasdan oldin ishlaydigan "kichik Reduce". Uning maqsadi Map natijasini kichraytirish va tarmoq orqali uzatish (shuffle) xarajatini kamaytirish.
+
+**Slayddagi misol:**
+- 1-mashina: "Financial, IMF, Economics, Crisis" va "Financial, IMF, Crisis" → Map **7 juftlik** chiqaradi → Combine: Financial 2, IMF 2, Economics 1, Crisis 2 → **4 juftlik**.
+- 2-mashina: "Economics, Harry", "Financial, Harry, Potter, Film", "Crisis, Harry, Potter" → **9 juftlik** → Combine: Economics 1, Harry 3, Financial 1, Potter 2, Film 1, Crisis 1 → **6 juftlik**.
+- Reduce oldidan har bir kalit uchun ro'yxat tuziladi: Financial → [2, 1], Crisis → [2, 1]...
+- Reduce natijasi: Financial 3, Crisis 3, Harry 3, IMF 2, Potter 2, Economics 2, Film 1.
+
+![Combine samarasi](figures/f03_combine.svg)
+
+Tarmoq orqali 16 o'rniga 10 juftlik ketdi: (16 − 10)/16 = 37.5% kam. Real ma'lumotda "the" so'zi bitta mashinada million marta uchrashi mumkin. Combine'siz million juftlik, Combine bilan bitta juftlik yuboriladi.
+
+> **Imtihon maslahati:** Combine faqat assotsiativ va kommutativ amallarda (yig'indi, maksimum, minimum) to'g'ri ishlaydi. O'rtacha qiymatni to'g'ridan-to'g'ri combine qilib bo'lmaydi: avg(avg(1,2), avg(3)) = avg(1.5, 3) = 2.25, lekin to'g'ri javob avg(1,2,3) = 2. Buning uchun (yig'indi, son) juftligi yuboriladi.
+
+### 2.3 Inverted Index (teskari indeks)
+Maqsad: har bir so'z qaysi fayllarda borligini topish. Kitob oxiridagi "Predmet ko'rsatkichi" xuddi shunday ishlaydi.
+```
+Map:     har bir so'z uchun → (so'z, fayl_nomi)
+Combine: har bir so'z uchun fayl nomlarini takrorlanmas qilish
+Reduce:  (so'z, [fayllar]) → (so'z, tartiblangan fayllar)
+```
+H.txt = "to be or not to be", S.txt = "be not afraid of greatness":
+```
+be → (H.txt, S.txt)    not → (H.txt, S.txt)    to → (H.txt)    or → (H.txt)
+afraid → (S.txt)       of → (S.txt)            greatness → (S.txt)
+```
+> **Real hayotda:** Google'da "big data" deb qidirsangiz, Google barcha sahifalarni qayta o'qimaydi. U oldindan tuzilgan teskari indeksdan "big" va "data" so'zlari bor sahifalar ro'yxatini oladi va kesishmasini topadi. Shuning uchun javob soniyaning ulushida keladi.
+
+### 2.4 Google PageRank
+
+**G'oya:** muhim sahifaga ko'p muhim sahifa link beradi. Bu ilmiy maqolalarga o'xshaydi: ko'p iqtibos olgan maqola muhim, nufuzli maqoladan olingan iqtibos esa yanada qimmatli.
+
+**Formula:**
+```
+r_i = d · Σ (r_j / c_j)  +  (1 − d) · 1/|D|
+         p_j ∈ I(p_i)
+```
+- `r_i` — i-sahifaning PageRank'i
+- `I(p_i)` — i-sahifaga link beradigan sahifalar
+- `c_j` — j-sahifadan chiqadigan linklar soni (sahifa o'z "ovozini" linklari o'rtasida teng bo'ladi)
+- `|D|` — jami sahifalar soni
+- `d` — damping factor (odatda 0.85)
+
+**Random Surfer Model:** foydalanuvchi tasodifan linklarni bosib yuradi. 85% ehtimol bilan joriy sahifadagi linkni bosadi, 15% ehtimol bilan zerikib, tasodifiy sahifaga sakraydi. PageRank = uzoq vaqtdan keyin foydalanuvchining shu sahifada bo'lish ehtimoli. Shuning uchun barcha PageRank'lar yig'indisi 1 ga teng.
+
+**MapReduce'da:**
+- **Map:** har bir sahifa o'z PageRank'ini chiquvchi linklariga teng bo'lib tarqatadi: `(qo'shni, r_j / c_j)`.
+- **Reduce:** har bir sahifa o'ziga kelgan ulushlarni yig'adi va formulani qo'llaydi.
+- Natija o'zgarmay qolguncha (convergence) takrorlanadi.
+
+**Ishlangan misol** (slaydda raqamli misol yo'q, shuning uchun men tuzdim).
+3 ta sahifa: A → B, A → C, B → C, C → A. d = 0.85, |D| = 3.
+Chiquvchi linklar: c_A = 2, c_B = 1, c_C = 1. Boshlanishda hammasi teng: 1/3 ≈ 0.3333.
+`(1 − d)/|D| = 0.15/3 = 0.05`
+
+**1-iteratsiya:**
+```
+A ga faqat C link beradi (c_C = 1):
+r_A = 0.05 + 0.85 · (0.3333/1)              = 0.05 + 0.2833 = 0.3333
+B ga faqat A link beradi (c_A = 2):
+r_B = 0.05 + 0.85 · (0.3333/2)              = 0.05 + 0.1417 = 0.1917
+C ga A (c_A = 2) va B (c_B = 1) link beradi:
+r_C = 0.05 + 0.85 · (0.3333/2 + 0.3333/1)   = 0.05 + 0.4250 = 0.4750
+```
+Tekshirish: 0.3333 + 0.1917 + 0.4750 = 1.0 ✓
+
+**2-iteratsiya** (1-iteratsiya natijalari ishlatiladi):
+```
+r_A = 0.05 + 0.85 · 0.4750                  = 0.4538
+r_B = 0.05 + 0.85 · (0.3333/2)              = 0.1917
+r_C = 0.05 + 0.85 · (0.3333/2 + 0.1917)     = 0.3546
+```
+
+![PageRank misoli](figures/f04_pagerank.svg)
+
+Grafikdan ko'rinadiki, birinchi iteratsiyalarda qiymatlar tebranadi, ~10 iteratsiyadan keyin barqarorlashadi: **A ≈ 0.388, B ≈ 0.215, C ≈ 0.397**. B eng past, chunki unga faqat A ning yarim ovozi keladi. C ikki manbadan ovoz oladi va eng yuqori.
+
+> **Real hayotda:** PageRank Google qidiruvining dastlabki asosi bo'lgan (Brin va Page, 1998). Xuddi shu g'oya boshqa joylarda ham ishlatiladi: ijtimoiy tarmoqda ta'sirli odamlarni topish, ilmiy maqolalarni reytinglash, bank tranzaksiyalari tarmog'ida shubhali "markaz" hisoblarni aniqlash.
+
+### 2.5 Matritsalar bilan MapReduce
+
+**Qo'shish (A + B):**
+```
+Map:    kirish <A|B, i, j, qiymat>   →  chiqish <key=(i,j), value=A_ij yoki B_ij>
+Reduce: kirish <(i,j), [A_ij, B_ij]> →  chiqish <(i,j), A_ij + B_ij>
+```
+
+**Ko'paytirish (A: n×l, B: l×m)** — slayddagi bo'sh joylar javobi. Formula: C_ik = Σ_j A_ij · B_jk.
+```
+Map:
+  A_ij uchun: k = 1..m bo'yicha → <key=(i,k), value=(A, j, A_ij)>
+  B_jk uchun: i = 1..n bo'yicha → <key=(i,k), value=(B, j, B_jk)>
+Reduce:
+  kirish <(i,k), qiymatlar ro'yxati>
+  bir xil j li A va B qiymatlarini juftlab ko'paytirib, yig'adi
+  chiqish <key=(i,k), value = Σ_j A_ij · B_jk>
+```
+Nima uchun A_ij m marta yuboriladi? Chunki A ning i-qatoridagi element natija C ning i-qatoridagi **barcha** m ta katakni hisoblashda kerak.
+
+Misol: A = [[1,2],[3,4]], B = [[5,6],[7,8]].
+- Kalit (1,1) Reducer'ga keladi: (A,1,1), (A,2,2), (B,1,5), (B,2,7) → j=1: 1·5, j=2: 2·7 → 5 + 14 = **19**.
+- Kalit (2,2): (A,1,3), (A,2,4), (B,1,6), (B,2,8) → 3·6 + 4·8 = **50**.
+
+---
+
+## 3. Hadoop (2-hafta)
+
+### HDFS (Hadoop Distributed File System)
+- Fayl **128 MB** lik bloklarga bo'linadi.
+- Har bir blok odatda **3 nusxada** turli DataNode'larda saqlanadi.
+- **NameNode** — metadata saqlaydi: fayl nomlari va bloklar qayerda. Odatda zaxira NameNode ham bo'ladi.
+- Katta fayllar va ketma-ket o'qish uchun optimallashtirilgan.
+- **Append-only:** faylga faqat oxiridan qo'shish mumkin, o'rtasini o'zgartirib bo'lmaydi.
+
+![HDFS bloklar taqsimoti](figures/f05_hdfs.svg)
+
+Rasmda B1 blokining 3 ta nusxasi to'q ko'k rangda: DataNode 1, 2 va 4 da. Agar DataNode 2 buzilsa, B1 baribir DN1 va DN4 dan o'qiladi. NameNode yo'qolgan nusxani boshqa tugunga avtomatik ko'chiradi.
+
+**Hisob misoli:**
+```
+1 GB = 1024 MB fayl:
+  Bloklar soni      = 1024 / 128 = 8 ta blok
+  Nusxalar bilan    = 8 × 3      = 24 ta blok nusxasi
+  Diskda egallagani = 1 GB × 3   = 3 GB
+
+1000 MB fayl:
+  1000 / 128 = 7.8 → 8 ta blok (yuqoriga yaxlitlanadi; oxirgisi 104 MB)
+  HDFS oxirgi blok uchun to'liq 128 MB emas, faqat 104 MB joy egallaydi
+```
+
+### MapReduce bajarilishi (Master/Slave)
+- **JobTracker** (Master node) — ishni qabul qiladi va vazifalarni tarqatadi.
+- **TaskTracker** (Slave node) — vazifani (task instance) bajaradi.
+- **Data locality:** Mapper ma'lumot bloki turgan tugunga (yoki o'sha rack'ka) qo'yiladi. Ma'lumotni kodga emas, kodni ma'lumotga olib boriladi, chunki kod kilobaytlar, ma'lumot esa gigabaytlar.
+- Mapper natijasini lokal diskka saqlaydi, keyin Reducer'larga yuboradi. Reducer buzilsa, Map'ni qayta bajarmasdan ish tiklanadi.
+
+**Nosozliklar bilan ishlash:**
+- Task buzilsa → boshqa tugunda qayta ishga tushiriladi.
+- Node buzilsa → undagi vazifalar va u bajargan barcha Map'lar boshqa tugunlarda qayta bajariladi.
+- Node sekin ishlasa → shu vazifani boshqa tugun ham bajaradi, tezroq tugatganining natijasi olinadi (**speculative execution**).
+
+**Job Distribution:** dastur `.jar` fayl va XML konfiguratsiya sifatida HDFS'ga qo'yiladi, TaskTracker'lar kodni o'sha yerdan oladi.
+**Reporter:** Mapper/Reducer jarayon holatini va hisoblagichlarni xabar qiladi yoki "tirikman" deb signal beradi.
+
+### Partitioner
+Map natijasidagi qaysi kalit qaysi Reducer'ga borishini hal qiladi.
+```
+int getPartition(key, val, numPartitions)
+HashPartitioner (standart): partition = key.hashCode() mod numPartitions
+```
+Misol: 3 ta Reducer, `hash("fox") = 17` → 17 mod 3 = **2** → 2-Reducer. Bir xil kalit doim bir xil Reducer'ga tushadi. Shuning uchun "fox" ning barcha 1 lari bitta joyda yig'iladi.
+
+### Hadoop ekotizimi
+- **Pig** (Yahoo) — parallel dasturlash tili.
+- **HBase** (Powerset) — yarim strukturali ma'lumot uchun jadval.
+- **Hive** (Facebook) — SQL'ga o'xshash so'rov tili. Analitik Java yozmay, SQL bilan MapReduce ishga tushiradi.
+
+> **Real hayotda:** Yahoo va Facebook Hadoop'ni minglab serverli klasterlarda log va foydalanuvchi faolligi tahlili uchun ishlatgan. Pig va Hive aynan shu kompaniyalarda ichki ehtiyoj uchun yaratilgan. Bugun ko'p hollarda Spark ishlatiladi: u xuddi shu g'oyani ma'lumotni xotirada saqlab, ancha tezroq bajaradi.
+
+---
+
+## 4. Collaborative Filtering va Jaccard o'xshashligi
+
+### G'oya
+"Senga o'xshagan odamlar yana nimani yoqtirgan?" Do'stingiz bilan bir xil 10 ta filmni yoqtirgan bo'lsangiz, u ko'rgan 11-filmni siz ham yoqtirishingiz ehtimoli katta. Algoritm filmning janri yoki aktyorini bilmaydi. U faqat odamlarning xulq-atvoriga qaraydi.
+
+**Jaccard o'xshashligi:**
+```
+Jaccard(Ci, Cj) = |Ci ∩ Cj| / |Ci ∪ Cj|
+```
+Ikkalasida bor elementlar soni, bo'lingan kamida bittasida bor elementlar soniga. Qiymat 0 (umumiy narsa yo'q) va 1 (to'liq bir xil) orasida bo'ladi.
+
+### Ishlangan misol (slayddagi)
+```
+            M1 M2 M3 M4      to'plam ko'rinishida
+Customer1: { 0, 1, 0, 1 }  → {M2, M4}
+Customer2: { 1, 0, 1, 0 }  → {M1, M3}
+Customer3: { 1, 1, 0, 0 }  → {M1, M2}
+Customer4: { 1, 1, 0, 1 }  → {M1, M2, M4}
+```
+**Barcha juftliklar:**
+```
+J(C1,C2): ∩ = {}         ∪ = {M1,M2,M3,M4}  → 0/4 = 0
+J(C1,C3): ∩ = {M2}       ∪ = {M1,M2,M4}     → 1/3 = 0.33
+J(C1,C4): ∩ = {M2,M4}    ∪ = {M1,M2,M4}     → 2/3 = 0.67  ← C1 uchun eng yuqori
+J(C2,C3): ∩ = {M1}       ∪ = {M1,M2,M3}     → 1/3 = 0.33
+J(C2,C4): ∩ = {M1}       ∪ = {M1,M2,M3,M4}  → 1/4 = 0.25
+J(C3,C4): ∩ = {M1,M2}    ∪ = {M1,M2,M4}     → 2/3 = 0.67
+```
+
+![Jaccard o'xshashlik matritsasi](figures/f06_jaccard.svg)
+
+**Tavsiya:** C1 ga eng o'xshash odam C4 (0.67). C4 ko'rgan, lekin C1 ko'rmagan film = **M1**. Demak C1 ga M1 tavsiya qilinadi.
+
+**Item-based (film bo'yicha) usul:** ustunlarni olamiz.
+```
+Movie1: {0,1,1,1} → {C2,C3,C4}
+Movie2: {1,0,1,1} → {C1,C3,C4}
+Movie3: {0,1,0,0} → {C2}
+Movie4: {1,0,0,1} → {C1,C4}
+J(M1,M2) = |{C3,C4}| / |{C1,C2,C3,C4}| = 2/4 = 0.5
+J(M2,M4) = |{C1,C4}| / |{C1,C3,C4}|    = 2/3 = 0.67
+```
+M2 ni ko'rgan odamga M4 tavsiya qilish mantiqli.
+
+> **Real hayotda:**
+> - **Amazon** "Bu mahsulotni olganlar quyidagilarni ham olgan" bo'limi item-based collaborative filtering'ga asoslangan.
+> - **Netflix** 2006–2009-yillarda tavsiya algoritmini 10% yaxshilagan jamoaga 1 million dollar mukofot (Netflix Prize) e'lon qilgan.
+> - **Spotify, YouTube** ham "sizga o'xshash tinglovchilar" g'oyasidan foydalanadi.
+
+**Ma'ruzadagi namuna loyiha (vaucherlar):** shaharda 5 ta joy tanlangan. 1-guruhga shu joylarga mashinada boradiganlar kirgan. 2-guruhga shu joylarda yashaydigan yoki tez-tez boradiganlar kirgan (segment). 2-guruhning javob darajasi **3 barobar** yuqori bo'lgan. Xulosa: odamning bitta harakati emas, uning doimiy xulq-atvori yaxshiroq bashorat beradi.
+
+---
+
+## 5. K-means klasterlash (2–3-hafta)
+
+### G'oya
+Maktab hovlisida 100 ta o'quvchi tasodifiy turibdi. 2 ta guruhga bo'lish kerak. Ikki joyga bayroq qo'yamiz. Har bir o'quvchi eng yaqin bayroqqa boradi. Keyin har bir bayroqni o'z guruhining o'rtasiga ko'chiramiz. O'quvchilar yana eng yaqin bayroqqa boradi. Hech kim joyini o'zgartirmaguncha davom etamiz. K-means aynan shu.
+
+### Algoritm
+1. Obyektlarni k ta bo'sh bo'lmagan guruhga bo'lish (yoki k ta markazni tasodifiy tanlash).
+2. Har bir klasterning markazini (centroid = o'rtacha nuqta) hisoblash.
+3. Har bir obyektni eng yaqin markazli klasterga o'tkazish.
+4. O'zgarish bo'lmasa to'xtash, aks holda 2-qadamga qaytish.
+
+Natija boshlang'ich bo'linishga bog'liq, shuning uchun algoritm bir necha marta ishga tushiriladi va eng yaxshi natija tanlanadi.
+
+```
+Markaz:            (x lar yig'indisi / n,  y lar yig'indisi / n)
+Masofa (Evklid):   d = √((x1 − x2)² + (y1 − y2)²)
+```
+
+### To'liq ishlangan misol (K = 2) — slayddagi
+
+![K-means qadamlari](figures/f07_kmeans.svg)
+
+Nuqtalar: (1,1), (2,1), (1,2), (5,5), (6,5), (5,6), (7,7)
+
+**0-qadam: tasodifiy bo'linish**
+```
+Class A = {(1,1), (1,2), (5,5)}
+Class B = {(2,1), (6,5), (5,6), (7,7)}
+```
+**1-qadam: markazlar**
+```
+Markaz A = ((1+1+5)/3, (1+2+5)/3)       = (7/3, 8/3)   ≈ (2.33, 2.67)
+Markaz B = ((2+6+5+7)/4, (1+5+6+7)/4)   = (20/4, 19/4) = (5, 4.75)
+```
+Diqqat: tasodifiy bo'linish yomon. A ning markazi ikki guruh o'rtasida qolgan.
+
+**2-qadam: har bir nuqtani eng yaqin markazga biriktirish**
+```
+Nuqta    A (2.33, 2.67) gacha                    B (5, 4.75) gacha               Klass
+(1,1)    √(1.33² + 1.67²) = √(1.78+2.78) = 2.13  √(4² + 3.75²)  = 5.48           A
+(2,1)    √(0.33² + 1.67²) = 1.70                 √(3² + 3.75²)  = 4.80           A
+(1,2)    √(1.33² + 0.67²) = 1.49                 √(4² + 2.75²)  = 4.85           A
+(5,5)    √(2.67² + 2.33²) = 3.54                 √(0² + 0.25²)  = 0.25           B
+(6,5)    4.35                                    √(1² + 0.25²)  = 1.03           B
+(5,6)    4.27                                    √(0² + 1.25²)  = 1.25           B
+(7,7)    6.37                                    √(2² + 2.25²)  = 3.01           B
+```
+Yangi bo'linish: A = {(1,1), (2,1), (1,2)}, B = {(5,5), (6,5), (5,6), (7,7)}
+
+**3-qadam: markazlarni yangilash**
+```
+Markaz A = ((1+2+1)/3, (1+1+2)/3)       = (4/3, 4/3)   ≈ (1.33, 1.33)
+Markaz B = ((5+6+5+7)/4, (5+5+6+7)/4)   = (23/4, 23/4) = (5.75, 5.75)
+```
+**4-qadam: yana biriktirish**
+```
+(1,1)  A: 0.47   B: 6.72   → A        (5,5)  A: 5.19   B: 1.06   → B
+(2,1)  A: 0.75   B: 6.05   → A        (6,5)  A: 5.93   B: 0.79   → B
+(1,2)  A: 0.75   B: 6.05   → A        (5,6)  A: 5.93   B: 0.79   → B
+                                      (7,7)  A: 8.01   B: 1.77   → B
+```
+Hech narsa o'zgarmadi → **STOP**.
+**Yakuniy natija:** A = {(1,1),(2,1),(1,2)}, markaz (4/3, 4/3); B = {(5,5),(6,5),(5,6),(7,7)}, markaz (23/4, 23/4).
+
+> **Imtihon maslahati:** Taqqoslash uchun kvadrat ildiz olish shart emas, masofa kvadrati (d²) yetarli. Masalan (5,5) uchun: A gacha d² = 2.67² + 2.33² = 12.6, B gacha d² = 0.0625. B yaqinroq.
+
+### K-means MapReduce'da
+```
+Map:
+  kirish: bitta nuqta p; k ta markaz hamma Map'larga yuboriladi (broadcast)
+  chiqish: <eng yaqin markaz c_i, (p, d)>     (d = c_i va p orasidagi masofa kvadrati)
+Reduce:
+  kirish:  <c_i, [(p,d)₁, ..., (p,d)ₙ]>
+  chiqish: <c_i, (Σp)/n>    ← yangi markaz
+           <"SSD", Σd>      ← xatolik yig'indisi (Sum of Squared Distances)
+Markazlar o'zgarmay qolguncha takrorlanadi.
+```
+Markazlar soni kichik (k ta), shuning uchun ularni har bir Mapper'ga yuborish arzon. Nuqtalar esa milliardlab bo'lishi mumkin, ular joyidan qimirlamaydi.
+
+### Silhouette Score (klasterlash sifati)
+```
+s = (n − i) / max(n, i)
+n = eng yaqin BOSHQA klasterdagi nuqtalargacha o'rtacha masofa
+i = O'Z klasteridagi boshqa nuqtalargacha o'rtacha masofa
+```
+s ning qiymati −1 va 1 orasida. 1 ga yaqin bo'lsa nuqta yaxshi klasterlangan, 0 atrofida bo'lsa chegarada turibdi, manfiy bo'lsa noto'g'ri klasterda.
+
+![Silhouette misoli](figures/f08_silhouette.svg)
+
+**(1,1) nuqta uchun:**
+```
+i: o'z klasteridagi (2,1) va (1,2) gacha
+   d = 1 va 1                               → i = (1 + 1)/2 = 1.0
+n: B klasteridagi nuqtalargacha
+   (5,5): √(16+16) = 5.657    (6,5): √(25+16) = 6.403
+   (5,6): √(16+25) = 6.403    (7,7): √(36+36) = 8.485
+   n = (5.657 + 6.403 + 6.403 + 8.485)/4 = 6.737
+s = (6.737 − 1.0) / max(6.737, 1.0) = 5.737 / 6.737 = 0.852
+```
+Barcha nuqtalarning o'rtacha s qiymati butun klasterlashning sifatini bildiradi. Uni turli k uchun hisoblab, eng yaxshi k ni tanlash mumkin.
+
+> **Real hayotda:**
+> - **Telekom:** mijozlarni qo'ng'iroq, SMS va internet hajmi bo'yicha segmentlarga ajratish ("ko'p internet, kam qo'ng'iroq" yoshlar, "ko'p qo'ng'iroq" biznes va h.k.) va har biriga mos tarif taklif qilish.
+> - **Logistika:** buyurtmalar manzillarini klasterlab, har bir klaster markaziga ombor yoki yetkazib berish punktini qo'yish.
+> - **Rasm siqish:** millionlab rangni k = 16 ta asosiy rangga klasterlab, fayl hajmini kamaytirish.
+
+---
+
+## 6. Data Mining turlari (3-hafta)
+
+**Qanday ma'lumotlar ustida ishlaydi:** relyatsion va tranzaksion bazalar, data stream va sensor ma'lumotlari, vaqt qatorlari va ketma-ketliklar (DNK), graflar va ijtimoiy tarmoqlar, fazoviy (xarita) ma'lumotlar, World-Wide Web, multimedia.
+
+| Funksiya | Savol | Misol |
+|---|---|---|
+| Assotsiatsiya | Nima nima bilan birga uchraydi? | Diaper → Beer [support 0.5%, confidence 75%] |
+| Klassifikatsiya (supervised) | Bu obyekt qaysi sinfga tegishli? | Tranzaksiya firibgarlikmi yoki yo'q? |
+| Klasterlash (unsupervised) | Qanday tabiiy guruhlar bor? | Mijoz segmentlari |
+| Outlier tahlili | Nima g'ayrioddiy? | Odatdan tashqari katta to'lov |
+| Graf/tarmoq tahlili | Kim kim bilan bog'langan? | PageRank, ijtimoiy tarmoq jamoalari |
+
+- **Klassifikatsiya** usullari: decision tree, naive Bayes, SVM, neural network, logistic regression, rule-based. Qo'llanish: kredit kartasi firibgarligi, to'g'ridan-to'g'ri marketing, yulduzlarni, kasalliklarni, web sahifalarni sinflash.
+- **Klasterlash** prinsipi: klaster ichidagi o'xshashlik maksimal, klasterlar orasidagi o'xshashlik minimal.
+- **Outlier:** "birovning axlati — boshqaning xazinasi". Statistik tahlilda shovqin deb tashlab yuboriladigan narsa firibgarlikni aniqlashda eng qimmatli ma'lumot bo'ladi.
+- **Korrelyatsiya ≠ sabab.** Ikki narsa birga uchrashi biri ikkinchisini keltirib chiqaradi degani emas.
+
+---
+
+## 7. Frequent Patterns va Apriori (3–4-hafta)
+
+### G'oya
+Supermarket kassasidagi har bir chek — tranzaksiya. Millionlab chekdan "qaysi mahsulotlar tez-tez birga sotib olinadi?" degan savolga javob topamiz. Masalan "non olganlarning 70% sut ham oladi".
+
+### Asosiy tushunchalar
+- **Itemset:** mahsulotlar to'plami. k-itemset = k ta elementli to'plam.
+- **Absolute support (support count):** X nechta tranzaksiyada uchraydi.
+- **Relative support (s):** X bor tranzaksiyalar ulushi.
+- X **frequent**, agar support ≥ minsup.
+
+**Assotsiatsiya qoidasi X → Y:**
+```
+support(X → Y)    = P(X ∪ Y)  = (X va Y ikkalasi bor tranzaksiyalar) / (jami)
+confidence(X → Y) = P(Y | X)  = count(X ∪ Y) / count(X)
+```
+Support — qoida qanchalik ko'p uchraydi. Confidence — X sotib olinganda Y ham sotib olinish ehtimoli. Diqqat: `X ∪ Y` yozuvi "X va Y ning barcha elementlari birga" degani, "X yoki Y" emas.
+
+### Ishlangan misol (slayddagi)
+```
+Tid  Mahsulotlar
+10   Beer, Nuts, Diaper
+20   Beer, Coffee, Diaper
+30   Beer, Diaper, Eggs
+40   Nuts, Eggs, Milk
+50   Nuts, Coffee, Diaper, Eggs, Milk
+```
+minsup = 50%, minconf = 50%. Jami 5 ta tranzaksiya, demak support count ≥ 5 × 0.5 = 2.5, ya'ni **kamida 3**.
+
+```
+Beer: 10,20,30 = 3 ✓   Nuts: 10,40,50 = 3 ✓   Diaper: 10,20,30,50 = 4 ✓
+Eggs: 30,40,50 = 3 ✓   Coffee: 20,50 = 2 ✗    Milk: 40,50 = 2 ✗
+{Beer, Diaper}: 10,20,30 = 3 ✓   (qolgan juftliklar 3 dan kam)
+```
+
+![Beer va Diaper](figures/f11_venn.svg)
+
+**Qoidalar:**
+```
+Beer → Diaper:  support = 3/5 = 60%,  confidence = 3/3 = 100%
+Diaper → Beer:  support = 3/5 = 60%,  confidence = 3/4 = 75%
+```
+Rasmdan ko'rinadiki, pivo olgan 3 kishining hammasi taglik ham olgan (100%). Taglik olgan 4 kishidan esa 3 tasi pivo olgan (75%). Support ikkala yo'nalishda bir xil, confidence har xil, chunki maxrajda chap tomon turadi.
+
+### Closed va Max patternlar
+Muammo: 100 ta elementli itemsetning qism-to'plamlari soni
+```
+C(100,1) + C(100,2) + ... + C(100,100) = 2¹⁰⁰ − 1 ≈ 1.27 × 10³⁰
+```
+Hammasini saqlab bo'lmaydi, shuning uchun ixcham ko'rinish kerak.
+
+- **Closed itemset:** X frequent va **bir xil support'li** super-to'plami yo'q.
+- **Max-pattern:** X frequent va **hech qanday frequent** super-to'plami yo'q.
+
+**Mashq:** DB = {⟨a1, …, a100⟩, ⟨a1, …, a50⟩}, min_sup = 1
+- ⟨a1..a50⟩ ikkala tranzaksiyada bor → support = 2
+- ⟨a1..a100⟩ faqat birinchisida → support = 1
+
+**Closed:** ⟨a1..a100⟩: 1 va ⟨a1..a50⟩: 2. ⟨a1..a50⟩ yopiq, chunki uning super-to'plamlari support'i 1 ≠ 2. ⟨a1..a49⟩ yopiq emas: uning super-to'plami ⟨a1..a50⟩ ning support'i ham 2.
+**Max-pattern:** faqat ⟨a1..a100⟩: 1, chunki ⟨a1..a50⟩ ning frequent super-to'plami bor.
+
+Closed to'plamlardan barcha frequent itemsetlar va ularning support'ini qayta tiklash mumkin. Max-pattern'lardan esa faqat qaysi to'plamlar frequent ekanini bilish mumkin, aniq support'ni emas.
+
+### Downward closure xossasi — Apriori'ning kaliti
+**Frequent itemsetning har qanday qism-to'plami ham frequent.** {beer, diaper, nuts} bo'lgan har bir chekda {beer, diaper} ham bor. Demak {beer, diaper} ning soni kamida shuncha.
+
+Teskarisi (pruning): **biror itemset frequent bo'lmasa, uning super-to'plamlarini tekshirish shart emas.** Masalan D faqat 1 marta uchrasa, {A, D} yoki {B, C, D} ham 1 martadan ko'p uchramaydi.
+
+### Apriori algoritmi
+```
+L1 = frequent 1-itemsetlar
+k = 1 dan boshlab, Lk bo'sh bo'lmaguncha:
+    C(k+1) = Lk dan nomzodlar (self-join + pruning)
+    bazani skanerlab, C(k+1) dagi har bir nomzodni sanash
+    L(k+1) = support ≥ min_sup bo'lgan nomzodlar
+Natija = barcha Lk larning birlashmasi
+```
+`Ck` — k o'lchamli nomzodlar, `Lk` — k o'lchamli frequent itemsetlar.
+
+### Nomzod yaratish: self-join + pruning
+L3 = {abc, abd, acd, ace, bcd}
+
+**1. Self-join:** birinchi k−1 ta elementi bir xil juftliklar birlashtiriladi.
+- abc + abd → **abcd** (ab umumiy)
+- acd + ace → **acde** (ac umumiy)
+
+**2. Pruning:** nomzodning barcha 3-elementli qism-to'plamlari L3 da bo'lishi shart.
+- abcd: abc ✓, abd ✓, acd ✓, bcd ✓ → qoladi
+- acde: acd ✓, ace ✓, **ade ✗**, cde ✗ → o'chiriladi
+
+**C4 = {abcd}**
+
+### Apriori 1-misol (slayddagi), Sup_min = 2
+```
+Tid  Items
+10   A, C, D
+20   B, C, E
+30   A, B, C, E
+40   B, E
+```
+
+![Apriori itemset panjarasi](figures/f10_apriori_lattice.svg)
+
+Rasmda har bir mumkin bo'lgan to'plam ko'rsatilgan. To'q ko'k — frequent. Och to'q sariq — sanaldi, lekin kam chiqdi. Nuqtali — Apriori uni umuman sanamadi, chunki uning qism-to'plamlaridan biri kam (D yoki AB, AE).
+
+**1-skan → C1:**
+```
+{A}: 10,30 = 2 ✓   {B}: 20,30,40 = 3 ✓   {C}: 10,20,30 = 3 ✓
+{D}: 10    = 1 ✗   {E}: 20,30,40 = 3 ✓
+```
+L1 = {A}, {B}, {C}, {E}
+
+**C2:** L1 dan C(4,2) = 6 ta juftlik. **2-skan:**
+```
+{A,B}: 30 = 1 ✗         {A,C}: 10,30 = 2 ✓       {A,E}: 30 = 1 ✗
+{B,C}: 20,30 = 2 ✓      {B,E}: 20,30,40 = 3 ✓    {C,E}: 20,30 = 2 ✓
+```
+L2 = {A,C}, {B,C}, {B,E}, {C,E}
+
+**C3:** self-join: {B,C} + {B,E} → {B,C,E}. Tekshiruv: {B,C} ✓, {B,E} ✓, {C,E} ✓ → qoladi. {A,C} ning A bilan boshlanadigan juftligi yo'q.
+**3-skan:** {B,C,E}: 20, 30 = **2** ✓ → L3 = {B,C,E}
+
+C4 yaratib bo'lmaydi → **tugadi**. Jami frequent itemsetlar: 4 + 4 + 1 = **9 ta**.
+
+### Apriori 2-misol (AllElectronics), Sup_min = 2
+```
+T100: I1, I2, I5        T600: I2, I3
+T200: I2, I4            T700: I1, I3
+T300: I2, I3            T800: I1, I2, I3, I5
+T400: I1, I2, I4        T900: I1, I2, I3
+T500: I1, I3
+```
+**C1 = L1** (hammasi ≥ 2):
+```
+I1: T100,T400,T500,T700,T800,T900        = 6
+I2: T100,T200,T300,T400,T600,T800,T900   = 7
+I3: T300,T500,T600,T700,T800,T900        = 6
+I4: T200,T400                            = 2
+I5: T100,T800                            = 2
+```
+**C2:** C(5,2) = 10 ta juftlik:
+```
+{I1,I2}: T100,T400,T800,T900 = 4 ✓     {I2,I4}: T200,T400 = 2 ✓
+{I1,I3}: T500,T700,T800,T900 = 4 ✓     {I2,I5}: T100,T800 = 2 ✓
+{I1,I4}: T400                = 1 ✗     {I3,I4}: —         = 0 ✗
+{I1,I5}: T100,T800           = 2 ✓     {I3,I5}: T800      = 1 ✗
+{I2,I3}: T300,T600,T800,T900 = 4 ✓     {I4,I5}: —         = 0 ✗
+```
+L2 = {I1,I2}, {I1,I3}, {I1,I5}, {I2,I3}, {I2,I4}, {I2,I5}
+
+**C3 (self-join + pruning):**
+```
+{I1,I2,I3}: {I1,I2}✓ {I1,I3}✓ {I2,I3}✓  → qoladi
+{I1,I2,I5}: {I1,I2}✓ {I1,I5}✓ {I2,I5}✓  → qoladi
+{I1,I3,I5}: {I3,I5}✗                   → o'chadi
+{I2,I3,I4}: {I3,I4}✗                   → o'chadi
+{I2,I3,I5}: {I3,I5}✗                   → o'chadi
+{I2,I4,I5}: {I4,I5}✗                   → o'chadi
+```
+**3-skan:** {I1,I2,I3}: T800, T900 = 2 ✓; {I1,I2,I5}: T100, T800 = 2 ✓
+**C4:** {I1,I2,I3,I5} — {I2,I3,I5} L3 da yo'q → o'chadi. Tugadi.
+
+![Apriori pruning samarasi](figures/f09_apriori_funnel.svg)
+
+Grafikda kulrang ustunlar — 5 ta mahsulotdan tuzish mumkin bo'lgan barcha to'plamlar (jami 31 ta). Apriori ulardan faqat 17 tasini sanadi. 3-itemsetlarda 10 ta o'rniga faqat 2 ta nomzod qoldi. Real do'konda 10 000 mahsulot bo'lsa, bu farq milliardlab hisobni tejaydi.
+
+**"Questions to ask" savollariga javoblar:**
+```
+Tranzaksiyalar soni           : 9
+Minimum support               : 2 (≈ 22%)
+Jami mahsulotlar soni         : 5
+Frequent 1-itemsetlar         : 5
+Frequent 2-itemsetlar         : 6
+Eng uzun frequent itemset     : 3 ta elementli ({I1,I2,I3} va {I1,I2,I5})
+Jami frequent itemsetlar      : 5 + 6 + 2 = 13
+```
+
+**{I1, I2, I5} dan qoidalar** (sup({I1,I2,I5}) = 2):
+```
+I1 ∧ I2 → I5 :  2 / sup{I1,I2}=4  = 50%
+I1 ∧ I5 → I2 :  2 / sup{I1,I5}=2  = 100%
+I2 ∧ I5 → I1 :  2 / sup{I2,I5}=2  = 100%
+I1 → I2 ∧ I5 :  2 / sup{I1}=6     = 33%
+I2 → I1 ∧ I5 :  2 / sup{I2}=7     = 29%
+I5 → I1 ∧ I2 :  2 / sup{I5}=2     = 100%
+```
+minconf = 70% bo'lsa, 100% li 3 ta qoida qoladi.
+
+Murakkablik haqida: do'konda 10⁴ xil mahsulot bo'lsa, bitta mahsulotni tanlash ehtimoli 10⁻⁴, ma'lum 10 talik to'plamni tanlash ehtimoli ~10⁻⁴⁰. Ya'ni uzun to'plamlar juda kam uchraydi, lekin minsup past bo'lsa frequent itemsetlar soni eksponensial o'sishi mumkin.
+
+### Apriori'ni MapReduce bilan parallel qilish
+1. **Frequent 1-itemsetlar:** combine bilan Word Count bilan bir xil.
+2. **Nomzod yaratish (self-join + pruning):**
+   - Map: frequent k-itemsetlar hamma Map'larga yuboriladi (broadcast). Har bir k-itemset ular bilan self-join qilinadi → `<(k+1)-itemset, 1>`
+   - Reduce: broadcast qilingan k-itemsetlar asosida pruning → `<nomzod (k+1)-itemset, 1>`
+3. **Frequent (k+1)-itemsetlarni topish:**
+   - Map: har bir Map bazaning bir qismini o'qiydi → `<(k+1)-itemset, shu qismdagi soni>`
+   - Reduce: sonlarni qo'shadi → `<(k+1)-itemset, jami>`, so'ng min_sup bilan solishtiriladi.
+
+> **Real hayotda:**
+> - **Supermarketlar:** birga olinadigan mahsulotlarni yonma-yon yoki ataylab uzoqroq qo'yish (xaridor yo'lda boshqa narsalarni ham ko'rishi uchun), "2 ta olsang chegirma" aksiyalarini tuzish.
+> - **"Pivo va taglik" hikoyasi** ma'ruzalarda mashhur misol, lekin uning aniq manbasi noma'lum va ko'proq afsona deb hisoblanadi. G'oyani tushuntirish uchun qulay.
+> - **Onlayn do'konlar:** "Savatingizga yana qo'shing" tavsiyalari.
+> - **Web log (click stream) tahlili:** "A sahifani ko'rganlar keyin B ga o'tadi" — sayt navigatsiyasini yaxshilash.
+> - **Tibbiyot:** qaysi simptomlar yoki dorilar birga uchrashini topish (masalan, dorilarning nojo'ya o'zaro ta'sirini qidirish).
+
+---
+
+## 8. Klassifikatsiya asoslari (4–5-hafta)
+
+### G'oya
+Shifokor minglab bemorning tarixini ko'rib tajriba orttiradi, keyin yangi bemorga qarab tashxis qo'yadi. Klassifikatsiya modeli ham shunday: **yorlig'i ma'lum** misollardan o'rganadi, keyin yangi obyektning sinfini bashorat qiladi.
+
+| | Supervised (klassifikatsiya) | Unsupervised (klasterlash) |
+|---|---|---|
+| Yorliq bormi? | Ha (har bir misolning to'g'ri javobi ma'lum) | Yo'q |
+| Maqsad | Yangi obyekt sinfini bashorat qilish | Tabiiy guruhlarni topish |
+| Misol | Xat spam yoki spam emas? | Mijozlar qanday guruhlarga bo'linadi? |
+
+- **Klassifikatsiya:** diskret sinf (ha/yo'q, saraton/xavfsiz).
+- **Numeric prediction:** uzluksiz son (uy narxi, harorat).
+
+### Ikki bosqichli jarayon
+1. **Model qurish:** training set → algoritm → model (qoidalar, daraxt yoki formula).
+2. **Modelni ishlatish:** avval test set'da aniqlik baholanadi, yetarli bo'lsa yangi ma'lumotga qo'llanadi.
+
+Test set training set'dan **mustaqil** bo'lishi shart. Aks holda model "javoblarni yodlab olgan" bo'ladi (overfitting). Bu imtihon savollarini oldindan ko'rib, 100 ball olishga o'xshaydi: bilimni ko'rsatmaydi. Model tanlash uchun ishlatilgan test set **validation set** deyiladi.
+
+**Slayddagi misol:** model = `IF rank = 'professor' OR years > 6 THEN tenured = 'yes'`
+```
+Tom      Assistant Prof  2  → bashorat: no   haqiqiy: no   ✓
+Merlisa  Associate Prof  7  → bashorat: yes  haqiqiy: no   ✗ (7 > 6)
+George   Professor       5  → bashorat: yes  haqiqiy: yes  ✓
+Joseph   Assistant Prof  7  → bashorat: yes  haqiqiy: yes  ✓
+Aniqlik = 3/4 = 75%
+```
+**Jeff (Professor, 4):** rank = professor → **tenured = yes**.
+
+---
+
+## 9. Decision Tree va Information Gain (5-hafta)
+
+### G'oya
+"20 ta savol" o'yinini eslang: eng yaxshi birinchi savol variantlarni eng ko'p qisqartiradigan savol ("Bu tirik mavjudotmi?"). Decision tree ham har qadamda **eng ko'p ma'lumot beradigan** savolni tanlaydi. "Qancha ma'lumot berdi" degan narsani entropiya va information gain o'lchaydi.
+
+### Algoritm (ID3 / C4.5)
+- Yuqoridan pastga, rekursiv, "bo'lib tashla va hukmronlik qil" (divide-and-conquer) usulida. Greedy: har qadamda hozir eng yaxshisini tanlaydi.
+- Boshida barcha misollar ildizda turadi.
+- Har qadamda **information gain eng katta** atribut tanlanadi.
+
+**To'xtash shartlari:**
+1. Tugundagi barcha misollar bir sinfga tegishli → barg.
+2. Atributlar tugadi → ko'pchilik ovozi (majority voting).
+3. Misol qolmadi → ota-tugunning ko'pchilik sinfi.
+
+### Entropiya — "aralashlik" o'lchovi
+```
+Info(D) = − Σ pᵢ · log₂(pᵢ)
+```
+Agar xaltada 10 ta qizil shar bo'lsa, qaysi shar chiqishi aniq, entropiya 0. 5 qizil va 5 ko'k bo'lsa, noaniqlik maksimal, entropiya 1 bit. Qoida: `0 · log₂0 = 0`.
+
+![Entropiya egri chizig'i](figures/f12_entropy.svg)
+
+```
+Info_A(D) = Σ (|Dⱼ| / |D|) · Info(Dⱼ)     ← A bo'yicha bo'lgandan keyingi o'rtacha entropiya
+Gain(A)   = Info(D) − Info_A(D)            ← A tufayli noaniqlik qancha kamaydi
+```
+
+### To'liq ishlangan misol: buys_computer (14 ta yozuv)
+```
+RID age     income  student credit     class
+1   youth   high    no      fair       no
+2   youth   high    no      excellent  no
+3   middle  high    no      fair       yes
+4   senior  medium  no      fair       yes
+5   senior  low     yes     fair       yes
+6   senior  low     yes     excellent  no
+7   middle  low     yes     excellent  yes
+8   youth   medium  no      fair       no
+9   youth   low     yes     fair       yes
+10  senior  medium  yes     fair       yes
+11  youth   medium  yes     excellent  yes
+12  middle  medium  no      excellent  yes
+13  middle  high    yes     fair       yes
+14  senior  medium  no      excellent  no
+```
+Jami: **yes = 9, no = 5**
+
+**1-qadam: Info(D)**
+```
+Info(D) = −(9/14)·log₂(9/14) − (5/14)·log₂(5/14)
+        = −0.643·(−0.637) − 0.357·(−1.485)
+        = 0.410 + 0.530 = 0.940 bit
+```
+**2-qadam: age**
+```
+youth : 5 ta (yes 2, no 3) → Info = −(2/5)log₂(2/5) − (3/5)log₂(3/5)
+                                  = 0.4·1.322 + 0.6·0.737 = 0.529 + 0.442 = 0.971
+middle: 4 ta (yes 4, no 0) → Info = 0   (hammasi yes)
+senior: 5 ta (yes 3, no 2) → Info = 0.971 (youth bilan simmetrik)
+Info_age(D) = (5/14)·0.971 + (4/14)·0 + (5/14)·0.971 = 0.347 + 0 + 0.347 = 0.694
+Gain(age) = 0.940 − 0.694 = 0.246 bit
+```
+**3-qadam: income**
+```
+high  : 4 ta (yes 2, no 2) → Info = 1.000
+low   : 4 ta (yes 3, no 1) → Info = 0.75·0.415 + 0.25·2 = 0.811
+medium: 6 ta (yes 4, no 2) → Info = 0.667·0.585 + 0.333·1.585 = 0.918
+Info_income(D) = (4/14)·1 + (4/14)·0.811 + (6/14)·0.918 = 0.286 + 0.232 + 0.393 = 0.911
+Gain(income) = 0.940 − 0.911 = 0.029 bit
+```
+**4-qadam: student**
+```
+yes: 7 ta (yes 6, no 1) → Info = 0.857·0.222 + 0.143·2.807 = 0.191 + 0.401 = 0.592
+no : 7 ta (yes 3, no 4) → Info = 0.429·1.222 + 0.571·0.807 = 0.524 + 0.461 = 0.985
+Info_student(D) = 0.5·0.592 + 0.5·0.985 = 0.788
+Gain(student) = 0.940 − 0.788 = 0.151 bit
+```
+**5-qadam: credit_rating**
+```
+fair     : 8 ta (yes 6, no 2) → Info = 0.811
+excellent: 6 ta (yes 3, no 3) → Info = 1.000
+Info_credit(D) = (8/14)·0.811 + (6/14)·1 = 0.464 + 0.429 = 0.892
+Gain(credit) = 0.940 − 0.892 = 0.048 bit
+```
+
+![Information Gain va age bo'linishi](figures/f13_gain.svg)
+
+age eng katta gain beradi, chunki u middle_aged guruhini butunlay "tozalaydi" (4 tasi ham yes). Ildiz = **age**.
+
+**6-qadam: keyingi daraja**
+- **middle_aged:** hammasi yes → barg "yes".
+- **youth (2 yes, 3 no, Info = 0.971):** student bo'yicha bo'lsak, student = yes → 2 ta (hammasi yes), student = no → 3 ta (hammasi no). Info_student = 0 → **Gain = 0.971** (maksimum). income → 0.571, credit → 0.020. Demak **student** tanlanadi.
+- **senior (3 yes, 2 no):** credit bo'yicha: fair → 3 ta (hammasi yes), excellent → 2 ta (hammasi no). **Gain = 0.971**. Demak **credit_rating** tanlanadi.
+
+![Yakuniy qaror daraxti](figures/f14_tree.svg)
+
+**Yangi mijozni sinflash:** youth, medium income, student = yes, fair → daraxt bo'yicha: age = youth → student = yes → **buys_computer = yes**.
+
+### Imtihondagi log₂ jadvali bilan hisoblash
+Imtihonda log₂n jadvali beriladi (log₂3 = 1.6, log₂5 = 2.3, log₂7 = 2.8, log₂9 = 3.2, log₂14 = 3.8...). Asosiy hiyla: **log₂(a/b) = log₂a − log₂b**
+```
+log₂(9/14) = 3.2 − 3.8 = −0.6        log₂(5/14) = 2.3 − 3.8 = −1.5
+Info(D) ≈ (9/14)·0.6 + (5/14)·1.5 = 0.386 + 0.536 = 0.92   (aniq qiymat 0.940)
+
+log₂(2/5) = 1 − 2.3 = −1.3           log₂(3/5) = 1.6 − 2.3 = −0.7
+Info ≈ 0.4·1.3 + 0.6·0.7 = 0.52 + 0.42 = 0.94                (aniq qiymat 0.971)
+```
+Jadval yaxlitlangani uchun natija biroz farq qiladi, lekin atributlar tartibi o'zgarmaydi.
+
+> **Real hayotda:**
+> - **Bank krediti:** "daromad > X? → kredit tarixi yaxshimi? → qarz yuklamasi < 40%?" Daraxt nima uchun rad etilganini tushuntira oladi, bu esa qonuniy talab bo'lishi mumkin.
+> - **Telekom churn (mijoz ketishi):** ma'ruzada "Churn Management" eslatilgan. "Shartnoma tugashiga 1 oy qoldi → oxirgi oyda shikoyat qilgan → ketish ehtimoli yuqori" kabi qoidalar topiladi va bunday mijozga oldindan chegirma taklif qilinadi.
+> - **Tez tibbiy yordam (triage):** bemorlarni shoshilinchlik darajasiga ajratish uchun oddiy savollar ketma-ketligi.
+
+---
+
+## 10. Modelni baholash (5–7-hafta)
+
+### Aniqlikni baholash usullari
+- **Holdout:** ma'lumot 2/3 training va 1/3 test qismga bo'linadi.
+- **Random subsampling:** holdout k marta takrorlanadi, aniqliklar o'rtachasi olinadi.
+- **k-fold Cross-validation (odatda k = 10):** ma'lumot k ta teng qismga bo'linadi. i-iteratsiyada Dᵢ test, qolganlari training. Natija k ta aniqlik o'rtachasi. Har bir yozuv aynan bir marta test'da qatnashadi.
+  Misol: 1000 ta yozuv, 10-fold → har safar 100 ta test, 900 ta training, jami 10 marta.
+
+### Confusion Matrix
+```
+                  Bashorat: C (yes)    Bashorat: ¬C (no)
+Haqiqiy C (yes)   TP                   FN                  P  = TP + FN
+Haqiqiy ¬C (no)   FP                   TN                  N  = FP + TN
+                  P' = TP + FP         N' = FN + TN        All
+```
+Nomlarni eslab qolish: ikkinchi so'z (Positive/Negative) — model nima dedi. Birinchi so'z (True/False) — model to'g'ri aytdimi.
+- **FP (False Positive)** — "yolg'on bong": sog'lom odamga "kasalsiz" deyildi.
+- **FN (False Negative)** — "o'tkazib yuborilgan": kasal odamga "sog'lomsiz" deyildi.
+
+### Formulalar
+```
+Accuracy    = (TP + TN) / All
+Error rate  = (FP + FN) / All = 1 − Accuracy
+Sensitivity = Recall = TP / P   (haqiqiy musbatlarning qanchasi topildi)
+Specificity = TN / N            (haqiqiy manfiylarning qanchasi topildi)
+Precision   = TP / (TP + FP)    ("yes" degan bashoratlarning qanchasi to'g'ri)
+F1          = 2 · Precision · Recall / (Precision + Recall)
+```
+
+### Ishlangan misol (slayddagi)
+
+![Confusion matrix](figures/f15_confusion.svg)
+
+TP = 6954, FN = 46, FP = 412, TN = 2588, P = 7000, N = 3000, All = 10000.
+```
+Accuracy    = (6954 + 2588) / 10000  = 9542/10000 = 95.42%
+Error rate  = (412 + 46) / 10000     = 458/10000  = 4.58%
+Sensitivity = 6954 / 7000            = 99.34%
+Specificity = 2588 / 3000            = 86.27%
+Precision   = 6954 / (6954 + 412)    = 6954/7366  = 94.41%
+Recall      = 6954 / 7000            = 99.34%
+F1          = 2·0.9441·0.9934 / (0.9441 + 0.9934) = 1.8758 / 1.9375 = 0.968
+```
+
+![Baholash metrikalari](figures/f16_metrics.svg)
+
+Talqin: model kompyuter sotib oladiganlarni deyarli hammasini topadi (99.3%). Lekin sotib olmaydiganlarning 13.7% ini ham "oladi" deb xato belgilaydi (412 ta FP).
+
+### Precision va Recall farqi
+
+![Precision va Recall](figures/f24_prec_recall.svg)
+
+**Class imbalance muammosi:** 10 000 tranzaksiyadan 10 tasi firibgarlik bo'lsin. Model hammasiga "firibgarlik emas" desa, accuracy = 99.9%, lekin bitta ham firibgarlikni topmagan (Sensitivity = 0). Shuning uchun nomutanosib ma'lumotda accuracy'ga emas, sensitivity, precision, recall va F1 ga qaraladi. Precision va Recall odatda teskari bog'liq: biri oshsa, ikkinchisi kamayadi.
+
+> **Real hayotda:**
+> - **Tibbiy test (masalan, COVID testi):** yuqori **sensitivity** kerak, chunki kasalni o'tkazib yuborish (FN) xavfli. Bir oz FP bo'lsa, odam qayta tekshiriladi.
+> - **Spam filtri:** yuqori **precision** kerak, chunki muhim xatni spamga tashlash (FP) bir nechta spamni o'tkazib yuborishdan yomonroq.
+> - **Bank firibgarligi:** ma'lumot juda nomutanosib (firibgarlik 0.1% dan kam). Shuning uchun recall va precision birga kuzatiladi.
+
+---
+
+## 11. Ensemble usullar: Bagging, Boosting, AdaBoost (6–7-hafta)
+
+### G'oya
+"Bitta aqlli odamdan ko'ra ko'p o'rtacha odamning jamoaviy fikri ko'pincha aniqroq." Har bir model o'z xatosiga ega, lekin xatolar har xil bo'lsa, ovoz berishda ular bir-birini yo'qotadi.
+
+![Bagging va Boosting](figures/f17_bag_boost.svg)
+
+### Bagging (Bootstrap Aggregation)
+Analogiya: bir nechta shifokorning ko'pchilik ovozi bilan tashxis qo'yish.
+```
+for i = 1 .. k:
+    D dan QAYTARISH BILAN (with replacement) d ta yozuv olinadi → Dᵢ (bootstrap)
+    Dᵢ dan Mᵢ model o'qitiladi
+Klassifikatsiya: har bir Mᵢ ovoz beradi, eng ko'p ovoz olgan sinf tanlanadi
+Bashorat (son): har bir model bashoratining o'rtachasi
+```
+Qaytarish bilan tanlangani uchun bitta yozuv bir necha marta tushishi, boshqasi umuman tushmasligi mumkin. O'rtacha har bir bootstrap'ga asl yozuvlarning taxminan 63% i tushadi. Shuning uchun modellar bir-biridan farq qiladi. Bagging odatda bitta modeldan yaxshiroq va shovqinga chidamliroq.
+
+### Boosting
+Analogiya: shifokorlar ketma-ket ishlaydi. Har bir keyingi shifokor oldingisi xato qilgan murakkab holatlarga ko'proq e'tibor beradi. Yakunda tajribaliroq (aniqroq) shifokorning ovozi og'irroq hisoblanadi.
+- Har bir yozuvga og'irlik beriladi.
+- Mᵢ dan keyin, u **xato qilgan** yozuvlar og'irligi oshadi, shunda Mᵢ₊₁ ularga ko'proq e'tibor beradi.
+- Yakuniy ovozda har bir modelning ovozi uning aniqligiga qarab og'irlanadi.
+- Bagging bilan solishtirganda: aniqlik odatda yuqoriroq, lekin xato yozuvlarga **overfitting** xavfi bor.
+
+### AdaBoost algoritmi
+```
+(1)  har bir yozuv og'irligi = 1/d
+(2)  for i = 1 .. k:
+(3)      og'irliklarga qarab D dan qaytarish bilan Dᵢ tanlanadi
+(4)      Dᵢ dan Mᵢ model o'qitiladi
+(5)      error(Mᵢ) hisoblanadi
+(6-7)    agar error(Mᵢ) > 0.5 bo'lsa → 3-qadamga qaytib, qayta urinish
+(9-10)   Dᵢ dagi TO'G'RI klassifikatsiya qilingan har bir yozuv og'irligi
+         error/(1 − error) ga ko'paytiriladi
+(11)     barcha og'irliklar normallashtiriladi (yig'indisi 1 bo'lishi uchun)
+```
+```
+error(Mᵢ) = Σ wⱼ · err(Xⱼ)     err(Xⱼ) = 1 agar xato bo'lsa, 0 agar to'g'ri bo'lsa
+Mᵢ ning ovoz og'irligi = log( (1 − error(Mᵢ)) / error(Mᵢ) )
+```
+error < 0.5 bo'lgani uchun error/(1 − error) < 1. To'g'ri yozuvlar og'irligi **kamayadi**, normallashtirishdan keyin esa xato yozuvlarning ulushi **oshadi**. error > 0.5 bo'lgan model tanga tashlashdan ham yomon, shuning uchun u tashlab yuboriladi.
+
+Ovoz og'irligi qanday ishlaydi: error = 0.1 → log(9) = 2.20 (kuchli ovoz). error = 0.4 → log(1.5) = 0.41 (zaif ovoz). error = 0.5 → log(1) = 0 (ovozi hisobga olinmaydi). Hammasi natural log bilan.
+
+**Ensemble bilan klassifikatsiya:**
+```
+har bir sinf og'irligi = 0
+for i = 1..k:
+    wᵢ = log((1 − error(Mᵢ)) / error(Mᵢ))
+    c = Mᵢ(X)               ← Mᵢ ning bashorati
+    wᵢ ni c sinf og'irligiga qo'shish
+eng katta og'irlikli sinf qaytariladi
+```
+
+### AdaBoost imtihon masalasi — to'liq yechim
+**Shart:** d = 5, boshlang'ich og'irliklar 1/5 = **0.2**.
+D1 uchun tasodifiy tanlov: **(X3, X3, X2, X1, X2)**.
+M1 X1 va X2 ni to'g'ri, X3 ni noto'g'ri klassifikatsiya qildi.
+
+**(a) error(M1)**
+D1 da X3 **ikki marta** bor va ikkalasi ham xato:
+```
+error(M1) = w(X3) + w(X3) = 0.2 + 0.2 = 0.4
+```
+X3 ni faqat bir marta hisoblasangiz error = 0.2 chiqadi. Error D1 ning har bir elementi bo'yicha hisoblanadi, shuning uchun takrorlangan nusxa ham qo'shiladi va 0.4 to'g'ri javob bo'lishi ehtimoli kattaroq. Imtihonda qaysi talqinni ishlatganingizni yozib qo'ying. 0.4 < 0.5 → model qabul qilinadi.
+
+**(b) Normallashtirishdan oldingi og'irliklar**
+```
+error / (1 − error) = 0.4 / 0.6 = 2/3 ≈ 0.667
+w(X1) = 0.2 × 2/3 = 0.1333      (to'g'ri)
+w(X2) = 0.2 × 2/3 = 0.1333      (to'g'ri)
+w(X3) = 0.2                     (xato, o'zgarmaydi)
+w(X4) = 0.2                     (D1 da yo'q, o'zgarmaydi)
+w(X5) = 0.2                     (D1 da yo'q, o'zgarmaydi)
+```
+**(c) Yig'indilar va normallashtirish**
+```
+Eski og'irliklar yig'indisi  = 0.2 × 5 = 1.0
+Yangi og'irliklar yig'indisi = 0.1333 + 0.1333 + 0.2 + 0.2 + 0.2 = 0.8667
+Har birini 0.8667 ga bo'lamiz:
+w(X1) = 0.1333 / 0.8667 = 0.154   (aniq: 2/13)
+w(X2) = 0.154                     (2/13)
+w(X3) = 0.2 / 0.8667    = 0.231   (3/13)
+w(X4) = 0.231                     (3/13)
+w(X5) = 0.231                     (3/13)
+Tekshirish: 2/13 + 2/13 + 3/13 + 3/13 + 3/13 = 13/13 = 1 ✓
+```
+
+![AdaBoost og'irliklari](figures/f18_adaboost.svg)
+
+**M1 ning ovoz og'irligi:** log((1 − 0.4)/0.4) = log(1.5) = **0.405** (natural log) yoki 0.176 (log₁₀).
+
+(error = 0.2 talqinida: koeffitsient 0.25, X1 = X2 = 0.05; yig'indi 0.7; normallashgandan keyin X1 = X2 = 0.071, X3 = X4 = X5 = 0.286.)
+
+> **Real hayotda:**
+> - **Random Forest** = bagging + decision tree'lar (har bir daraxt ma'lumotning tasodifiy qismida va tasodifiy atributlarda o'qitiladi). Bugun eng ko'p ishlatiladigan klassik modellardan biri: bank skoringi, kasallik xavfini baholash. Microsoft Kinect inson tanasi qismlarini aniqlashda random forest ishlatgan.
+> - **AdaBoost** — Viola–Jones yuz aniqlash algoritmining (2001) asosi. Raqamli kameralardagi yuz atrofidagi kvadrat ramka shu g'oyadan kelib chiqqan: minglab oddiy "zaif" klassifikatorlar kuchli bittasiga birlashtiriladi.
+> - **Gradient Boosting (XGBoost, LightGBM)** — boosting'ning zamonaviy varianti. Jadval ko'rinishidagi ma'lumotlar bo'yicha musobaqalarda eng ko'p g'olib bo'ladigan usullardan biri.
+
+---
+
+## 12. Neyron tarmoqlar, Least Squares, Gradient Descent (9-hafta)
+
+### Paradigma o'zgarishi
+- **Eski usul:** kompyuterga nima qilishni aniq aytamiz.
+- **Yangi usul:** kompyuter ma'lumotdan o'zi o'rganadi.
+
+Qo'lda yozilgan "9" ni tanish qoidasini yozib ko'ring: "tepada halqa, pastda o'ngda vertikal chiziq". Lekin halqa ochiq bo'lsa-chi? Chiziq qiya bo'lsa-chi? Har bir odam boshqacha yozadi. Qoidalarni qo'lda yozish deyarli imkonsiz. Lekin 60 000 ta misol ko'rsatsak, tarmoq qoidani o'zi topadi.
+
+### Sigmoid neyron
+```
+z = w · x + b          (og'irliklar bilan yig'indi + bias)
+σ(z) = 1 / (1 + e^(−z))
+output = σ(w · x + b)
+```
+Og'irlik w — kirish qanchalik muhim. Bias b — neyron qanchalik oson "yonadi". Sigmoid z ni 0 va 1 orasidagi songa aylantiradi.
+
+![Sigmoid va uning hosilasi](figures/f19_sigmoid.svg)
+
+Nima uchun step emas, sigmoid? Step funksiyada og'irlikni ozgina o'zgartirsak, chiqish yo o'zgarmaydi, yo 0 dan 1 ga sakraydi. Shuning uchun "qaysi tomonga ozgina siljitish kerak" degan savolga javob yo'q. Sigmoid silliq: kichik o'zgarish kichik ta'sir beradi, shuning uchun gradient descent ishlaydi.
+
+**Foydali qiymatlar:**
+```
+σ(0)   = 0.5      σ(1)    = 0.731    σ(−1)   = 0.269
+σ(2)   = 0.881    σ(−2)   = 0.119    σ(0.5)  = 0.622
+σ(1.5) = 0.818    σ(−0.7) = 0.332    σ(−1.7) = 0.154
+Xossa: σ(−z) = 1 − σ(z)
+```
+**Hosilasi (eng muhim formula):**
+```
+σ'(z) = e^(−z) / (1 + e^(−z))² = σ(z) · (1 − σ(z))
+```
+Hosila z = 0 da maksimal (0.25). |z| katta bo'lsa hosila deyarli 0, neyron "to'yingan" va sekin o'rganadi.
+
+### MNIST va tarmoq
+- 28 × 28 kulrang rasm → **784** ta kirish neyroni (har bir piksel — bitta kirish).
+- 60 000 training va 10 000 test rasm (training'ni 250 kishi, test'ni boshqa 250 kishi yozgan — model yangi qo'lyozmada tekshiriladi).
+- Tarmoq: 784 kirish → 15 yashirin → 10 chiqish (0–9 raqamlari).
+- "6" raqami uchun kerakli chiqish: y(x) = (0,0,0,0,0,0,1,0,0,0)ᵀ
+
+> **Real hayotda:** 1990-yillarda AQShda Yann LeCun jamoasining neyron tarmog'i (LeNet) bank cheklaridagi qo'lyozma raqamlarni o'qishda amalda ishlatilgan. Bugun xuddi shu prinsip (ko'proq qatlam bilan) yuzni tanish, ovozli yordamchilar, mashina tarjimasi va ChatGPT kabi tizimlarning asosida turadi.
+
+### Least Squares (Eng kichik kvadratlar) — imtihon masalasi
+**G'oya:** nuqtalar orasidan shunday to'g'ri chiziq o'tkazish kerakki, nuqtalardan chiziqqacha vertikal masofalar (qoldiqlar) kvadratlarining yig'indisi minimal bo'lsin. Bu eng oddiy "o'rganish" — ma'lumotdan ikkita parametr (a, b) topiladi.
+
+**Ma'lumot:** (1,2), (2,4), (3,5), (4,6). **Cost:** C = Σ (yᵢ − (a·xᵢ + b))²
+
+**(a) Ikkita chiziqli tenglama.** Minimum nuqtada ikkala qisman hosila 0 ga teng:
+```
+∂C/∂a = Σ 2·(yᵢ − a·xᵢ − b)·(−xᵢ) = 0   →  a·Σxᵢ² + b·Σxᵢ = Σxᵢyᵢ
+∂C/∂b = Σ 2·(yᵢ − a·xᵢ − b)·(−1)  = 0   →  a·Σxᵢ  + b·n   = Σyᵢ
+```
+Yig'indilar:
+```
+Σx  = 1 + 2 + 3 + 4         = 10        Σx² = 1 + 4 + 9 + 16            = 30
+Σy  = 2 + 4 + 5 + 6         = 17        Σxy = 2 + 8 + 15 + 24           = 49
+n   = 4
+```
+Tenglamalar:
+```
+30a + 10b = 49     ... (1)
+10a +  4b = 17     ... (2)
+```
+**(b) Yechish.** (2) ni 3 ga ko'paytiramiz: 30a + 12b = 51. (1) ni undan ayiramiz: 2b = 2 → **b = 1**. (2) ga qo'yamiz: 10a + 4 = 17 → **a = 1.3**.
+
+**(c) x = 10 da:** y = 1.3 · 10 + 1 = **14**
+
+![Least squares chizig'i](figures/f20_least_squares.svg)
+
+Qoldiqlar: −0.3, +0.4, +0.1, −0.2. Kvadratlari yig'indisi 0.09 + 0.16 + 0.01 + 0.04 = 0.30. Boshqa hech qanday to'g'ri chiziq bundan kichik yig'indi bermaydi.
+
+> **Real hayotda:** uy maydoni bo'yicha narxini, reklama xarajati bo'yicha sotuvni, temperatura bo'yicha elektr iste'molini bashorat qilish — hammasi chiziqli regressiya bilan boshlanadi.
+
+### Gradient Descent
+**G'oya:** tumanli tog'da turibsiz va eng pastki nuqtaga tushishingiz kerak. Atrofni ko'rmaysiz, faqat oyog'ingiz ostidagi qiyalikni sezasiz. Eng tik pastga qaragan yo'nalishda kichik qadam tashlaysiz va takrorlaysiz. Gradient — qiyalik yo'nalishi, learning rate (η) — qadam uzunligi.
+```
+ΔC ≈ ∇C · Δv,   bu yerda  ∇C = (∂C/∂v₁, ..., ∂C/∂vₘ)ᵀ  (gradient vektori)
+Δv = −η · ∇C  deb tanlasak:  ΔC ≈ −η · ‖∇C‖² ≤ 0  → C doim kamayadi
+Yangilash qoidasi: v → v' = v − η · ∇C
+```
+**Kichik misol:** C(v₁, v₂) = v₁² + v₂², boshlanish v = (1, 2), η = 0.1
+```
+∇C = (2v₁, 2v₂) = (2, 4)
+v' = (1, 2) − 0.1·(2, 4) = (0.8, 1.6)
+C:  1 + 4 = 5  →  0.64 + 2.56 = 3.2   (kamaydi ✓)
+```
+
+![Gradient descent](figures/f21_gd.svg)
+
+O'ng rasm learning rate tanlovining muhimligini ko'rsatadi: η juda kichik bo'lsa minimumga juda sekin yaqinlashadi, juda katta bo'lsa minimumdan o'tib ketib, zigzag qiladi (yanada katta bo'lsa umuman uzoqlashib ketadi).
+
+**Neyron tarmoq uchun:**
+```
+Cost: C(w, b) = (1/2n) · Σₓ ‖y(x) − a‖²
+      Cₓ = ‖y(x) − a‖² / 2,   C = (1/n) Σₓ Cₓ
+wₖ → wₖ' = wₖ − η · ∂C/∂wₖ
+bₗ → bₗ' = bₗ − η · ∂C/∂bₗ
+```
+
+### Belgilashlar (notation)
+- **wˡⱼₖ** — (l−1)-qatlamdagi **k**-neyrondan l-qatlamdagi **j**-neyronga og'irlik. Indeks tartibi "qayerga, qayerdan" (j ← k). Bu teskari ko'rinadi, lekin shu tufayli formula oddiy matritsa ko'paytmasiga aylanadi.
+- **bˡⱼ** — l-qatlam j-neyronning bias'i.
+- **aˡⱼ** — l-qatlam j-neyronning aktivatsiyasi (chiqishi).
+```
+aˡⱼ = σ( Σₖ wˡⱼₖ · aˡ⁻¹ₖ + bˡⱼ )
+Matritsa ko'rinishida:  zˡ = wˡ · aˡ⁻¹ + bˡ,   aˡ = σ(zˡ)
+```
+wˡ matritsasining **qatori = keyingi qatlam neyroni (j)**, **ustuni = oldingi qatlam neyroni (k)**. O'lchami: (keyingi qatlam neyronlari soni) × (oldingi qatlam neyronlari soni).
+
+### Forward pass mashqi (3 kirish → 4 yashirin)
+Rasmdagi og'irliklar: 1-kirishdan yashirin neyronlarga 1, 2, 3, 4; 2-kirishdan 1, 2, 3, 5; 3-kirishdan 1, 2, 3, 6.
+a¹ = (0.1, 0.1, 0.7)ᵀ, b² = (3, 4, 5, 6)ᵀ
+```
+       k=1 k=2 k=3
+w² = [  1   1   1 ]   ← 1-yashirin
+     [  2   2   2 ]   ← 2-yashirin
+     [  3   3   3 ]   ← 3-yashirin
+     [  4   5   6 ]   ← 4-yashirin          (o'lchami 4 × 3)
+
+z² = w²·a¹ + b²
+1-qator: 1·0.1 + 1·0.1 + 1·0.7 = 0.9               + 3 = 3.9
+2-qator: 2·0.1 + 2·0.1 + 2·0.7 = 1.8               + 4 = 5.8
+3-qator: 3·0.1 + 3·0.1 + 3·0.7 = 2.7               + 5 = 7.7
+4-qator: 4·0.1 + 5·0.1 + 6·0.7 = 0.4+0.5+4.2 = 5.1 + 6 = 11.1
+z² = (3.9, 5.8, 7.7, 11.1)ᵀ
+```
+> **Imtihon maslahati:** Eng ko'p xato — w ni transponirlangan holda yozish. Tekshirish usuli: w² ning ustunlar soni a¹ ning uzunligiga (3) teng bo'lishi kerak.
+
+---
+
+## 13. Back Propagation (10–11-hafta)
+
+### G'oya
+Tarmoq xato javob berdi. Har bir og'irlik bu xatoga qancha "aybdor"? Backprop xatoni chiqishdan kirishga qarab orqaga tarqatadi. Har bir neyron o'ziga kelgan xatoni kirish og'irliklariga mos ravishda oldingi qatlamga bo'lib beradi. Bu zavodda nuqsonli mahsulot chiqqanda, har bir bosqichning ulushini oxiridan boshiga qarab aniqlashga o'xshaydi.
+
+Texnik jihatdan bu murakkab funksiya hosilasining zanjir qoidasi (chain rule). Muhim afzalligi: barcha og'irliklarning gradienti **bitta oldinga va bitta orqaga o'tish** bilan hisoblanadi.
+
+### Xato (delta) ta'rifi
+```
+δˡⱼ ≡ ∂C / ∂zˡⱼ
+```
+zˡⱼ ni ozgina o'zgartirsak, C qanchalik o'zgaradi. Avval δ topiladi, keyin u orqali ∂C/∂w va ∂C/∂b hisoblanadi.
+
+**⊙ (Hadamard ko'paytma)** — elementma-element ko'paytirish: (1, 2) ⊙ (3, 4) = (3, 8).
+
+### To'rtta asosiy tenglama
+```
+BP1 (chiqish qatlami xatosi):   δᴸ = ∇ₐC ⊙ σ'(zᴸ) = (aᴸ − y) ⊙ σ'(zᴸ)
+BP2 (xatoni orqaga uzatish):    δˡ = ((wˡ⁺¹)ᵀ · δˡ⁺¹) ⊙ σ'(zˡ)
+BP3 (bias gradienti):           ∂C/∂bˡⱼ = δˡⱼ
+BP4 (og'irlik gradienti):       ∂C/∂wˡⱼₖ = aˡ⁻¹ₖ · δˡⱼ
+```
+- **BP1:** (aᴸ − y) — qanchalik adashdik. σ'(zᴸ) — neyron qanchalik "sezgir". Bu ifoda C = ½ Σⱼ (yⱼ − aᴸⱼ)² dan kelib chiqadi, chunki ∂C/∂aᴸⱼ = (aᴸⱼ − yⱼ).
+- **BP2:** (wˡ⁺¹)ᵀ — xatoni oldinga uzatgan og'irliklar bo'yicha orqaga yuborish. Katta og'irlik — katta ulush.
+- **BP4:** "og'irlik gradienti = kirayotgan aktivatsiya × chiqayotgan xato". Kirish 0 bo'lsa, og'irlik o'zgarmaydi (u xatoga ta'sir qilmagan).
+
+### Algoritm
+1. **Input x:** a¹ ga kirish qiymatlari qo'yiladi.
+2. **Feedforward:** l = 2, 3, ..., L uchun zˡ = wˡaˡ⁻¹ + bˡ, aˡ = σ(zˡ).
+3. **Chiqish xatosi:** δᴸ = ∇ₐC ⊙ σ'(zᴸ).
+4. **Orqaga tarqatish:** l = L−1, ..., 2 uchun δˡ = ((wˡ⁺¹)ᵀδˡ⁺¹) ⊙ σ'(zˡ).
+5. **Gradient:** ∂C/∂wˡⱼₖ = aˡ⁻¹ₖδˡⱼ va ∂C/∂bˡⱼ = δˡⱼ.
+6. **Yangilash:** w' = w − η·∂C/∂w, b' = b − η·∂C/∂b.
+
+### MISOL 1: 2 → 3 → 1 tarmoq (slayddagi qo'lda yozilgan misol)
+
+![2-3-1 tarmoq](figures/f22_network.svg)
+
+```
+a¹ = [0.3, 0.7]ᵀ
+w² = [  1   1 ]      b² = [ −1 ]      w³ = [ 1  −1  1 ]      b³ = [ 1 ]
+     [ −1  −1 ]           [ −1 ]
+     [  1   1 ]           [  1 ]
+```
+**1-qadam: z² = w²·a¹ + b²**
+```
+1-qator: 1·0.3 + 1·0.7        =  1.0  →  1 + (−1) =  0
+2-qator: −1·0.3 + (−1)·0.7    = −1.0  → −1 + (−1) = −2
+3-qator: 1·0.3 + 1·0.7        =  1.0  →  1 + 1    =  2
+z² = [0, −2, 2]ᵀ
+```
+**2-qadam: a² = σ(z²)**
+```
+σ(0) = 0.5,   σ(−2) = 1/(1 + e²) = 1/8.389 = 0.119,   σ(2) = 1/(1 + 0.135) = 0.881
+a² = [0.5, 0.119, 0.881]ᵀ
+```
+**3-qadam: z³ = w³·a² + b³ = 1·0.5 − 1·0.119 + 1·0.881 + 1 = 1.262 + 1 = 2.262**
+**4-qadam: a³ = σ(2.262) = 1/(1 + e^(−2.262)) = 1/(1 + 0.104) = 0.906**
+**5-qadam: σ'(z³) = 0.906 · (1 − 0.906) = 0.906 · 0.094 = 0.085**
+
+**6-qadam: BP1 — δ³ = (a³ − y) · σ'(z³)**
+```
+y = 1:  δ³ = (0.906 − 1) · 0.085 = −0.094 · 0.085 = −0.008
+y = 0:  δ³ = (0.906 − 0) · 0.085 =  0.906 · 0.085 =  0.077
+```
+Ma'nosi: y = 1 bo'lsa tarmoq deyarli to'g'ri (0.906), xato juda kichik. y = 0 bo'lsa tarmoq qattiq adashgan, xato 10 barobar katta.
+
+**7-qadam: BP3 — bias yangilash** (η = 0.5)
+```
+y = 1:  b³' = 1 − 0.5·(−0.008) = 1.004       (biroz oshadi → a³ 1 ga yaqinlashadi)
+y = 0:  b³' = 1 − 0.5·(0.077)  = 0.9615      (kamayadi → a³ 0 ga yaqinlashadi)
+```
+**8-qadam: BP4 — ∂C/∂w³₁ₖ = a²ₖ · δ³**
+```
+y = 1 (δ³ = −0.008):
+   [0.5·(−0.008), 0.119·(−0.008), 0.881·(−0.008)] = [−0.004, −0.001, −0.007]
+y = 0 (δ³ = 0.077):
+   [0.5·0.077,    0.119·0.077,    0.881·0.077]    = [ 0.039,  0.009,  0.068]
+```
+w³ yangilanishi (y = 0, η = 0.5): w³' = [1, −1, 1] − 0.5·[0.039, 0.009, 0.068] = [0.981, −1.005, 0.966]
+
+E'tibor bering: eng katta o'zgarish w³₁₃ da (0.068). Sababi a²₃ = 0.881 eng katta aktivatsiya, ya'ni bu neyron xatoga eng ko'p hissa qo'shgan.
+
+**9-qadam (qo'shimcha): BP2 — yashirin qatlam xatosi** (y = 0)
+```
+(w³)ᵀ · δ³ = [1, −1, 1]ᵀ · 0.077 = [0.077, −0.077, 0.077]ᵀ
+σ'(z²) = a² ⊙ (1 − a²) = [0.5·0.5, 0.119·0.881, 0.881·0.119] = [0.25, 0.105, 0.105]
+δ² = [0.077·0.25, −0.077·0.105, 0.077·0.105] = [0.0193, −0.0081, 0.0081]ᵀ
+
+BP4: ∂C/∂w²ⱼₖ = a¹ₖ · δ²ⱼ  (δ² ustun × a¹ qator)
+∂C/∂w² = [  0.0193·0.3   0.0193·0.7 ]   [  0.0058   0.0135 ]
+         [ −0.0081·0.3  −0.0081·0.7 ] = [ −0.0024  −0.0057 ]
+         [  0.0081·0.3   0.0081·0.7 ]   [  0.0024   0.0057 ]
+```
+
+### MISOL 2: 2 → 2 → 1 tarmoq (slayddagi shart, yechimni men ishladim)
+```
+a¹ = [0.5, 0.5]ᵀ,  y = 0
+w² = [ 1  −1 ]    b² = [  0.1 ]    w³ = [ −1  1 ]    b³ = [ −0.5 ]
+     [ 1   0 ]         [ −0.1 ]
+```
+**Feedforward:**
+```
+z²₁ = 1·0.5 + (−1)·0.5 + 0.1 = 0.1        a²₁ = σ(0.1)    = 0.525
+z²₂ = 1·0.5 + 0·0.5    − 0.1 = 0.4        a²₂ = σ(0.4)    = 0.599
+z³  = −1·0.525 + 1·0.599 − 0.5 = −0.426   a³  = σ(−0.426) = 0.395
+```
+**BP1:** δ³ = (0.395 − 0) · 0.395 · (1 − 0.395) = 0.395 · 0.239 = **0.094**
+**BP3/BP4 (3-qatlam):** ∂C/∂b³ = 0.094;  ∂C/∂w³ = [0.525·0.094, 0.599·0.094] = [0.050, 0.057]
+**BP2:**
+```
+(w³)ᵀδ³ = [−1·0.094, 1·0.094] = [−0.094, 0.094]
+σ'(z²)  = [0.525·0.475, 0.599·0.401] = [0.249, 0.240]
+δ²      = [−0.094·0.249, 0.094·0.240] = [−0.0235, 0.0227]
+```
+**BP3/BP4 (2-qatlam):**
+```
+∂C/∂b² = [−0.0235, 0.0227]
+∂C/∂w² = [ −0.0235·0.5  −0.0235·0.5 ] = [ −0.0118  −0.0118 ]
+         [  0.0227·0.5   0.0227·0.5 ]   [  0.0113   0.0113 ]
+```
+
+### MISOL 3: Mini-batch imtihon masalasi (2 → 3 → 1, batch = 4) — to'liq
+```
+w² = [ 0.5  −0.5 ]    b² = [  1 ]    w³ = [ 1  −1  0.5 ]    b³ = [ 0 ]
+     [ 1     0   ]         [  0 ]
+     [ −1    0.3 ]         [ −1 ]
+Kirishlar: x1 = (0,0), x2 = (0,1), x3 = (1,0), x4 = (1,1)
+Labellar:  y1 = 0,     y2 = 1,     y3 = 1,     y4 = 0     (bu XOR masalasi)
+η = 0.4,  0.001 gacha yaxlitlanadi
+```
+4 ta kirish bitta matritsaga ustun sifatida yoziladi. Shunda 4 ta forward pass bitta matritsa ko'paytmasi bilan bajariladi:
+```
+X = [ 0  0  1  1 ]
+    [ 0  1  0  1 ]
+```
+**(a) Z² = w² · X + b²** (b² har bir ustunga qo'shiladi)
+```
+1-qator (0.5, −0.5):  w·x = [0, −0.5, 0.5, 0]     +1 → [ 1    0.5   1.5   1   ]
+2-qator (1, 0):       w·x = [0, 0, 1, 1]           +0 → [ 0    0     1     1   ]
+3-qator (−1, 0.3):    w·x = [0, 0.3, −1, −0.7]     −1 → [−1   −0.7  −2    −1.7 ]
+```
+**(b) A² = σ(Z²)**
+```
+A² = [ 0.731  0.622  0.818  0.731 ]
+     [ 0.5    0.5    0.731  0.731 ]
+     [ 0.269  0.332  0.119  0.154 ]
+```
+**(c) Z³ = w³ · A² + b³ = [1, −1, 0.5] · A² + [0 0 0 0]**
+```
+1-ustun: 0.731 − 0.5   + 0.5·0.269 = 0.231 + 0.1345 = 0.366
+2-ustun: 0.622 − 0.5   + 0.5·0.332 = 0.122 + 0.166  = 0.288
+3-ustun: 0.818 − 0.731 + 0.5·0.119 = 0.087 + 0.0595 = 0.147 (aniqrog'i 0.146)
+4-ustun: 0.731 − 0.731 + 0.5·0.154 = 0     + 0.077  = 0.077
+```
+**(d) A³ = σ(Z³) = [0.590, 0.572, 0.537, 0.519]**
+
+Tarmoq hali hech narsani o'rganmagan: hammasiga ~0.55 deydi, lekin to'g'ri javoblar 0, 1, 1, 0.
+
+**(e–h) Har bir kirish uchun δ³ = (a − y) · a · (1 − a)**
+```
+¹δ³ (y=0): (0.590 − 0) · 0.590 · 0.410 =  0.143
+²δ³ (y=1): (0.572 − 1) · 0.572 · 0.428 = −0.105
+³δ³ (y=1): (0.537 − 1) · 0.537 · 0.463 = −0.115
+⁴δ³ (y=0): (0.519 − 0) · 0.519 · 0.481 =  0.130
+```
+Ishora ma'nosi: musbat δ — chiqish juda katta, kamaytirish kerak. Manfiy δ — chiqish juda kichik, oshirish kerak.
+
+**(i) O'rtacha ∂C/∂b³** (BP3): (0.143 − 0.105 − 0.115 + 0.130) / 4 = 0.053 / 4 = **0.013**
+
+**(j) O'rtacha ∂C/∂w³** (BP4: a²ₖ · δ³, keyin o'rtacha):
+```
+∂C/∂w³₁₁ = (0.143·0.731 − 0.105·0.622 − 0.115·0.818 + 0.130·0.731) / 4
+         = (0.1045 − 0.0653 − 0.0941 + 0.0950) / 4 = 0.0401/4 = 0.010
+∂C/∂w³₁₂ = (0.143·0.5 − 0.105·0.5 − 0.115·0.731 + 0.130·0.731) / 4
+         = (0.0715 − 0.0525 − 0.0841 + 0.0950) / 4 = 0.0299/4 = 0.007
+∂C/∂w³₁₃ = (0.143·0.269 − 0.105·0.332 − 0.115·0.119 + 0.130·0.154) / 4
+         = (0.0385 − 0.0349 − 0.0137 + 0.0200) / 4 = 0.0099/4 = 0.002
+∂C/∂w³ = [0.010, 0.007, 0.002]       (matritsa shaklida: (1/4) · δ³ · (A²)ᵀ)
+```
+**(k) Yangi b³** = 0 − 0.4 · 0.013 = **−0.005**
+**(l) Yangi w³** = [1, −1, 0.5] − 0.4 · [0.010, 0.007, 0.002] = **[0.996, −1.003, 0.499]**
+
+**(Qo'shimcha) BP2:** δ² = (w³)ᵀδ³ ⊙ σ'(Z²), bu yerda σ'(Z²) = A² ⊙ (1 − A²). Masalan 1-kirish (δ³ = 0.143):
+```
+(w³)ᵀ·0.143 = [0.143, −0.143, 0.0715]
+σ'(z²)      = [0.731·0.269, 0.5·0.5, 0.269·0.731] = [0.197, 0.25, 0.197]
+¹δ²         = [0.0281, −0.0357, 0.0140]
+```
+To'rttala kirish bo'yicha o'rtacha: ∂C/∂b² ≈ [0.003, −0.003, 0.001]; ∂C/∂w² = (1/4)·δ²·Xᵀ ≈ [[0.002, 0.000], [−0.001, 0.000], [0.001, −0.001]].
+
+### Stochastic va Mini-batch Gradient Descent
+- **To'liq gradient (full batch):** barcha n ta kirish bo'yicha ∇C hisoblanadi. Aniq, lekin har bir qadam uchun butun ma'lumotni o'qish kerak. MNIST'da 60 000 rasm, real tizimlarda milliardlab.
+- **Stochastic GD:** har bir tasodifiy kirish uchun ∇Cₓ hisoblanadi va darhol yangilanadi. Tez, lekin "shovqinli".
+- **Mini-batch GD:** m ta tasodifiy kirish, ularning o'rtacha gradienti ∇C ning yaxshi taxmini:
+```
+∇C ≈ (1/m) · Σ ∇Cₓⱼ
+w → w' = w − (η/m) · Σ ∂Cₓⱼ/∂w
+b → b' = b − (η/m) · Σ ∂Cₓⱼ/∂b
+```
+Analogiya: saylov natijasini bilish uchun hammadan so'ramaymiz, 1000 kishilik tasodifiy so'rovnoma yetarli aniq natija beradi.
+
+Quyidagi grafikda imtihondagi aynan shu XOR tarmog'i (MISOL 3 dagi boshlang'ich og'irliklar bilan) uch xil usulda o'qitilgan. Grafik uchun tezroq ko'rinsin deb η = 4 olingan.
+
+![XOR tarmog'ini o'qitish](figures/f23_training.svg)
+
+Har bir epoxada barcha 4 ta misol bir marta ishlatiladi. Lekin full batch bir epoxada 1 marta, mini-batch (m=2) 2 marta, stochastic 4 marta yangilanadi. Shuning uchun kichik batch tezroq o'rganadi. 600 epoxadan keyin tarmoq XOR ni o'rgangan: chiqishlar ~[0.03, 0.97, 0.98, 0.03], to'g'ri javob [0, 1, 1, 0]. Katta ma'lumotda mini-batch eng ko'p ishlatiladi, chunki u tezlik va barqarorlik o'rtasidagi muvozanatni beradi (GPU ham bir vaqtda m ta misolni parallel hisoblaydi).
+
+> **Real hayotda:** Hozirgi barcha chuqur o'rganish modellari (rasm tanish, nutqni matnga aylantirish, tarjima, ChatGPT kabi til modellari) aynan shu sxema bilan o'qitiladi: mini-batch → forward pass → backprop → gradient descent (yoki uning Adam kabi takomillashgan varianti). Farq faqat qatlam va parametrlar sonida: MNIST tarmog'ida ~12 000 parametr bo'lsa, zamonaviy til modellarida milliardlab.
+
+---
+
+## 14. Imtihon uchun formulalar ro'yxati
+
+```
+MAPREDUCE
+  Map: (k,v) → list(k',v')       Reduce: (k', list(v')) → list(k'',v'')
+  Partition = hash(key) mod R
+  HDFS: bloklar = ceil(hajm / 128MB), nusxalar = bloklar × 3
+
+PAGERANK
+  rᵢ = d · Σ rⱼ/cⱼ + (1−d)/|D|          (barcha r lar yig'indisi = 1)
+
+JACCARD
+  J(A,B) = |A ∩ B| / |A ∪ B|
+
+K-MEANS
+  markaz = nuqtalar o'rtachasi;  d = √(Δx² + Δy²)
+  Silhouette s = (n − i) / max(n, i)
+
+APRIORI
+  support(X→Y)    = count(X∪Y) / N
+  confidence(X→Y) = count(X∪Y) / count(X)
+  Pruning: biror (k−1) qism-to'plami frequent bo'lmasa → nomzod o'chadi
+
+DECISION TREE
+  Info(D)   = −Σ pᵢ log₂ pᵢ
+  Info_A(D) = Σ |Dⱼ|/|D| · Info(Dⱼ)
+  Gain(A)   = Info(D) − Info_A(D)
+  log₂(a/b) = log₂a − log₂b
+
+BAHOLASH
+  Accuracy = (TP+TN)/All      Error = (FP+FN)/All
+  Sensitivity = Recall = TP/P Specificity = TN/N
+  Precision = TP/(TP+FP)      F1 = 2PR/(P+R)
+
+ADABOOST
+  error(M) = Σ wⱼ · err(Xⱼ)     (xato yozuvlar og'irliklari yig'indisi)
+  To'g'ri yozuvlar: w × error/(1−error), keyin normallashtirish
+  Ovoz og'irligi = log((1−error)/error)
+
+LEAST SQUARES
+  a·Σx² + b·Σx = Σxy
+  a·Σx  + b·n  = Σy
+
+NEYRON TARMOQ
+  z = wa + b,   a = σ(z) = 1/(1+e^(−z)),   σ'(z) = σ(z)(1−σ(z))
+  BP1: δᴸ = (aᴸ − y) ⊙ σ'(zᴸ)
+  BP2: δˡ = ((wˡ⁺¹)ᵀ δˡ⁺¹) ⊙ σ'(zˡ)
+  BP3: ∂C/∂b = δ
+  BP4: ∂C/∂wⱼₖ = aₖ(oldingi qatlam) · δⱼ
+  Yangilash: w' = w − η·∂C/∂w,   b' = b − η·∂C/∂b
+  Mini-batch: gradientlarning o'rtachasi olinadi (1/m)
+```
+
+### Imtihonda ko'p uchraydigan xatolar
+1. **Confidence'da maxraj:** X → Y uchun count(X) ga bo'linadi, count(Y) ga emas.
+2. **Apriori pruning'ni unutish:** self-join'dan keyin barcha (k−1) qism-to'plamlarni tekshiring.
+3. **Info_A(D) da og'irlikni unutish:** har bir Info(Dⱼ) ni |Dⱼ|/|D| ga ko'paytiring.
+4. **Precision va Recall'ni almashtirish:** Precision maxrajida *bashorat qilingan* musbatlar (TP+FP), Recall maxrajida *haqiqiy* musbatlar (TP+FN).
+5. **AdaBoost'da noto'g'ri yozuvni ko'paytirish:** error/(1−error) ga faqat TO'G'RI klassifikatsiya qilinganlar ko'paytiriladi, keyin hammasi normallashtiriladi.
+6. **w matritsasini transponirlash:** qator = keyingi qatlam, ustun = oldingi qatlam.
+7. **BP4 da a ni noto'g'ri qatlamdan olish:** ∂C/∂wˡ uchun aˡ⁻¹ (oldingi qatlam) ishlatiladi.
+8. **Mini-batch'da o'rtachani unutish:** gradientlar yig'indisi m ga bo'linadi.
+9. **K-means'da markazni eski bo'linish bilan hisoblash:** markaz har doim *yangi* biriktirilgan nuqtalar bo'yicha qayta hisoblanadi.
+10. **PageRank iteratsiyasida yangi va eski qiymatlarni aralashtirish:** bitta iteratsiya ichida faqat oldingi iteratsiya qiymatlari ishlatiladi.
+
+<div style="page-break-before: always"></div>
+
+## 15. Mashq masalalar
+
+Bu masalalar ma'ruzalardagi va imtihondagi masalalar uslubida tuzilgan, lekin raqamlari yangi. Avval o'zingiz yechib ko'ring, keyin keyingi bo'limdagi javob bilan solishtiring. Barcha javoblar kompyuterda tekshirilgan.
+
+**Qanday ishlatish kerak:** qog'oz va kalkulyator oling, har bir masalaga 10–15 daqiqa ajrating. Qiynalsangiz, avval qo'llanmaning tegishli bo'limini qayta o'qing, keyin javobga qarang.
+
+### M1. MapReduce Word Count va Combine
+Ikkita Mapper bor. 1-Mapper ikkita qatorni oladi: `"big data big"` va `"data map"`. 2-Mapper bitta qatorni oladi: `"map big data"`.
+
+- (a) Har bir Mapper qanday (kalit, qiymat) juftliklarini chiqaradi? Jami nechta juftlik?
+- (b) Har bir mashinada Combine ishlatilsa, nechta juftlik qoladi?
+- (c) Shuffle'dan keyin Reducer'ga qanday ro'yxatlar keladi va yakuniy natija qanday?
+
+### M2. HDFS va Partitioner
+- (a) 700 MB fayl HDFS'ga yozildi (blok = 128 MB, replikatsiya = 3). Nechta blok hosil bo'ladi? Oxirgi blok hajmi qancha? Diskdan jami qancha joy egallaydi?
+- (b) 4 ta Reducer bor. `hash("data") = 22`, `hash("big") = 13`, `hash("map") = 8`. Har bir kalit qaysi Reducer'ga boradi (0 dan raqamlang)?
+
+### M3. PageRank
+3 ta sahifa: A → B, B → A, B → C, C → A. d = 0.85, boshlang'ich qiymat har biriga 1/3.
+
+- (a) Har bir sahifaning chiquvchi linklari soni (c) qancha?
+- (b) 2 ta iteratsiya bajaring.
+- (c) Nima uchun C eng past qiymat oladi?
+
+### M4. Jaccard va tavsiya
+U1 = {A, B, C}, U2 = {A, C, D}, U3 = {B, E} (foydalanuvchilar ko'rgan filmlar).
+
+- (a) Barcha juftliklar uchun Jaccard o'xshashligini hisoblang.
+- (b) U1 ga qaysi film tavsiya qilinadi?
+
+### M5. K-means (K = 3)
+Nuqtalar: P1(2,10), P2(2,5), P3(8,4), P4(5,8), P5(7,5), P6(6,4), P7(1,2), P8(4,9).
+Boshlang'ich markazlar: C1 = P1(2,10), C2 = P4(5,8), C3 = P7(1,2). Evklid masofasidan foydalaning.
+
+- (a) 1-iteratsiya: har bir nuqtani klasterga biriktiring va yangi markazlarni toping.
+- (b) Algoritm to'xtaguncha davom eting. Nechta iteratsiya kerak bo'ldi? Yakuniy klasterlar qanday?
+
+### M6. Apriori, qoidalar, closed/max
+```
+T1: Non, Sut, Tuxum          T4: Sut, Tuxum
+T2: Non, Sut                 T5: Non, Sut, Tuxum, Yog'
+T3: Non, Yog'                T6: Non, Sut, Tuxum
+```
+min_sup = 3 (absolute), min_conf = 70%.
+
+- (a) L1, C2, L2, C3, L3 ni toping.
+- (b) Eng uzun frequent itemsetdan barcha qoidalarni tuzing va kuchli qoidalarni ajrating.
+- (c) Qaysi frequent itemsetlar closed, qaysilari max?
+
+### M7. Decision Tree
+```
+#  Ob-havo    Namlik   O'yin bo'ladimi?
+1  sunny      high     no
+2  sunny      high     no
+3  overcast   high     yes
+4  rain       high     yes
+5  rain       normal   yes
+6  rain       normal   no
+7  overcast   normal   yes
+8  sunny      normal   yes
+```
+- (a) Info(D) ni hisoblang.
+- (b) Gain(Ob-havo) va Gain(Namlik) ni hisoblang.
+- (c) Ildizga qaysi atribut qo'yiladi?
+
+Yordam: log₂3 = 1.585, log₂5 = 2.322, log₂(3/8) = −1.415, log₂(5/8) = −0.678, log₂(1/3) = −1.585, log₂(2/3) = −0.585, log₂(1/4) = −2, log₂(3/4) = −0.415.
+
+### M8. Modelni baholash
+Saraton skrining testi 1000 kishida sinaldi: TP = 90, FN = 10, FP = 30, TN = 870.
+
+- (a) Accuracy, Error rate, Sensitivity, Specificity, Precision, F1 ni hisoblang.
+- (b) Test "musbat" degan odamning haqiqatan kasal bo'lish ehtimoli qancha?
+- (c) Bu test uchun qaysi metrika eng muhim va nima uchun?
+
+### M9. AdaBoost
+d = 5, boshlang'ich og'irliklar 0.2. D1 uchun tanlov: (X1, X2, X4, X4, X5). M1 X5 ni noto'g'ri, qolganlarini to'g'ri klassifikatsiya qildi.
+
+- (a) error(M1) ni toping.
+- (b) Yangilangan va normallashtirilgan og'irliklarni toping.
+- (c) M1 ning ovoz og'irligini toping (natural log).
+
+### M10. Least Squares
+Ma'lumot: (1,2), (2,3), (3,5), (4,6), (5,9). Model y = ax + b.
+
+- (a) Ikkita chiziqli tenglamani yozing.
+- (b) a va b ni toping.
+- (c) x = 7 da y ni bashorat qiling.
+
+### M11. Gradient Descent
+C(v₁, v₂) = v₁² + 3v₂², boshlanish v = (2, 1), η = 0.1. 2 ta qadam bajaring va har qadamda C ni hisoblang.
+
+### M12. Back Propagation (2 → 2 → 1)
+```
+a¹ = [1, 0]ᵀ,  y = 1,  η = 1
+w² = [  0.5  −1 ]    b² = [ 0   ]    w³ = [ 1  2 ]    b³ = [ −1 ]
+     [ −0.5   1 ]         [ 0.5 ]
+```
+Yordam: σ(0) = 0.5, σ(0.5) = 0.622, σ(0.622) = 0.651.
+
+- (a) z², a², z³, a³ ni hisoblang (feedforward).
+- (b) δ³ (BP1) va δ² (BP2) ni toping.
+- (c) ∂C/∂w³, ∂C/∂b³, ∂C/∂w², ∂C/∂b² ni toping (BP3, BP4).
+- (d) Yangilangan og'irlik va bias'larni yozing.
+
+### M13. Qisqa nazariy savollar
+1. Combine funksiyasini o'rtacha qiymat (average) hisoblashda to'g'ridan-to'g'ri ishlatish mumkinmi? Nima uchun?
+2. Apriori'da {A, B, D} nomzodi C3 dan nima uchun o'chirilishi mumkin, uni bazada sanamasdan turib?
+3. Ma'lumotlarning 99% i "yo'q" sinfiga tegishli. Model hammaga "yo'q" desa, accuracy qancha bo'ladi va bu model yaxshimi?
+4. Bagging va Boosting'ning asosiy farqi nimada?
+5. Nima uchun neyron tarmoqlarda step funksiya o'rniga sigmoid ishlatiladi?
+6. Mini-batch gradient descent'ning full batch'ga nisbatan afzalligi nimada?
+
+<div style="page-break-before: always"></div>
+
+### Qo'shimcha masalalar: Apriori
+
+### A1. To'liq Apriori (pruning bilan)
+```
+T1: D, E           T4: A, B, C, D     T7: A, B, C
+T2: B, C, E        T5: B, C, E        T8: B, D, E
+T3: B, C           T6: A, B, D        T9: A, B, D, E
+```
+min_sup = 3 (absolute), min_conf = 75%.
+
+- (a) C1 va L1 ni toping.
+- (b) C2 ni tuzing, sanang va L2 ni toping.
+- (c) C3 ni self-join va pruning bilan tuzing. Qaysi nomzodlar bazani o'qimasdan o'chiriladi va nima uchun?
+- (d) L3 ni toping. Jami nechta frequent itemset bor? Apriori nechta nomzodni sanadi (31 ta mumkin bo'lgan to'plamdan)?
+- (e) Eng uzun frequent itemsetdan barcha qoidalarni tuzing, kuchlilarini ajrating.
+- (f) Qaysi frequent itemsetlar closed va qaysilari max?
+
+### A2. Faqat self-join va pruning
+- (a) L2 = {AB, AC, AD, BC, BD, CE}. C3 ni toping.
+- (b) L3 = {ABC, ABD, ACD, ACE, BCD, BCE}. C4 ni toping.
+
+### A3. Support va confidence (son jadvalidan)
+Do'konda 1000 ta chek bor. Sonlar:
+```
+Laptop: 200     Sichqoncha: 300     Sumka: 100
+{Laptop, Sichqoncha}: 150     {Laptop, Sumka}: 80     {Laptop, Sichqoncha, Sumka}: 60
+```
+min_sup = 10%, min_conf = 60%. Quyidagi qoidalar uchun support va confidence ni toping va kuchli ekanini aniqlang:
+
+1. Laptop → Sichqoncha
+2. Sichqoncha → Laptop
+3. Sumka → Laptop
+4. Laptop ∧ Sichqoncha → Sumka
+5. Laptop ∧ Sumka → Sichqoncha
+
+### A4. Apriori MapReduce'da
+A1 dagi baza 2 ta Mapper'ga bo'lingan: 1-Mapper T1–T5 ni, 2-Mapper T6–T9 ni oladi. Nomzodlar C3 = {ABD, BDE}.
+
+- (a) Har bir Mapper qanday (kalit, qiymat) juftliklarini chiqaradi?
+- (b) Reducer nimani hisoblaydi va natija qanday?
+- (c) Nima uchun hamma Mapper'lar nomzodlar ro'yxatini oldindan olishi kerak (broadcast)?
+
+### Qo'shimcha masalalar: Back Propagation
+
+Bu masalalarda σ qiymatlari "Yordam" qatorida beriladi. Imtihonda ham odatda shunday bo'ladi.
+
+### B1. Bitta neyron, 2 qadam
+Bitta kirish x = 1, og'irlik w = 0.6, bias b = 0.9, y = 0, η = 1. Cost C = (y − a)²/2.
+Yordam: σ(1.5) = 0.818, σ(1.256) = 0.778.
+
+- (a) z, a, δ ni hisoblang va w, b ni yangilang.
+- (b) Yangi w, b bilan yana bir qadam bajaring.
+- (c) Chiqish a qanday o'zgardi? To'g'ri yo'nalishdami?
+
+### B2. 2 → 3 → 1, hamma z = 0 bo'lgan holat
+```
+a¹ = [1, 1]ᵀ,  y = 0,  η = 0.5
+w² = [  1    −1  ]    b² = [  0 ]    w³ = [ 1  −2  1 ]    b³ = [ 0 ]
+     [  0.5   0.5]         [ −1 ]
+     [ −1     0  ]         [  1 ]
+```
+- (a) Feedforward: z², a², z³, a³.
+- (b) δ³ va δ².
+- (c) Barcha gradientlar va yangilangan og'irliklar.
+- (d) Nima uchun δ² ning 2-elementi boshqalaridan 2 barobar katta va ishorasi teskari?
+
+### B3. Ikkita chiqishli tarmoq (2 → 2 → 2)
+```
+a¹ = [0, 1]ᵀ,  y = [1, 0]ᵀ
+w² = [  1  2 ]    b² = [ −2 ]    w³ = [  1  1 ]    b³ = [ 0 ]
+     [ −1  0 ]         [  1 ]         [ −1  1 ]         [ 0 ]
+```
+Yordam: σ(0) = 0.5, σ(1) = 0.731, σ(1.231) = 0.774, σ(0.231) = 0.557.
+
+- (a) Feedforward va cost C = ½ Σ (yⱼ − a³ⱼ)².
+- (b) δ³ (vektor, ikki elementli) va δ².
+- (c) ∂C/∂w³ (2 × 2 matritsa) va ∂C/∂w² (2 × 2 matritsa).
+- (d) Nima uchun ∂C/∂w² ning 1-ustuni butunlay 0?
+
+### B4. Mini-batch (batch = 2), 1 → 2 → 1
+```
+w² = [  1 ]    b² = [ 0 ]    w³ = [ 1  1 ]    b³ = [ −1 ]
+     [ −1 ]         [ 0 ]
+Misollar: (x = 0, y = 1) va (x = 2, y = 0),   η = 1
+```
+Yordam: σ(0) = 0.5, σ(2) = 0.881, σ(−2) = 0.119.
+
+- (a) Har bir misol uchun feedforward va δ³, δ².
+- (b) Har bir misol uchun gradientlar, keyin ularning o'rtachasi.
+- (c) Yangilangan og'irlik va bias'lar. Nima uchun b³ o'zgarmadi?
+
+### B5. O'lchamlar va tushunchalar
+1. Tarmoq 784 → 30 → 10. w², b², w³, b³ ning o'lchamlarini yozing. Jami nechta parametr (og'irlik + bias) bor?
+2. Chiqish neyronida z = 10. δ ning kattaligi haqida nima deyish mumkin va bu nima uchun muammo?
+3. a³ > y bo'lsa, δ³ ning ishorasi qanday? Gradient descent b³ ni oshiradimi yoki kamaytiradimi?
+4. Kirish a¹ₖ = 0 bo'lsa, w²ⱼₖ og'irliklari bu qadamda o'zgaradimi? Qaysi formula buni ko'rsatadi?
+5. BP2 da nima uchun wˡ⁺¹ emas, (wˡ⁺¹)ᵀ ishlatiladi?
+
+### B6. Xatoni toping
+Talaba B2 dagi tarmoq uchun quyidagicha yozdi:
+```
+∂C/∂w³ = δ³ · (a¹)ᵀ = 0.125 · [1, 1] = [0.125, 0.125]
+δ²     = (w³)ᵀ · δ³ = [0.125, −0.25, 0.125]
+```
+Ikkala qatordagi xatoni toping va to'g'risini yozing.
+
+<div style="page-break-before: always"></div>
+
+### Qo'shimcha masalalar: Decision Tree
+
+### D1. To'liq daraxt qurish
+Bank kredit berish qarorlari:
+```
+#   Daromad   Ish   Kredit tarixi   Kredit berildi?
+1   past      yo'q  yomon           no
+2   past      bor   yomon           no
+3   past      bor   yaxshi          yes
+4   o'rta     yo'q  yomon           no
+5   o'rta     bor   yaxshi          yes
+6   o'rta     bor   yomon           yes
+7   o'rta     yo'q  yaxshi          no
+8   yuqori    bor   yaxshi          yes
+9   yuqori    yo'q  yaxshi          yes
+10  yuqori    bor   yomon           yes
+```
+Yordam:
+```
+log₂(0.6) = −0.737   log₂(0.4) = −1.322   log₂(1/3) = −1.585   log₂(2/3) = −0.585
+log₂(5/6) = −0.263   log₂(1/6) = −2.585   log₂(0.8) = −0.322   log₂(0.2) = −2.322
+log₂(1/4) = −2       log₂(3/4) = −0.415
+```
+- (a) Info(D) ni hisoblang.
+- (b) Gain(Daromad), Gain(Ish), Gain(Kredit tarixi) ni hisoblang. Ildizga qaysi atribut qo'yiladi?
+- (c) Har bir shox uchun keyingi bo'linishni toping va to'liq daraxtni chizing.
+- (d) Daraxtdan IF-THEN qoidalarini yozing.
+
+### D2. Entropiyani tez baholash
+Quyidagi tugunlarning entropiyasini hisoblang va eng "toza"dan eng "aralash"gacha tartiblang:
+
+(4 yes, 4 no), (8 yes, 0 no), (6 yes, 2 no), (7 yes, 1 no), (1 yes, 3 no), 3 ta sinf: (2, 2, 2).
+
+Yordam: log₂(1/8) = −3, log₂(7/8) = −0.193, log₂3 = 1.585.
+
+### D3. Daraxtdan foydalanish va baholash
+D1 da qurilgan daraxtni 4 ta yangi mijozda sinab ko'ring:
+```
+#   Daromad   Ish   Tarix    Haqiqiy javob
+A   past      bor   yaxshi   yes
+B   o'rta     yo'q  yaxshi   no
+C   yuqori    yo'q  yomon    yes
+D   o'rta     bor   yomon    no
+```
+- (a) Har bir mijoz uchun daraxt bashoratini toping.
+- (b) Confusion matrix tuzing ("yes" — musbat sinf).
+- (c) Accuracy, Precision va Recall ni hisoblang.
+
+### D4. Nazariy savollar
+1. D1 jadvaliga har bir qatorda har xil bo'lgan "Mijoz ID" ustuni qo'shildi. Gain(ID) qancha bo'ladi? Uni ildizga qo'yish to'g'rimi?
+2. Tugunda 3 ta yes va 2 ta no bor, lekin ishlatiladigan atribut qolmadi. Bu tugun qanday barg bo'ladi?
+3. Gain = 0 bo'lishi nimani anglatadi? Gain = Info(D) bo'lishi-chi?
+
+### Qo'shimcha masalalar: AdaBoost
+
+### E1. Bitta raund (takrorlangan yozuv bilan)
+d = 4, boshlang'ich og'irliklar 0.25. D1 uchun tanlov: (X1, X1, X3, X4). M1 X4 ni noto'g'ri, X1 va X3 ni to'g'ri klassifikatsiya qildi.
+
+- (a) error(M1) ni toping.
+- (b) Yangilangan va normallashtirilgan og'irliklarni toping. X1 ikki marta tanlangani natijaga ta'sir qiladimi?
+- (c) M1 ning ovoz og'irligini toping.
+
+### E2. Ikkinchi raund
+E1 dan keyingi og'irliklar bilan davom eting. D2 uchun tanlov: (X2, X4, X4, X1). M2 X1 ni noto'g'ri, X2 va X4 ni to'g'ri klassifikatsiya qildi.
+
+- (a) error(M2) ni toping. Nima uchun u E1 dagi error'dan kichik?
+- (b) Yangi og'irliklarni toping.
+- (c) M2 ning ovoz og'irligini toping. Qaysi model kuchliroq ovoz beradi?
+
+### E3. Ensemble bilan klassifikatsiya
+Uchta model yangi X obyektini klassifikatsiya qildi:
+```
+Model   error   Bashorat
+M1      0.1     yes
+M2      0.3     no
+M3      0.4     no
+```
+Yordam: ln 9 = 2.197, ln(7/3) = 0.847, ln 1.5 = 0.405, ln 3 = 1.099.
+
+- (a) Har bir modelning ovoz og'irligini toping.
+- (b) AdaBoost qaysi sinfni qaytaradi?
+- (c) Oddiy ko'pchilik ovozi (bagging kabi) qanday javob berardi?
+- (d) M1 ning error'i 0.25 bo'lganida javob o'zgarardimi?
+
+### E4. Nazariy savollar
+1. error(Mᵢ) = 0.6 chiqdi. Algoritm nima qiladi va nima uchun?
+2. error(Mᵢ) = 0 bo'lsa, formulalarda qanday muammo chiqadi?
+3. error(Mᵢ) = 0.5 bo'lgan modelning ovoz og'irligi qancha? Bu nimani anglatadi?
+4. Bagging: d = 5 ta yozuvdan qaytarish bilan 5 ta tanlanadi. Ma'lum bir yozuv **hech qachon** tanlanmaslik ehtimoli qancha? d juda katta bo'lsa-chi?
+
+<div style="page-break-before: always"></div>
+
+## 15-bo'lim javoblari
+
+### M1 javobi
+**(a)** 1-Mapper: (big,1) (data,1) (big,1) (data,1) (map,1) → 5 juftlik. 2-Mapper: (map,1) (big,1) (data,1) → 3 juftlik. **Jami 8 ta.**
+
+**(b)** 1-mashinada Combine: (big,2) (data,2) (map,1) → 3 juftlik. 2-mashinada hamma kalit bitta, o'zgarmaydi → 3 juftlik. **8 ta o'rniga 6 ta** juftlik tarmoqqa chiqadi (25% kam).
+
+**(c)**
+```
+big  → [2, 1]   →  big  = 3
+data → [2, 1]   →  data = 3
+map  → [1, 1]   →  map  = 2
+```
+
+### M2 javobi
+**(a)**
+```
+700 / 128 = 5.47 → 6 ta blok (yuqoriga yaxlitlanadi)
+5 ta to'liq blok = 5 × 128 = 640 MB, oxirgi blok = 700 − 640 = 60 MB
+Nusxalar: 6 × 3 = 18 ta blok nusxasi
+Diskda: 700 × 3 = 2100 MB (oxirgi blok to'liq 128 MB joy egallamaydi)
+```
+**(b)**
+```
+data: 22 mod 4 = 2 → 2-Reducer
+big : 13 mod 4 = 1 → 1-Reducer
+map :  8 mod 4 = 0 → 0-Reducer
+```
+
+### M3 javobi
+**(a)** c_A = 1, c_B = 2, c_C = 1. (1 − d)/|D| = 0.15/3 = 0.05.
+
+**(b)** 1-iteratsiya (hamma r = 0.3333):
+```
+A ga B (c=2) va C (c=1):  r_A = 0.05 + 0.85·(0.3333/2 + 0.3333) = 0.4750
+B ga faqat A (c=1):       r_B = 0.05 + 0.85·0.3333            = 0.3333
+C ga faqat B (c=2):       r_C = 0.05 + 0.85·(0.3333/2)        = 0.1917
+Yig'indi = 1.0 ✓
+```
+2-iteratsiya:
+```
+r_A = 0.05 + 0.85·(0.3333/2 + 0.1917) = 0.05 + 0.85·0.3583 = 0.3546
+r_B = 0.05 + 0.85·0.4750              = 0.4538
+r_C = 0.05 + 0.85·(0.3333/2)          = 0.1917
+```
+Barqaror holatda: A ≈ 0.397, B ≈ 0.388, C ≈ 0.215.
+
+**(c)** C ga faqat B link beradi, B esa o'z ovozini ikkiga (A va C ga) bo'ladi. Shuning uchun C ga eng kam ulush keladi.
+
+### M4 javobi
+```
+J(U1,U2): ∩ = {A,C}   ∪ = {A,B,C,D}     → 2/4 = 0.50
+J(U1,U3): ∩ = {B}     ∪ = {A,B,C,E}     → 1/4 = 0.25
+J(U2,U3): ∩ = {}      ∪ = {A,B,C,D,E}   → 0/5 = 0
+```
+U1 ga eng o'xshash odam U2 (0.50). U2 ko'rgan, U1 ko'rmagan film — **D**. U1 ga D tavsiya qilinadi.
+
+### M5 javobi
+**1-iteratsiya** (C1 = (2,10), C2 = (5,8), C3 = (1,2)):
+```
+Nuqta     C1 gacha  C2 gacha  C3 gacha  Klaster
+P1(2,10)  0         3.61      8.06      C1
+P2(2,5)   5.00      4.24      3.16      C3
+P3(8,4)   8.49      5.00      7.28      C2
+P4(5,8)   3.61      0         7.21      C2
+P5(7,5)   7.07      3.61      6.71      C2
+P6(6,4)   7.21      4.12      5.39      C2
+P7(1,2)   8.06      7.21      0         C3
+P8(4,9)   2.24      1.41      7.62      C2
+```
+Yangi markazlar:
+```
+C1 = {P1}                    → (2, 10)
+C2 = {P3,P4,P5,P6,P8}        → ((8+5+7+6+4)/5, (4+8+5+4+9)/5) = (6, 6)
+C3 = {P2,P7}                 → ((2+1)/2, (5+2)/2)              = (1.5, 3.5)
+```
+**2-iteratsiya:** P8 (4,9) endi C1 ga yaqinroq: C1 gacha 2.24, C2 gacha 3.61. Qolganlar o'zgarmaydi.
+```
+C1 = {P1, P8}            → (3, 9.5)
+C2 = {P3, P4, P5, P6}    → (6.5, 5.25)
+C3 = {P2, P7}            → (1.5, 3.5)
+```
+**3-iteratsiya:** P4 (5,8) endi C1 ga yaqinroq: C1 gacha 2.50, C2 gacha 3.13.
+```
+C1 = {P1, P4, P8}        → (11/3, 9) ≈ (3.67, 9)
+C2 = {P3, P5, P6}        → (7, 13/3) ≈ (7, 4.33)
+C3 = {P2, P7}            → (1.5, 3.5)
+```
+**4-iteratsiya:** hech bir nuqta klasterini o'zgartirmaydi → **STOP**. Klasterlar 3 marta o'zgardi, 4-iteratsiyada o'zgarish bo'lmaganini tekshirdik.
+
+**Yakuniy klasterlar:** {P1, P4, P8}, {P3, P5, P6}, {P2, P7}.
+
+### M6 javobi
+**(a)**
+```
+C1: Non 5 ✓   Sut 5 ✓   Tuxum 4 ✓   Yog' 2 ✗
+L1 = {Non}, {Sut}, {Tuxum}
+
+C2: {Non,Sut} 4 ✓   {Non,Tuxum} 3 ✓   {Sut,Tuxum} 4 ✓
+L2 = hammasi uchala juftlik
+
+C3: {Non,Sut,Tuxum} — barcha 2-qism-to'plamlari L2 da ✓ → sanaymiz
+    T1, T5, T6 → 3 ✓
+L3 = {Non, Sut, Tuxum}
+```
+Diqqat: Yog' L1 ga kirmagani uchun {Non, Yog'} umuman C2 ga kirmaydi (garchi uning support'i 2 bo'lsa ham).
+
+**(b)** sup({Non,Sut,Tuxum}) = 3:
+```
+Non ∧ Sut   → Tuxum      3/4 = 75%   ✓ kuchli
+Non ∧ Tuxum → Sut        3/3 = 100%  ✓ kuchli
+Sut ∧ Tuxum → Non        3/4 = 75%   ✓ kuchli
+Non   → Sut ∧ Tuxum      3/5 = 60%   ✗
+Sut   → Non ∧ Tuxum      3/5 = 60%   ✗
+Tuxum → Non ∧ Sut        3/4 = 75%   ✓ kuchli
+```
+**(c)** Frequent: Non 5, Sut 5, Tuxum 4, {Non,Sut} 4, {Non,Tuxum} 3, {Sut,Tuxum} 4, {Non,Sut,Tuxum} 3.
+```
+Non 5          : super-to'plamlari 4, 3, 3 → hech biri 5 emas  → CLOSED
+Sut 5          : xuddi shunday                               → CLOSED
+Tuxum 4        : {Sut,Tuxum} ham 4                           → closed emas
+{Non,Sut} 4    : {Non,Sut,Tuxum} = 3                         → CLOSED
+{Non,Tuxum} 3  : {Non,Sut,Tuxum} ham 3                       → closed emas
+{Sut,Tuxum} 4  : {Non,Sut,Tuxum} = 3                         → CLOSED
+{Non,Sut,Tuxum}: super-to'plami yo'q                         → CLOSED va MAX
+```
+Closed: {Non}, {Sut}, {Non,Sut}, {Sut,Tuxum}, {Non,Sut,Tuxum}. Max: faqat {Non,Sut,Tuxum}.
+
+### M7 javobi
+**(a)** yes = 5, no = 3:
+```
+Info(D) = −(5/8)·log₂(5/8) − (3/8)·log₂(3/8)
+        = 0.625·0.678 + 0.375·1.415 = 0.424 + 0.531 = 0.954
+```
+**(b)** Ob-havo:
+```
+sunny   : 3 ta (yes 1, no 2) → Info = (1/3)·1.585 + (2/3)·0.585 = 0.528 + 0.390 = 0.918
+overcast: 2 ta (yes 2, no 0) → Info = 0
+rain    : 3 ta (yes 2, no 1) → Info = 0.918
+Info_ob-havo = (3/8)·0.918 + (2/8)·0 + (3/8)·0.918 = 0.344 + 0.344 = 0.689
+Gain(Ob-havo) = 0.954 − 0.689 = 0.266
+```
+Namlik:
+```
+high  : 4 ta (yes 2, no 2) → Info = 1
+normal: 4 ta (yes 3, no 1) → Info = 0.25·2 + 0.75·0.415 = 0.811
+Info_namlik = 0.5·1 + 0.5·0.811 = 0.906
+Gain(Namlik) = 0.954 − 0.906 = 0.049
+```
+**(c)** Gain(Ob-havo) = 0.266 > 0.049 → ildiz **Ob-havo**. overcast shoxi darhol "yes" barg bo'ladi.
+
+### M8 javobi
+P = TP + FN = 100, N = FP + TN = 900, All = 1000.
+```
+Accuracy    = (90 + 870)/1000  = 96%
+Error rate  = (30 + 10)/1000   = 4%
+Sensitivity = 90/100           = 90%
+Specificity = 870/900          = 96.7%
+Precision   = 90/(90 + 30)     = 75%
+F1          = 2·0.75·0.90/(0.75 + 0.90) = 1.35/1.65 = 0.818
+```
+**(b)** Bu precision: **75%**. Musbat natija olgan har 4 kishidan 1 tasi aslida sog'lom.
+
+**(c)** Skrining uchun **sensitivity** eng muhim. 10 ta kasal o'tkazib yuborilgan (FN), bu davolanmay qolgan bemorlar. FP bo'lgan 30 kishi esa qo'shimcha tekshiruvdan o'tib, sog'lom ekanini biladi. Accuracy (96%) yaxshi ko'rinadi, lekin ma'lumot nomutanosib bo'lgani uchun u yolg'iz yetarli emas.
+
+### M9 javobi
+**(a)** D1 da faqat X5 xato va u bir marta uchraydi: error(M1) = 0.2. Bu 0.5 dan kichik, model qabul qilinadi.
+
+**(b)** error/(1 − error) = 0.2/0.8 = 0.25. To'g'ri klassifikatsiya qilinganlar: X1, X2, X4.
+```
+Oldin:  X1 0.2   X2 0.2   X3 0.2   X4 0.2   X5 0.2
+Keyin:  X1 0.05  X2 0.05  X3 0.2   X4 0.05  X5 0.2     (X3 D1 da yo'q, X5 xato)
+Yig'indi = 0.05·3 + 0.2·2 = 0.55
+Normallashtirish (0.55 ga bo'lish):
+X1 = X2 = X4 = 0.05/0.55 = 1/11 ≈ 0.091
+X3 = X5      = 0.2/0.55  = 4/11 ≈ 0.364
+Tekshirish: 3/11 + 8/11 = 1 ✓
+```
+**(c)** log((1 − 0.2)/0.2) = ln 4 = **1.386**. (M1 aniqroq bo'lgani uchun ovozi imtihon misolidagi M1 ning 0.405 ovozidan ancha kuchli.)
+
+### M10 javobi
+**(a)**
+```
+Σx = 15   Σy = 25   Σx² = 1+4+9+16+25 = 55   Σxy = 2+6+15+24+45 = 92   n = 5
+55a + 15b = 92     ... (1)
+15a +  5b = 25     ... (2)
+```
+**(b)** (2) ni 3 ga ko'paytiramiz: 45a + 15b = 75. (1) dan ayiramiz: 10a = 17 → **a = 1.7**. (2) ga qo'yamiz: 25.5 + 5b = 25 → **b = −0.1**.
+
+**(c)** y(7) = 1.7·7 − 0.1 = **11.8**.
+
+### M11 javobi
+∇C = (2v₁, 6v₂). Boshida C = 4 + 3 = 7.
+```
+1-qadam: ∇C = (4, 6)       v = (2, 1) − 0.1·(4, 6)       = (1.6, 0.4)
+                            C = 2.56 + 0.48   = 3.04
+2-qadam: ∇C = (3.2, 2.4)    v = (1.6, 0.4) − 0.1·(3.2, 2.4) = (1.28, 0.16)
+                            C = 1.638 + 0.077 = 1.715
+```
+C har qadamda kamaydi: 7 → 3.04 → 1.715. v₂ tezroq kamayadi, chunki C v₂ bo'yicha tikroq (koeffitsient 3).
+
+### M12 javobi
+**(a) Feedforward**
+```
+z² = w²·a¹ + b² = [0.5·1 + (−1)·0 + 0,  −0.5·1 + 1·0 + 0.5] = [0.5, 0]
+a² = σ(z²)      = [0.622, 0.5]
+z³ = 1·0.622 + 2·0.5 + (−1) = 0.622
+a³ = σ(0.622)   = 0.651
+```
+**(b)**
+```
+BP1: δ³ = (a³ − y)·a³·(1 − a³) = (0.651 − 1)·0.651·0.349 = −0.349·0.227 = −0.0794
+BP2: (w³)ᵀδ³ = [1·(−0.0794), 2·(−0.0794)] = [−0.0794, −0.1587]
+     σ'(z²)  = [0.622·0.378, 0.5·0.5]    = [0.235, 0.25]
+     δ²      = [−0.0794·0.235, −0.1587·0.25] = [−0.0187, −0.0397]
+```
+**(c)**
+```
+∂C/∂b³ = δ³ = −0.0794
+∂C/∂w³ = δ³·(a²)ᵀ = [−0.0794·0.622, −0.0794·0.5] = [−0.0494, −0.0397]
+∂C/∂b² = δ² = [−0.0187, −0.0397]
+∂C/∂w² = δ²·(a¹)ᵀ = [ −0.0187·1  −0.0187·0 ]   [ −0.0187   0 ]
+                    [ −0.0397·1  −0.0397·0 ] = [ −0.0397   0 ]
+```
+**(d)** (η = 1, ya'ni gradient to'g'ridan-to'g'ri ayiriladi)
+```
+w³' = [1 + 0.0494, 2 + 0.0397] = [1.049, 2.040]       b³' = −1 + 0.0794 = −0.921
+w²' = [  0.519  −1 ]                                   b²' = [0.019, 0.540]
+      [ −0.460   1 ]
+```
+Mantiq tekshiruvi: y = 1, lekin a³ = 0.651, ya'ni chiqish kichik. Shuning uchun barcha δ manfiy va og'irliklar oshdi, keyingi safar a³ kattaroq bo'ladi. a¹₂ = 0 bo'lgani uchun w² ning 2-ustuni o'zgarmadi (BP4: kirish 0 → gradient 0).
+
+### M13 javoblari
+1. **Yo'q.** avg(avg(1,2), avg(3)) = 2.25, lekin to'g'ri javob avg(1,2,3) = 2. Combine (yig'indi, son) juftligini chiqarishi kerak, Reducer esa Σyig'indi / Σson ni hisoblaydi.
+2. **Downward closure:** agar uning biror 2-qism-to'plami (masalan {A, D}) L2 da bo'lmasa, {A, B, D} ham frequent bo'la olmaydi. Uni sanash shart emas.
+3. Accuracy = **99%**, lekin model foydasiz: "ha" sinfidagi birorta ham obyektni topmaydi (sensitivity = 0). Bunday holda recall, precision va F1 ga qaraladi.
+4. **Bagging:** modellar parallel va mustaqil o'qitiladi (bootstrap namunalarda), ovozlari teng. **Boosting:** modellar ketma-ket o'qitiladi, har biri oldingisining xatolariga ko'proq e'tibor beradi, ovozlari aniqlikka qarab og'irlanadi.
+5. Step funksiya hosilasi deyarli hamma joyda 0, og'irlikni ozgina o'zgartirish chiqishni yo o'zgartirmaydi, yo keskin sakratadi. Sigmoid silliq va differensiallanadi, shuning uchun gradient descent va backprop ishlaydi.
+6. Har bir qadam uchun butun ma'lumotni emas, faqat m ta misolni o'qish kerak. Bitta epoxada ko'p marta yangilanadi, shuning uchun tezroq o'rganadi. O'rtacha gradient esa stochastic'ga qaraganda kamroq shovqinli.
+
+<div style="page-break-before: always"></div>
+
+### Qo'shimcha masalalar javoblari: Apriori
+
+### A1 javobi
+**(a)** C1 (har bir element qaysi tranzaksiyalarda):
+```
+A: T4,T6,T7,T9                 = 4 ✓
+B: T2,T3,T4,T5,T6,T7,T8,T9     = 8 ✓
+C: T2,T3,T4,T5,T7              = 5 ✓
+D: T1,T4,T6,T8,T9              = 5 ✓
+E: T1,T2,T5,T8,T9              = 5 ✓
+L1 = {A}, {B}, {C}, {D}, {E}   (hammasi)
+```
+**(b)** C2 = C(5,2) = 10 ta juftlik:
+```
+AB: T4,T6,T7,T9    = 4 ✓      BD: T4,T6,T8,T9    = 4 ✓
+AC: T4,T7          = 2 ✗      BE: T2,T5,T8,T9    = 4 ✓
+AD: T4,T6,T9       = 3 ✓      CD: T4             = 1 ✗
+AE: T9             = 1 ✗      CE: T2,T5          = 2 ✗
+BC: T2,T3,T4,T5,T7 = 5 ✓      DE: T1,T8,T9       = 3 ✓
+L2 = {AB, AD, BC, BD, BE, DE}
+```
+**(c)** Self-join: birinchi elementi bir xil juftliklar birlashadi.
+```
+A guruhi: AB + AD → ABD    tekshiruv: AB ✓  AD ✓  BD ✓        → qoladi
+B guruhi: BC + BD → BCD    tekshiruv: BC ✓  BD ✓  CD ✗        → O'CHIRILADI
+          BC + BE → BCE    tekshiruv: BC ✓  BE ✓  CE ✗        → O'CHIRILADI
+          BD + BE → BDE    tekshiruv: BD ✓  BE ✓  DE ✓        → qoladi
+D guruhi: faqat DE, juftlik yo'q
+C3 = {ABD, BDE}
+```
+BCD va BCE bazani o'qimasdan o'chiriladi: ularning qism-to'plami (CD yoki CE) frequent emas, demak downward closure bo'yicha ular ham frequent bo'la olmaydi.
+
+**(d)** 3-skan:
+```
+ABD: T4, T6, T9 = 3 ✓
+BDE: T8, T9     = 2 ✗
+L3 = {ABD}
+```
+C4 tuzib bo'lmaydi → tugadi. Jami frequent: 5 + 6 + 1 = **12 ta**. Sanalgan nomzodlar: 5 + 10 + 2 = **17 ta** (31 tadan).
+
+**(e)** sup(ABD) = 3:
+```
+A ∧ B → D :  3 / sup(AB)=4 = 75%    ✓
+A ∧ D → B :  3 / sup(AD)=3 = 100%   ✓
+B ∧ D → A :  3 / sup(BD)=4 = 75%    ✓
+A → B ∧ D :  3 / sup(A)=4  = 75%    ✓
+B → A ∧ D :  3 / sup(B)=8  = 37.5%  ✗
+D → A ∧ B :  3 / sup(D)=5  = 60%    ✗
+```
+4 ta kuchli qoida.
+
+**(f)**
+```
+A 4    : AB ham 4                         → closed emas
+B 8    : hamma super-to'plamlar < 8       → CLOSED
+C 5    : BC ham 5                         → closed emas
+D 5    : AD 3, BD 4, DE 3                 → CLOSED
+E 5    : BE 4, DE 3                       → CLOSED
+AB 4   : ABD 3                            → CLOSED
+AD 3   : ABD ham 3                        → closed emas
+BC 5   : frequent super-to'plami yo'q     → CLOSED, MAX
+BD 4   : ABD 3                            → CLOSED
+BE 4   : frequent super-to'plami yo'q     → CLOSED, MAX
+DE 3   : frequent super-to'plami yo'q     → CLOSED, MAX
+ABD 3  : super-to'plami yo'q              → CLOSED, MAX
+```
+Max: {BC, BE, DE, ABD}. Closed: {B, D, E, AB, BC, BD, BE, DE, ABD}.
+Eslatma: har bir max itemset closed ham bo'ladi, lekin teskarisi to'g'ri emas.
+
+### A2 javobi
+**(a)**
+```
+AB + AC → ABC :  BC ✓           → qoladi
+AB + AD → ABD :  BD ✓           → qoladi
+AC + AD → ACD :  CD ✗           → o'chadi
+BC + BD → BCD :  CD ✗           → o'chadi
+CE ning C bilan boshlanadigan jufti yo'q
+C3 = {ABC, ABD}
+```
+**(b)**
+```
+ABC + ABD → ABCD :  ACD ✓  BCD ✓ (ABC, ABD allaqachon bor)  → qoladi
+ACD + ACE → ACDE :  ADE ✗                                    → o'chadi
+BCD + BCE → BCDE :  BDE ✗                                    → o'chadi
+C4 = {ABCD}
+```
+Self-join qilinmaydigan juftliklar (masalan ABC + ACD) natijani bermaydi: ularning birinchi ikki elementi bir xil emas. Bu kerakli nomzodni yo'qotmaydi, chunki ABCD baribir ABC + ABD dan hosil bo'ladi.
+
+### A3 javobi
+```
+Qoida                          support            confidence             natija
+1. Laptop → Sichqoncha         150/1000 = 15%     150/200 = 75%          ✓ kuchli
+2. Sichqoncha → Laptop         150/1000 = 15%     150/300 = 50%          ✗ (conf kam)
+3. Sumka → Laptop               80/1000 = 8%       80/100 = 80%          ✗ (sup kam)
+4. Laptop ∧ Sichqoncha → Sumka  60/1000 = 6%       60/150 = 40%          ✗
+5. Laptop ∧ Sumka → Sichqoncha  60/1000 = 6%       60/80  = 75%          ✗ (sup kam)
+```
+Xulosalar: (1) va (2) ning support'i bir xil, confidence'i har xil, chunki maxrajda chap tomon turadi. (3) va (5) ning confidence'i yuqori, lekin kam uchraydi, shuning uchun kuchli emas. Kuchli qoida uchun **ikkala** shart bajarilishi kerak.
+
+### A4 javobi
+**(a)**
+```
+1-Mapper (T1–T5):  ABD faqat T4 da   → <ABD, 1>
+                   BDE hech birida   → <BDE, 0>  (yoki umuman chiqarmaydi)
+2-Mapper (T6–T9):  ABD: T6, T9       → <ABD, 2>
+                   BDE: T8, T9       → <BDE, 2>
+```
+**(b)** Reducer kalit bo'yicha qo'shadi va min_sup bilan solishtiradi:
+```
+ABD → [1, 2] → 3 ≥ 3 ✓   → L3 ga kiradi
+BDE → [0, 2] → 2 < 3 ✗
+```
+**(c)** Har bir Mapper bazaning faqat o'z qismini ko'radi. Qaysi itemsetlarni sanashni bilishi uchun nomzodlar ro'yxati hammaga yuboriladi. Nomzodlar soni kichik, baza esa katta, shuning uchun ro'yxatni yuborish arzon, bazani ko'chirish esa qimmat bo'lardi.
+
+<div style="page-break-before: always"></div>
+
+### Qo'shimcha masalalar javoblari: Back Propagation
+
+### B1 javobi
+**(a)** 1-qadam:
+```
+z = w·x + b = 0.6 + 0.9 = 1.5
+a = σ(1.5) = 0.818
+δ = (a − y)·a·(1 − a) = 0.818 · 0.818 · 0.182 = 0.122
+∂C/∂w = x·δ = 0.122       ∂C/∂b = δ = 0.122
+w = 0.6 − 0.122 = 0.478    b = 0.9 − 0.122 = 0.778
+```
+**(b)** 2-qadam:
+```
+z = 0.478 + 0.778 = 1.256
+a = σ(1.256) = 0.778
+δ = 0.778 · 0.778 · 0.222 = 0.134
+w = 0.478 − 0.134 = 0.344    b = 0.778 − 0.134 = 0.644
+```
+**(c)** Chiqish 0.818 → 0.778 ga kamaydi, y = 0 ga yaqinlashyapti ✓. Qadam kichik, chunki a 1 ga yaqin bo'lganda σ'(z) = a(1 − a) kichik (0.149, keyin 0.173). Neyron "to'yingan" holatdan sekin chiqadi.
+
+### B2 javobi
+**(a)**
+```
+z² = w²·a¹ + b²:
+  1-qator: 1·1 + (−1)·1 + 0     = 0
+  2-qator: 0.5·1 + 0.5·1 − 1    = 0
+  3-qator: −1·1 + 0·1 + 1       = 0
+z² = [0, 0, 0]   →   a² = [0.5, 0.5, 0.5]
+z³ = 1·0.5 − 2·0.5 + 1·0.5 + 0 = 0   →   a³ = 0.5
+```
+**(b)**
+```
+δ³ = (0.5 − 0) · 0.5 · 0.5 = 0.125
+(w³)ᵀδ³ = [1·0.125, −2·0.125, 1·0.125] = [0.125, −0.25, 0.125]
+σ'(z²)  = [0.25, 0.25, 0.25]
+δ²      = [0.03125, −0.0625, 0.03125]
+```
+**(c)**
+```
+∂C/∂b³ = 0.125           ∂C/∂w³ = δ³·(a²)ᵀ = [0.0625, 0.0625, 0.0625]
+∂C/∂b² = δ²              ∂C/∂w² = δ²·(a¹)ᵀ = [  0.03125   0.03125 ]
+                                             [ −0.0625   −0.0625  ]
+                                             [  0.03125   0.03125 ]
+Yangilash (η = 0.5):
+w³' = [0.969, −2.031, 0.969]            b³' = −0.0625
+w²' = [  0.984  −1.016 ]                b²' = [−0.016, −0.969, 0.984]
+      [  0.531   0.531 ]
+      [ −1.016  −0.016 ]
+```
+**(d)** BP2 da δ³ yashirin neyronlarga w³ og'irliklari orqali tarqaladi. 2-neyronning chiqish og'irligi −2: moduli 2 barobar katta va ishorasi manfiy. Barcha σ'(z²) bir xil (0.25) bo'lgani uchun farq faqat og'irlikdan keladi.
+
+### B3 javobi
+**(a)**
+```
+z² = [1·0 + 2·1 − 2,  −1·0 + 0·1 + 1] = [0, 1]        a² = [0.5, 0.731]
+z³ = [1·0.5 + 1·0.731,  −1·0.5 + 1·0.731] = [1.231, 0.231]
+a³ = [0.774, 0.557]
+C  = ½·((1 − 0.774)² + (0 − 0.557)²) = ½·(0.051 + 0.311) = 0.181
+```
+**(b)**
+```
+BP1: δ³₁ = (0.774 − 1)·0.774·0.226 = −0.0395
+     δ³₂ = (0.557 − 0)·0.557·0.443 =  0.1375
+δ³ = [−0.0395, 0.1375]
+
+BP2: (w³)ᵀδ³ = [ 1·(−0.0395) + (−1)·0.1375,  1·(−0.0395) + 1·0.1375 ] = [−0.177, 0.098]
+     σ'(z²)  = [0.5·0.5, 0.731·0.269] = [0.25, 0.197]
+     δ²      = [−0.177·0.25, 0.098·0.197] = [−0.0443, 0.0193]
+```
+(w³)ᵀ da w³ ning **ustuni** olinadi: 1-yashirin neyron uchun w³₁₁ = 1 va w³₂₁ = −1.
+
+**(c)**
+```
+∂C/∂w³ = δ³·(a²)ᵀ = [ −0.0395·0.5   −0.0395·0.731 ]   [ −0.0198  −0.0289 ]
+                    [  0.1375·0.5    0.1375·0.731 ] = [  0.0688   0.1005 ]
+
+∂C/∂w² = δ²·(a¹)ᵀ = [ −0.0443·0   −0.0443·1 ]   [ 0  −0.0443 ]
+                    [  0.0193·0    0.0193·1 ] = [ 0   0.0193 ]
+```
+**(d)** a¹₁ = 0. BP4 bo'yicha ∂C/∂w²ⱼ₁ = a¹₁·δ²ⱼ = 0. Bu kirish chiqishga hech qanday ta'sir qilmagan, shuning uchun uning og'irliklari "aybdor" emas.
+
+### B4 javobi
+**(a)**
+```
+1-misol (x = 0, y = 1):
+  z² = [0, 0]      a² = [0.5, 0.5]
+  z³ = 0.5 + 0.5 − 1 = 0     a³ = 0.5
+  δ³ = (0.5 − 1)·0.25 = −0.125
+  δ² = [1·(−0.125)·0.25, 1·(−0.125)·0.25] = [−0.03125, −0.03125]
+
+2-misol (x = 2, y = 0):
+  z² = [2, −2]     a² = [0.881, 0.119]
+  z³ = 0.881 + 0.119 − 1 = 0     a³ = 0.5
+  δ³ = (0.5 − 0)·0.25 = 0.125
+  σ'(z²) = [0.881·0.119, 0.119·0.881] = [0.105, 0.105]
+  δ² = [0.125·0.105, 0.125·0.105] = [0.0131, 0.0131]
+```
+**(b)**
+```
+                 1-misol              2-misol              o'rtacha
+∂C/∂w³         [−0.0625, −0.0625]   [0.110, 0.0149]      [0.0238, −0.0238]
+∂C/∂b³          −0.125               0.125                0
+∂C/∂w²         [0, 0]ᵀ              [0.0262, 0.0262]ᵀ    [0.0131, 0.0131]ᵀ
+∂C/∂b²         [−0.0313, −0.0313]   [0.0131, 0.0131]     [−0.0091, −0.0091]
+```
+(1-misolda x = 0, shuning uchun ∂C/∂w² = 0.)
+
+**(c)**
+```
+w³' = [1 − 0.0238, 1 + 0.0238] = [0.976, 1.024]       b³' = −1 − 0 = −1
+w²' = [1 − 0.0131, −1 − 0.0131]ᵀ = [0.987, −1.013]ᵀ   b²' = [0.009, 0.009]
+```
+b³ o'zgarmadi, chunki ikki misolning xatolari teng va qarama-qarshi: biri "oshir" (−0.125), ikkinchisi "kamaytir" (+0.125) deydi. O'rtacha 0. Mini-batch'ning ma'nosi aynan shu: yangilash bitta misolga emas, butun batch'ga moslashadi.
+
+### B5 javoblari
+1. w² — 30 × 784, b² — 30, w³ — 10 × 30, b³ — 10. Jami: 23 520 + 30 + 300 + 10 = **23 860** parametr.
+2. σ(10) ≈ 0.99995, σ'(10) = σ(1 − σ) ≈ 0.000045. δ = (a − y)·σ'(z) juda kichik bo'ladi, hatto a noto'g'ri bo'lsa ham. Neyron deyarli o'rganmaydi ("to'yinish", learning slowdown).
+3. a³ − y > 0 va σ' > 0, demak δ³ > 0. b³' = b³ − η·δ³ → b³ **kamayadi**, shuning uchun keyingi safar a³ kichikroq bo'ladi.
+4. Yo'q. BP4: ∂C/∂w²ⱼₖ = a¹ₖ·δ²ⱼ = 0·δ²ⱼ = 0.
+5. Oldinga yurishda wˡ⁺¹ⱼₖ k-neyrondan j-neyronga uzatadi. Orqaga yurishda xato teskari yo'nalishda, j dan k ga ketadi. Transponirlash qator va ustunlarni almashtiradi, shuning uchun har bir k-neyron o'zidan chiqqan barcha og'irliklar bo'yicha δ larni yig'adi.
+
+### B6 javobi
+1-xato: ∂C/∂w³ uchun **a²** (w³ ga kiradigan qatlam) kerak, a¹ emas:
+```
+∂C/∂w³ = δ³·(a²)ᵀ = 0.125 · [0.5, 0.5, 0.5] = [0.0625, 0.0625, 0.0625]
+```
+2-xato: BP2 da **⊙ σ'(z²)** ko'paytmasi unutilgan:
+```
+δ² = ((w³)ᵀδ³) ⊙ σ'(z²) = [0.125, −0.25, 0.125] ⊙ [0.25, 0.25, 0.25]
+   = [0.03125, −0.0625, 0.03125]
+```
+
+<div style="page-break-before: always"></div>
+
+### Qo'shimcha masalalar javoblari: Decision Tree
+
+### D1 javobi
+**(a)** yes = 6, no = 4:
+```
+Info(D) = −0.6·log₂0.6 − 0.4·log₂0.4 = 0.6·0.737 + 0.4·1.322 = 0.442 + 0.529 = 0.971
+```
+**(b)** Daromad:
+```
+past  : 3 ta (yes 1, no 2) → Info = (1/3)·1.585 + (2/3)·0.585 = 0.918
+o'rta : 4 ta (yes 2, no 2) → Info = 1
+yuqori: 3 ta (yes 3, no 0) → Info = 0
+Info_daromad = 0.3·0.918 + 0.4·1 + 0.3·0 = 0.275 + 0.400 = 0.675
+Gain(Daromad) = 0.971 − 0.675 = 0.296
+```
+Ish:
+```
+bor : 6 ta (yes 5, no 1) → Info = (5/6)·0.263 + (1/6)·2.585 = 0.219 + 0.431 = 0.650
+yo'q: 4 ta (yes 1, no 3) → Info = 0.25·2 + 0.75·0.415 = 0.811
+Info_ish = 0.6·0.650 + 0.4·0.811 = 0.390 + 0.325 = 0.715
+Gain(Ish) = 0.971 − 0.715 = 0.256
+```
+Kredit tarixi:
+```
+yaxshi: 5 ta (yes 4, no 1) → Info = 0.8·0.322 + 0.2·2.322 = 0.258 + 0.464 = 0.722
+yomon : 5 ta (yes 2, no 3) → Info = 0.971
+Info_tarix = 0.5·0.722 + 0.5·0.971 = 0.846
+Gain(Tarix) = 0.971 − 0.846 = 0.125
+```
+Ildiz: **Daromad** (0.296 > 0.256 > 0.125). Ish ham yaqin turibdi, shuning uchun hisobni diqqat bilan bajarish kerak.
+
+**(c)**
+**yuqori** (3 yes, 0 no) → barg **yes**.
+
+**o'rta** (2 yes, 2 no, Info = 1):
+```
+Ish:   bor → (2 yes, 0 no), yo'q → (0 yes, 2 no)   → Info_ish = 0   → Gain = 1.000
+Tarix: yaxshi → (1, 1), yomon → (1, 1)           → Info = 1       → Gain = 0
+```
+→ **Ish** tanlanadi.
+
+**past** (1 yes, 2 no, Info = 0.918):
+```
+Ish:   bor → (1, 1), yo'q → (0, 1)    → Info_ish = 2/3 = 0.667  → Gain = 0.252
+Tarix: yaxshi → (1, 0), yomon → (0, 2) → Info = 0               → Gain = 0.918
+```
+→ **Kredit tarixi** tanlanadi. Yakuniy daraxt:
+```
+                      Daromad?
+          ┌──────────────┼──────────────┐
+        past           o'rta          yuqori
+          │              │              │
+     Kredit tarixi?     Ish?           YES
+       ┌────┴────┐    ┌───┴───┐
+    yaxshi    yomon   bor    yo'q
+      YES       NO    YES     NO
+```
+**(d)**
+```
+IF Daromad = yuqori                          THEN yes
+IF Daromad = o'rta AND Ish = bor             THEN yes
+IF Daromad = o'rta AND Ish = yo'q            THEN no
+IF Daromad = past  AND Tarix = yaxshi        THEN yes
+IF Daromad = past  AND Tarix = yomon         THEN no
+```
+Har bir qoida ildizdan bitta bargacha bo'lgan yo'l.
+
+### D2 javobi
+```
+(8, 0)    : 0
+(7, 1)    : (7/8)·0.193 + (1/8)·3 = 0.169 + 0.375 = 0.544
+(6, 2)    : 0.75·0.415 + 0.25·2 = 0.311 + 0.5   = 0.811
+(1, 3)    : (6, 2) bilan bir xil nisbat (1:3)     = 0.811
+(4, 4)    : 1
+(2, 2, 2) : 3 · (1/3)·1.585                      = 1.585
+```
+Tartib: (8,0) < (7,1) < (6,2) = (1,3) < (4,4) < (2,2,2).
+Ikki sinfda entropiya maksimumi 1, uch sinfda log₂3 = 1.585. Entropiya qaysi sinf ko'pligiga emas, faqat nisbatga bog'liq: (6,2) va (2,6) bir xil.
+
+### D3 javobi
+**(a)**
+```
+A: past → Tarix = yaxshi → yes     (haqiqiy yes)  ✓
+B: o'rta → Ish = yo'q   → no      (haqiqiy no)   ✓
+C: yuqori               → yes     (haqiqiy yes)  ✓
+D: o'rta → Ish = bor    → yes     (haqiqiy no)   ✗
+```
+**(b)**
+```
+                  Bashorat yes   Bashorat no
+Haqiqiy yes       TP = 2         FN = 0
+Haqiqiy no        FP = 1         TN = 1
+```
+**(c)** Accuracy = 3/4 = 75%, Precision = 2/(2 + 1) = 66.7%, Recall = 2/(2 + 0) = 100%.
+
+### D4 javoblari
+1. Har bir ID qiymatida bitta yozuv bor, uning entropiyasi 0. Demak Info_ID(D) = 0 va **Gain(ID) = Info(D) = 0.971**, ya'ni eng katta gain. Lekin bu daraxt yangi mijozlar uchun hech narsa bashorat qila olmaydi: u faqat training ma'lumotini yodlab olgan (overfitting). Shuning uchun ID kabi atributlar oldindan olib tashlanadi.
+2. **Ko'pchilik ovozi (majority voting):** barg "yes" bo'ladi.
+3. Gain = 0: atribut bo'yicha bo'lish noaniqlikni umuman kamaytirmadi, har bir qism-to'plamdagi sinf nisbatlari ota-tugun bilan bir xil. Gain = Info(D): bo'lgandan keyin har bir qism-to'plam to'liq toza (masalan, D1 dagi o'rta shoxida Ish atributi, Gain = 1 = Info).
+
+### Qo'shimcha masalalar javoblari: AdaBoost
+
+### E1 javobi
+**(a)** D1 da faqat X4 xato va u bir marta uchraydi: **error(M1) = 0.25**.
+
+**(b)** error/(1 − error) = 0.25/0.75 = 1/3.
+```
+X1: to'g'ri → 0.25 · 1/3 = 0.0833
+X2: D1 da yo'q → 0.25
+X3: to'g'ri → 0.0833
+X4: xato    → 0.25
+Yig'indi = 0.0833 + 0.25 + 0.0833 + 0.25 = 0.6667
+Normallashtirish:
+X1 = X3 = 0.0833 / 0.6667 = 0.125
+X2 = X4 = 0.25 / 0.6667   = 0.375
+Tekshirish: 0.125 + 0.375 + 0.125 + 0.375 = 1 ✓
+```
+X1 ikki marta tanlangan, lekin uning og'irligi **bir marta** ko'paytiriladi. Og'irlik har bir asl yozuvga tegishli, D1 dagi nusxalar soniga emas. (Error hisoblashda esa takrorlangan nusxa hisobga olinadi. Ma'ruzadagi imtihon masalasida X3 ikki marta xato bo'lgani uchun error = 0.4 chiqqan edi.)
+
+**(c)** ln((1 − 0.25)/0.25) = ln 3 = **1.099**.
+
+### E2 javobi
+**(a)** Faqat X1 xato: **error(M2) = w(X1) = 0.125**. U kichikroq, chunki X1 ning og'irligi E1 dan keyin 0.125 gacha kamaygan edi (X1 oldingi raundda to'g'ri edi). M2 og'irligi katta bo'lgan X2 va X4 ni to'g'ri topgan.
+
+**(b)** error/(1 − error) = 0.125/0.875 = 1/7.
+```
+X1: xato         → 0.125
+X2: to'g'ri      → 0.375 / 7 = 0.0536
+X3: D2 da yo'q   → 0.125
+X4: to'g'ri      → 0.0536
+Yig'indi = 0.125 + 0.0536 + 0.125 + 0.0536 = 0.3571
+Normallashtirish:
+X1 = X3 = 0.125 / 0.3571  = 0.35
+X2 = X4 = 0.0536 / 0.3571 = 0.15
+```
+Endi og'irlik X1 va X3 ga ko'chdi. Keyingi model ularga ko'proq e'tibor beradi.
+
+**(c)** ln((1 − 0.125)/0.125) = ln 7 = **1.946**. M2 ning ovozi M1 nikidan (1.099) kuchliroq.
+
+### E3 javobi
+**(a)**
+```
+M1: ln(0.9/0.1) = ln 9       = 2.197
+M2: ln(0.7/0.3) = ln(7/3)    = 0.847
+M3: ln(0.6/0.4) = ln 1.5     = 0.405
+```
+**(b)**
+```
+yes: 2.197
+no : 0.847 + 0.405 = 1.252
+2.197 > 1.252 → AdaBoost javobi: YES
+```
+**(c)** Oddiy ko'pchilik: 1 ta yes, 2 ta no → **NO**. Ikki usul har xil javob berdi: AdaBoost eng aniq modelga ko'proq ishonadi.
+
+**(d)** M1 error = 0.25 → ovoz = ln 3 = 1.099 < 1.252 → javob **NO** ga o'zgarardi.
+
+### E4 javoblari
+1. Model tashlab yuboriladi: Dᵢ qaytadan tanlanadi va yangi Mᵢ o'qitiladi (algoritmning 6–7-qadami). error > 0.5 bo'lgan model tasodifiy taxmindan ham yomon. Bundan tashqari error/(1 − error) > 1 bo'lib, to'g'ri yozuvlarning og'irligi oshib ketardi.
+2. error/(1 − error) = 0, ya'ni to'g'ri yozuvlarning og'irligi 0 ga tushadi. Ovoz og'irligi log((1 − 0)/0) = log(∞), aniqlanmagan. Amalda bunday holatda kichik son qo'shiladi yoki algoritm to'xtatiladi.
+3. log(0.5/0.5) = log 1 = **0**. Model tanga tashlash bilan bir xil, ovozi hisobga olinmaydi.
+4. Bitta tanlovda ma'lum yozuv tushmaslik ehtimoli 1 − 1/5 = 0.8. 5 ta tanlovda: 0.8⁵ = **0.328**. Demak yozuvning bootstrap namunaga tushish ehtimoli ≈ 67%. d juda katta bo'lsa (1 − 1/d)^d → 1/e ≈ 0.368, ya'ni har bir bootstrap'ga asl yozuvlarning ≈ **63.2%** i tushadi.
