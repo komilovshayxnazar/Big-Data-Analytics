@@ -30,16 +30,16 @@ Bu qo'llanma 1–12-hafta ma'ruzalari asosida yozilgan (8-hafta fayli papkada yo
 16. Mashq masalalar (javoblari bilan)
 17. Uy vazifalari yechimlari (HW1, HW2)
 18. Uy vazifasi uslubidagi mashq masalalar (javoblari bilan)
-    - **Variant A** (HW1 uslubida), H1–H5: Apriori, Inverted Index va PageRank, Jaccard, Decision Tree, Confusion Matrix — 86-bet
-    - **Variant B** (HW2 uslubida), H6–H9: True/False, Least Squares, AdaBoost, Backprop — 87-bet
-    - **Variant C** (Back Propagation chuqurroq), H10–H14 — 95-bet
-    - **Variant D** (Apriori va Decision Tree chuqurroq), H15–H19 — 101-bet
-    - **Variant E** (MapReduce va AdaBoost chuqurroq), H20–H25 — 107-bet
-    - **Variant F** (Neyron tarmoqlar, Least Squares, Gradient Descent), H26–H31 — 114-bet
-    - **Variant G** (K-means va Jaccard), H32–H37 — 120-bet
-    - **Variant H** (Data Mining turlari va klassifikatsiya), H38–H43 — 126-bet
-    - **Variant I** (Hadoop va Cloud Computing), H44–H49 — 132-bet
-    - **Variant J** (Cross-entropy va Deep Learning), H50–H55 — 138-bet
+    - **Variant A** (HW1 uslubida), H1–H5: Apriori, Inverted Index va PageRank, Jaccard, Decision Tree, Confusion Matrix — 86-bet, vizual sharh: 95-bet
+    - **Variant B** (HW2 uslubida), H6–H9: True/False, Least Squares, AdaBoost, Backprop — 87-bet, vizual sharh: 95-bet
+    - **Variant C** (Back Propagation chuqurroq), H10–H14 — 99-bet, vizual sharh: 105-bet
+    - **Variant D** (Apriori va Decision Tree chuqurroq), H15–H19 — 107-bet, vizual sharh: 113-bet
+    - **Variant E** (MapReduce va AdaBoost chuqurroq), H20–H25 — 115-bet, vizual sharh: 122-bet
+    - **Variant F** (Neyron tarmoqlar, Least Squares, Gradient Descent), H26–H31 — 124-bet, vizual sharh: 130-bet
+    - **Variant G** (K-means va Jaccard), H32–H37 — 132-bet, vizual sharh: 138-bet
+    - **Variant H** (Data Mining turlari va klassifikatsiya), H38–H43 — 140-bet, vizual sharh: 146-bet
+    - **Variant I** (Hadoop va Cloud Computing), H44–H49 — 148-bet, vizual sharh: 154-bet
+    - **Variant J** (Cross-entropy va Deep Learning), H50–H55 — 156-bet, vizual sharh: 162-bet
 
 ---
 
@@ -3080,7 +3080,7 @@ Z³ = [1.193, 1.112, 1.262, 1.343]
 
 ## 18. Uy vazifasi uslubidagi mashq masalalar
 
-Bu masalalar HW1 va HW2 bilan bir xil formatda tuzilgan: savollar ketma-ketligi, ball taqsimoti va yaxlitlash qoidalari ham o'sha. Raqamlar boshqa. Har bir variantni 90 daqiqada, kalkulyator bilan yechib ko'ring. A va B variantlarining javoblari H9 dan keyin, backprop'ga bag'ishlangan C, Apriori/decision tree'ga bag'ishlangan D, MapReduce/AdaBoost'ga bag'ishlangan E, neyron tarmoq/least squares'ga bag'ishlangan F, K-means/Jaccard'ga bag'ishlangan G, data mining/klassifikatsiyaga bag'ishlangan H, Hadoop/Cloud'ga bag'ishlangan I va cross-entropy/deep learning'ga bag'ishlangan J variantlarining javoblari esa har birining o'zidan keyin berilgan. Barcha javoblar kompyuterda tekshirilgan.
+Bu masalalar HW1 va HW2 bilan bir xil formatda tuzilgan: savollar ketma-ketligi, ball taqsimoti va yaxlitlash qoidalari ham o'sha. Raqamlar boshqa. Har bir variantni 90 daqiqada, kalkulyator bilan yechib ko'ring. A va B variantlarining javoblari H9 dan keyin, backprop'ga bag'ishlangan C, Apriori/decision tree'ga bag'ishlangan D, MapReduce/AdaBoost'ga bag'ishlangan E, neyron tarmoq/least squares'ga bag'ishlangan F, K-means/Jaccard'ga bag'ishlangan G, data mining/klassifikatsiyaga bag'ishlangan H, Hadoop/Cloud'ga bag'ishlangan I va cross-entropy/deep learning'ga bag'ishlangan J variantlarining javoblari esa har birining o'zidan keyin berilgan. Barcha javoblar kompyuterda tekshirilgan. Javoblardan keyin har bir variant uchun **vizual sharh** bor: mavzuning grafiklari va ularni qanday o'qish, qanday shakl qanday natijani bildirishi haqida izohlar.
 
 ### Variant A (HW1 uslubida)
 
@@ -3451,6 +3451,75 @@ w³ = [1, −1] − 0.4·[−0.034, −0.011] = [1.014, −0.996]
 
 <div style="page-break-before: always"></div>
 
+### Variant A va B: vizual sharh
+
+Bu bo'limda A va B variantlaridagi hisob-kitoblar grafik ko'rinishida berilgan. Har bir grafikdan keyin uch narsa yozilgan: grafik qanday o'qiladi, qanday shakl qanday natijani bildiradi va imtihonda nimaga e'tibor berish kerak. Grafiklarni javoblarni o'qib bo'lgandan keyin ko'ring.
+
+![H1 support'lar](figures/f27_vA_apriori.svg)
+
+**Qanday o'qiladi.** Har bir ustun bitta itemset, balandligi esa uning support count'i. To'q sariq uzuq chiziq min_sup = 3. Ko'k ustunlar chiziqqa yetgan yoki undan oshgan (frequent), kulranglari yetmagan.
+
+**Shakl va natija.**
+- Ustun chiziqqa **tegsa** ham frequent hisoblanadi: {A}, {A,B}, {A,E}, {A,B,E} aynan 3 ga teng va o'tadi. Shart "≥" bilan.
+- Chapdan o'ngga qarab ustunlar faqat **pasayadi yoki tenglashadi**: {B,E} = 5, {B,C,E} = 4. Bu Apriori xossasining ko'rinishi: itemset kattalashsa, support oshmaydi.
+- {F} kulrang bo'lgani uchun F qatnashgan hech bir 2-itemset nomzodlar ro'yxatida yo'q. Kulrang ustun keyingi bosqichdagi butun bir "shoxni" kesib tashlaydi.
+- {A,C} = 2 kulrang, shuning uchun A va C ni birga o'z ichiga olgan 3-itemset nomzodlari umuman hosil bo'lmaydi. 3-itemset'lar faqat ikkita qoladi.
+
+**Imtihon uchun.** Avval chegarani hisoblang (5 × 0.6 = 3), keyin har bir sonni chegara bilan solishtiring. Har bir bosqichda frequent bo'lmaganlarni yozib qo'ying: keyingi bosqichdagi pruning shulardan foydalanadi.
+
+![H2 PageRank](figures/f28_vA_pagerank.svg)
+
+**Qanday o'qiladi.** Chapda hujjatlar orasidagi linklar: strelka "kim kimga ovoz beradi"ni ko'rsatadi. Doira qanchalik katta bo'lsa, 2-sikldan keyingi PageRank shunchalik katta. O'ngda har bir hujjatning boshlang'ich (12), 1-sikl va 2-sikl qiymatlari yonma-yon.
+
+**Shakl va natija.**
+- D0 ga D2 va D3 dan ovoz keladi, D3 esa unga butun ovozini beradi. Shuning uchun D0 eng yuqorida. Faqat D0 ning "yarim ovozi"ni olgan D2 eng pastda.
+- D3 da bitta chiquvchi link bor, shuning uchun u **butun** ovozini D0 ga beradi. D2 esa ovozini uchga bo'lib beradi. Shuning uchun linklar soni emas, ularni bergan sahifaning **chiquvchi linklari soni** ham muhim.
+- Legendadagi yig'indilar 48 → 38.4 → 30.7: har siklda 0.8 marta kamayadi. Bu (1 − d)/|D| qismi tashlab yuborilganining belgisi. Tartib (ranking) baribir to'g'ri chiqadi, lekin qiymatlar ehtimollik emas.
+
+**Imtihon uchun.** Har bir Mapper qiymatni r/c ga bo'lib yuboradi, bu yerda c — chiquvchi linklar soni. Natijani tekshirish uchun: yig'indi aynan 0.8 marta kamayishi kerak (40 → 32 → 25.6 kabi). Kamaymasa, bo'lishda xato bor.
+
+![H4 sinf taqsimoti](figures/f29_vA_tree.svg)
+
+**Qanday o'qiladi.** Har bir atribut qiymati uchun ustun: yashil qismi yes yozuvlar, to'q sariq qismi no yozuvlar. Ustun ustida o'sha guruhning entropiyasi (Info).
+
+**Shakl va natija.**
+- **Bir rangli** ustun (overcast: faqat yashil) sof guruh: Info = 0. Bunday tarmoq daraxtda darhol barg bo'ladi.
+- Ranglari **teng bo'lingan** ustun eng yomon holat: Info = 1. Ustunlar qanchalik bir rangga yaqin bo'lsa, entropiya shunchalik kichik.
+- Chap grafikda sof ustun bor, o'ngda hamma ustunlar aralash. Shuning uchun outlook'ning gain'i (0.30) temp'nikidan (0.06) ancha katta.
+
+**Imtihon uchun.** Hisoblamasdan oldin ustunlarni ko'z bilan solishtiring: sof yoki deyarli sof guruhlari ko'p atribut, odatda, eng katta gain'ga ega. Hisob natijasi buni tasdiqlashi kerak.
+
+![H5 confusion matrix](figures/f30_vA_confusion.svg)
+
+**Qanday o'qiladi.** Yashil kataklar to'g'ri javoblar (TP, TN), to'q sariq kataklar xatolar (FN, FP). Yuqori qator haqiqiy kasallar, chap ustun "kasal" degan bashoratlar.
+
+**Shakl va natija.**
+- M1 da TN katagi (1940) boshqalardan juda katta, shuning uchun accuracy 98.5% chiqadi. Lekin yuqori qatorga qarang: 40 ta kasaldan 10 tasi FN, ya'ni recall 75%.
+- **Diagonal katta, lekin bitta katak juda katta** bo'lsa, accuracy aldaydi. Bunday holda faqat yuqori qatordan (recall) va chap ustundan (precision) hisoblangan metrikalar haqiqiy holatni ko'rsatadi.
+- M2 da sinflar muvozanatli (400 va 600), shuning uchun accuracy (94%) boshqa metrikalarga yaqin.
+
+**Imtihon uchun.** Recall = TP/(yuqori qator yig'indisi), precision = TP/(chap ustun yig'indisi). Qator va ustunni adashtirmaslik uchun jadvalga P, N, P', N' yig'indilarini albatta yozing.
+
+![H7 va H8](figures/f31_vB_ls_adaboost.svg)
+
+**Qanday o'qiladi (chap).** Qora nuqtalar ma'lumot, ko'k chiziq least squares chizig'i y = 1.3x + 1.1, to'q sariq vertikal kesmalar qoldiqlar (nuqtadan chiziqqacha). Romb esa x = 8 dagi bashorat.
+
+**Shakl va natija.**
+- Least squares to'q sariq kesmalar **kvadratlarining** yig'indisini minimallashtiradi. Nuqtalar chiziqning ikkala tomonida taxminan teng tarqalgan: qoldiqlar yig'indisi 0.
+- Nuqtalar chiziqqa yaqin yotsa, model yaxshi. Agar qoldiqlar bir tomonda to'plansa (masalan, o'rtada hammasi chiziqdan yuqorida), bog'liqlik chiziqli emas.
+- x = 8 ma'lumot oralig'idan (1–5) tashqarida. Bunday bashorat (ekstrapolyatsiya) xavfliroq, chunki chiziq u yerda tekshirilmagan.
+
+**Qanday o'qiladi (o'ng).** Har bir yozuv uchun uchta ustun: boshlang'ich og'irlik, 1-raunddan va 2-raunddan keyingi og'irlik.
+
+**Shakl va natija.**
+- Ustun **ko'tarilsa**, yozuv yo xato klassifikatsiya qilingan (X4 1-raundda, X1 2-raundda), yoki o'sha raundda namunaga tushmagan (X3 1-raundda, X2 2-raundda). Ikkinchi holatda og'irlik o'zgarmaydi, boshqalarniki kamaygani uchun normallashtirishdan keyin nisbatan oshadi.
+- Ustun **pasaysa**, yozuv to'g'ri klassifikatsiya qilingan. X5 ikkala raundda to'g'ri, shuning uchun 0.2 → 0.091 → 0.034.
+- Har bir raundda ustunlar yig'indisi 1 ga teng bo'lib qoladi.
+
+**Imtihon uchun.** Og'irlik **bir marta** ko'paytiriladi, yozuv namunada necha marta uchrasa ham. Normallashtirishdan keyin yig'indi 1 chiqishini tekshiring.
+
+<div style="page-break-before: always"></div>
+
 ### Variant C (Back Propagation chuqurroq)
 
 HW2 da faqat chiqish qatlami (w³, b³) yangilanadi. Imtihonda yashirin qatlam (δ², w², b²) ham so'ralishi mumkin, shuning uchun bu variantda butun backprop zanjiri ishlanadi: BP1 → BP2 → BP3, BP4 → yangilash. Barcha sonlarni 0.001 gacha yaxlitlang. δ ni HW dagi kabi bitta ko'paytma bilan hisoblang: δ = (a − y)·a·(1 − a), oraliq qiymatlarni yaxlitlamang.
@@ -3674,6 +3743,33 @@ Imtihonda har bir qadamni so'z bilan izohlang: "yig'indidan nima uchun bitta had
 **(c)** a = 0.99 bo'lsa σ'(z) = 0.99·0.01 ≈ 0.01. BP1/BP2 da δ ga σ'(z) ko'paytuvchi bo'lib kiradi, shuning uchun δ ≈ 0. BP4 bo'yicha kiruvchi og'irliklar gradienti ham ≈ 0. H11 da 2-yashirin neyron (a = 0.119) shu holatga yaqin.
 
 **(d)** BP4: ∂C/∂wˡⱼₖ = aˡ⁻¹ₖ·δˡⱼ = 0·δˡⱼ = 0. Bu og'irlik z ga hech qanday hissa qo'shmagan (0 ga ko'paytirilgan), shuning uchun uni o'zgartirish cost'ga ta'sir qilmaydi. H10(e) dagi w² ning 2-ustuni shunga misol.
+
+<div style="page-break-before: always"></div>
+
+### Variant C: vizual sharh
+
+![H10 tarmoq](figures/f32_vC_network.svg)
+
+**Qanday o'qiladi.** Chapdan o'ngga feedforward: har bir neyron ichida z va a = σ(z). Qirralarda kulrang rangda og'irlik (w), to'q sariq rangda uning gradienti (∂w). Neyronlar ostidagi δ qiymatlari esa o'ngdan chapga, backprop bilan hisoblanadi.
+
+**Shakl va natija.**
+- Chiqish a = 0.613, kerakli y = 1. δ³ **manfiy**, ya'ni z³ ni oshirish kerak. Gradient descent manfiy gradientli parametrlarni oshiradi.
+- δ²₁ manfiy, δ²₂ musbat. Sababi: birinchi yashirin neyron chiqishga w = +1 bilan, ikkinchisi w = −1 bilan ulangan. Chiqishni oshirish uchun birinchisi faollashishi, ikkinchisi susayishi kerak. Qaysi neyronning δ si qanday ishorali bo'lishini ulanish og'irligining ishorasidan oldindan bilsa bo'ladi.
+- x₂ = 0 dan chiquvchi ikkala qirraning gradienti 0. BP4: ∂C/∂w = δ·a(oldingi). Nol kirish o'z og'irliklarini o'zgartira olmaydi.
+- Yashirin qatlamning δ lari (0.018) chiqishnikidan (0.092) 5 marta kichik. Har bir qatlam orqali o'tganda gradient σ'(z) ≤ 0.25 ga ko'payadi va kichrayadi. Chuqur tarmoqlarda bu "yo'qolayotgan gradient" muammosiga olib keladi.
+
+**Imtihon uchun.** Hisoblashni boshlashdan oldin ishoralarni taxmin qiling: a < y bo'lsa δ_out < 0. Hisob natijasining ishorasi taxmin bilan mos kelmasa, xatoni qidiring.
+
+![H10 va H12 solishtirish](figures/f33_vC_compare.svg)
+
+**Qanday o'qiladi.** Chapda bir xil tarmoq va bir xil kirish uchun ikki xil cost bilan hisoblangan gradientlar. O'ngda bitta qadamdan keyin tarmoq chiqishi.
+
+**Shakl va natija.**
+- To'q sariq ustunlarning hammasi ko'kdan taxminan **4.2 marta** baland. Cross-entropy faqat BP1 ni o'zgartiradi: σ'(z³) = 0.237 ko'paytuvchisi yo'qoladi. Qolgan gradientlar δ³ ga proporsional bo'lgani uchun ular ham bir xil nisbatda kattalashadi.
+- O'ng grafikda cross-entropy bilan y = 1 ga ko'proq yaqinlashildi (0.705 va 0.636). Gradient katta bo'lsa, η bir xil bo'lganda ham qadam katta bo'ladi.
+- Chiqish 1 ga qanchalik uzoq bo'lsa (neyron to'yingan bo'lsa), bu farq shunchalik katta bo'ladi. J variantidagi H50 da u 22 barobargacha yetadi.
+
+**Imtihon uchun.** Cross-entropy uchun δ_out = a − y, sigmoid hosilasi yo'q. Qolgan formulalar (BP2–BP4) quadratic bilan bir xil.
 
 <div style="page-break-before: always"></div>
 
@@ -3916,6 +4012,33 @@ Keyingi bo'linish: **degree**. Ikkala tarmoq ham sof, daraxt tugadi.
 | h | **T** | Bu to'xtash shartlaridan biri. Barg o'sha sinf bilan belgilanadi. |
 | i | **T** | Har bir guruhda bitta yozuv bo'ladi → Info_ID = 0, gain maksimal. Lekin yangi yozuvni sinflashga foydasi yo'q (overfitting). |
 | j | **F** | Kategorik atribut ishlatilgandan keyin shu yo'l uchun atributlar ro'yxatidan o'chiriladi (H18(d) da experience). |
+
+<div style="page-break-before: always"></div>
+
+### Variant D: vizual sharh
+
+![H15 lattice](figures/f34_vD_lattice.svg)
+
+**Qanday o'qiladi.** Har bir katak itemset va uning support count'i. Yuqoridan pastga itemset'lar kattalashadi, chiziqlar itemset'ni uning bitta elementi kam qism-to'plami bilan bog'laydi. Kulrang — infrequent, ko'k — frequent, yashil hoshiya — closed, to'q sariq — closed va max.
+
+**Shakl va natija.**
+- Pastga tushgan sari sonlar **kamayadi yoki o'zgarmaydi**: D:6 → AD:5 → ABD:4 → ABCD:3. Bu Apriori xossasi.
+- Itemset'ning soni pastdagi biror qo'shnisining soni bilan **teng** bo'lsa, u closed emas: A:5 va AD:5 bir xil, shuning uchun A ko'k qoladi. Pastdagi barcha qo'shnilardan qat'iy katta bo'lsa (AD:5 > ABD:4, ACD:4), closed.
+- Max — pastida frequent qo'shnisi yo'q itemset. Panjarada bu eng pastki frequent kataklar. Bu yerda faqat bitta: ABCD.
+- E va F birinchi qatordayoq kulrang, ularning pastida hech narsa yo'q. Infrequent itemset'ning barcha super-to'plamlari ham infrequent.
+
+**Imtihon uchun.** Closed'ni tekshirish uchun faqat **bitta element ortiq** super-to'plamlarga qarash kifoya. Har bir frequent itemset uchun "pastdagi qo'shnilar ichida xuddi shu son bormi?" degan savolni bering.
+
+![H18 daraxt](figures/f35_vD_tree.svg)
+
+**Qanday o'qiladi.** Har bir tugunda o'sha tugunga tushgan yozuvlarning sinf taqsimoti: yashil yes, to'q sariq no. Ildizda 6 : 6, bo'linishdan keyin har bir tarmoq alohida ko'rsatilgan.
+
+**Shakl va natija.**
+- Ildizdagi chiziq teng bo'lingan (Info = 1). experience bo'yicha bo'lingandan keyin uchta tarmoqdan ikkitasi **bir rangli** bo'ldi: bu katta gain (0.667) degani.
+- O'rtadagi (mid) tugun hali aralash (2 : 2). Shu tugun uchun yana bo'linish kerak. degree uni ikkita bir rangli tugunga ajratdi, shuning uchun gain = 1 (maksimal).
+- Barglar to'liq bir rangli bo'lsa, daraxt training ma'lumotda 100% to'g'ri. city daraxtda yo'q: u hech bir tugunda ranglar nisbatini o'zgartirmaydi (gain = 0).
+
+**Imtihon uchun.** Bo'linishdan keyin bolalar tugunlari ota tugunga qaraganda "tozaroq" (bir rangga yaqinroq) bo'lishi kerak. Barcha bolalar otasi bilan bir xil nisbatda bo'lsa, gain = 0.
 
 <div style="page-break-before: always"></div>
 
@@ -4165,6 +4288,33 @@ Ensemble javobi: yes
 
 <div style="page-break-before: always"></div>
 
+### Variant E: vizual sharh
+
+![H21 PageRank](figures/f36_vE_pagerank.svg)
+
+**Qanday o'qiladi.** Chapda uchta sahifaning PageRank'i iteratsiyalar bo'yicha. O'ngda barcha PageRank'lar yig'indisi ikki xil formula bilan.
+
+**Shakl va natija.**
+- Chiziqlar dastlab **tebranadi** (C: 0.333 → 0.475 → 0.415), keyin gorizontal bo'lib qoladi. Gorizontal chiziq yaqinlashganini (converge) bildiradi, iteratsiyalarni to'xtatish mumkin.
+- B ning chizig'i boshidan oxirigacha tekis: uning boshlang'ich qiymati (1/3) allaqachon muvozanat nuqtasi edi.
+- Eng ko'p ovoz olgan C eng yuqorida: unga A ning yarmi va B ning **butun** ovozi keladi.
+- O'ng grafik: to'liq formulada yig'indi doim 1 (yashil chiziq). (1 − d)/|D| qismisiz yig'indi har siklda 0.85 marta kamayib, nolga intiladi. Qiymatlar nolga tushsa ham, tartibi bir xil qoladi.
+
+**Imtihon uchun.** Har bir iteratsiyadan keyin yig'indini tekshiring: to'liq formulada aynan 1 chiqishi kerak (yaxlitlash xatosi ±0.0001 bo'lishi mumkin).
+
+![H24 AdaBoost](figures/f37_vE_adaboost.svg)
+
+**Qanday o'qiladi.** Chapda yozuvlarning og'irligi raundlar bo'yicha. X1 va X3 ning og'irligi har doim bir xil, X2 va X4 niki ham bir xil, shuning uchun ikkita chiziq bor. Kulrang ustun rad etilgan raund. O'ngda X uchun yakuniy ovoz berish: yes uchun M1 va M3 ning ovozlari bir-birining ustiga qo'yilgan.
+
+**Shakl va natija.**
+- Chiziqlar **arra tishiga** o'xshab almashinadi: raundda xato qilingan yozuv ko'tariladi, to'g'ri topilgani pasayadi. Keyingi model "qiyin" yozuvlarga ko'proq e'tibor beradi.
+- Kulrang raundda chiziqlar **tekis**: error = 0.75 > 0.5, model rad etildi va og'irliklar o'zgarmadi.
+- O'ng grafikda eng uzun bitta ustun (M2: 1.946) yolg'iz o'zi yutolmaydi, chunki M1 va M3 ning ovozlari birgalikda 2.834. Ensemble eng yaxshi modelning emas, og'irlangan ko'pchilikning qarorini qabul qiladi.
+
+**Imtihon uchun.** Ovoz og'irligi ln((1 − e)/e): error kichik bo'lsa ovoz katta. error = 0.5 da ovoz 0, shuning uchun 0.5 dan katta error'li model qabul qilinmaydi.
+
+<div style="page-break-before: always"></div>
+
 ### Variant F (Neyron tarmoqlar, Least Squares va Gradient Descent)
 
 HW2 dagi least squares masalasi faqat a va b ni topishni so'raydi. Bu variantda qoldiqlar, cost va gradient descent bilan yechish ham bor. Shuningdek forward pass, belgilashlar (wˡⱼₖ), o'lchamlar va learning rate tanlovi bo'yicha masalalar berilgan.
@@ -4367,6 +4517,44 @@ z = 0 da neyron eng tez o'rganadi: gradient σ'(z) ga proporsional. |z| katta bo
 | h | **F** | Maksimum z = 0 da, lekin qiymati 0.5·0.5 = **0.25**. |
 | i | **F** | Sigmoid chiqishi hech qachon aynan 0 yoki 1 bo'lmaydi, shuning uchun C > 0. "To'g'ri sinf" tanlansa ham, C faqat 0 ga yaqinlashadi. |
 | j | **F** | Training va test rasmlarni turli 250 kishidan iborat guruhlar yozgan. Model yangi qo'lyozmada tekshiriladi. |
+
+<div style="page-break-before: always"></div>
+
+### Variant F: vizual sharh
+
+![H26 qoldiqlar](figures/f38_vF_residuals.svg)
+
+**Qanday o'qiladi.** Chapda ma'lumot, least squares chizig'i (ko'k) va boshqa chiziq y = x + 1.5 (uzuq). O'ngda har bir nuqta uchun ikkala chiziqning qoldiqlari.
+
+**Shakl va natija.**
+- Ko'k ustunlarning musbat va manfiy qismlari **muvozanatlashgan**: Σr = 0. Bu bias'li modelda har doim shunday bo'ladi (∂C/∂b = 0 shartidan).
+- Kulrang ustunlarda musbatlar ko'p (Σr = 0.5): chiziq nuqtalardan biroz pastda yotibdi, uni yuqoriga surish C ni kamaytiradi.
+- Ikkala chiziq ko'zga yaqin ko'rinadi, lekin C (kvadratlar yig'indisi) 1.10 va 1.25. Least squares chizig'idan yaxshiroq chiziq yo'q.
+- Qoldiqlarda **naqsh** bo'lmasligi kerak. Agar ular, masalan, avval musbat, keyin manfiy, keyin yana musbat bo'lsa, ma'lumot egri chiziqqa yaqinroq va chiziqli model yetarli emas.
+
+**Imtihon uchun.** Javobni tekshirishning eng tez yo'li: qoldiqlar yig'indisi 0 ga teng bo'lishi kerak.
+
+![H27 gradient descent](figures/f39_vF_gd_ls.svg)
+
+**Qanday o'qiladi.** Chapda C(a, b) ning sath chiziqlari (bir xil C qiymatli nuqtalar), minimum yulduzcha bilan belgilangan. Ko'k yo'l η = 0.02 bilan, to'q sariq yo'l η = 0.1 bilan. O'ngda C qadamlar bo'yicha, logarifmik shkalada.
+
+**Shakl va natija.**
+- Sath chiziqlari **cho'zilgan ellips**. Ko'k yo'l avval tik tomonga tez tushadi (35 → 4.8 → 1.4), keyin ellipsning uzun o'qi bo'ylab sekin siljiydi. O'ngdagi ko'k chiziqning tik tushib, keyin yotiq davom etishi shundan.
+- To'q sariq yo'l minimumdan o'tib, qarama-qarshi tomonga sakraydi va har qadamda uzoqlashadi. O'ng grafikda C ning **o'sishi** — learning rate juda katta ekanining eng aniq belgisi.
+- Cost qadamlar bo'yicha kamayib borsa, η to'g'ri tanlangan. Kamayib, keyin sekinlashsa — normal. Ko'tarilsa yoki tebransa — η ni kamaytirish kerak.
+
+**Imtihon uchun.** Bitta qadamdan keyin yangi C ni hisoblang. U eskisidan katta chiqsa, javobingiz "learning rate juda katta, jarayon uzoqlashadi" bo'ladi.
+
+![H29 learning rate](figures/f40_vF_lr.svg)
+
+**Qanday o'qiladi.** C = v₁² + 3v₂² ning sath chiziqlari va (2, 1) dan boshlangan gradient descent yo'li. Har bir nuqta yonida o'sha qadamdagi C.
+
+**Shakl va natija.**
+- η = 0.1 da yo'l minimumga **bir tomondan** yaqinlashadi: C 7 → 3.04 → 1.715.
+- η = 0.4 da v₂ har qadamda **ishorasini almashtiradi** (1 → −1.4 → 1.96) va moduli 1.4 marta oshadi: zigzag tobora kengayadi. v₁ esa baribir kamayadi. Bitta yo'nalishda yaqinlashish, boshqasida uzoqlashish mumkin.
+- Tikroq yo'nalish (3v₂²) kichikroq η talab qiladi: v₂ uchun η < 1/3, v₁ uchun η < 1. Butun funksiya uchun eng qattiq shart amal qiladi.
+
+**Imtihon uchun.** Har bir koordinata uchun yangilanish v' = (1 − η·k)·v ko'rinishida yoziladi. |1 − η·k| < 1 bo'lsa yaqinlashadi, 1 − η·k manfiy bo'lsa ishora almashadi.
 
 <div style="page-break-before: always"></div>
 
@@ -4597,6 +4785,45 @@ Birinchi **M4** (M5 ga juda o'xshash: M5 ni ko'rganlarning 2 tasi M4 ni ham ko'r
 
 <div style="page-break-before: always"></div>
 
+### Variant G: vizual sharh
+
+![H32 K-means](figures/f41_vG_kmeans.svg)
+
+**Qanday o'qiladi.** Uchta panel uchta iteratsiya. Nuqta rangi uning klasterini, X belgisi esa markazni ko'rsatadi.
+
+**Shakl va natija.**
+- 1-panelda ikkala markaz chap pastda, bir-biriga juda yaqin. Shuning uchun o'ngdagi to'rtta nuqta va B ham to'q sariq klasterga tushadi.
+- 2-panelda to'q sariq markaz o'z nuqtalarining o'rtasiga "tortildi" (4.8, 3.4). B endi ko'k markazga yaqinroq va klasterini almashtiradi.
+- 3-panelda hech bir nuqta rangini o'zgartirmadi. Bu to'xtash sharti: **ranglar o'zgarmasa, algoritm tugadi**.
+- Markazlar har doim o'z nuqtalarining o'rtasida bo'ladi. Markaz o'z nuqtalaridan uzoqda tursa, hisobda xato bor.
+
+**Imtihon uchun.** Har bir iteratsiyada jadval tuzing: nuqta, ikkala markazgacha d² va klaster. Klaster ustuni oldingi iteratsiya bilan bir xil bo'lsa, to'xtang.
+
+![H34 boshlang'ich markazlar](figures/f42_vG_init.svg)
+
+**Qanday o'qiladi.** Chapda bir xil 6 ta nuqta uchta har xil start bilan klasterlangan. Vertikal chiziqchalar yakuniy markazlar. O'ngda har bir natijaning SSE si.
+
+**Shakl va natija.**
+- Uchala qatorda nuqtalar har xil bo'lingan. K-means **lokal** minimumda to'xtaydi, natija boshlang'ich markazlarga bog'liq.
+- Eng yaxshi bo'linish (c) da 14 alohida qolgan. Bu nuqta boshqalardan juda uzoq (outlier), uni alohida klasterga ajratish SSE ni eng ko'p kamaytiradi.
+- SSE kichik bo'lsa, klasterlar zichroq. Turli startlarni SSE bo'yicha solishtirish mumkin, lekin turli K larni solishtirib bo'lmaydi: K oshsa, SSE doim kamayadi.
+
+**Imtihon uchun.** "Qaysi natija yaxshi?" degan savolga SSE bilan javob bering. "Amalda nima qilinadi?" degan savolga: bir necha marta turli start bilan ishga tushirib, eng kichik SSE li natijani tanlash.
+
+![H36 Jaccard](figures/f43_vG_jaccard.svg)
+
+**Qanday o'qiladi.** Chapda foydalanuvchilar orasidagi Jaccard o'xshashligi: katak qanchalik to'q bo'lsa, o'xshashlik shunchalik katta. Diagonal har doim 1. To'q sariq ramka U5 qatori. O'ngda U5 ko'rmagan filmlar (qatorlar) va ko'rgan filmlar (ustunlar) orasidagi o'xshashlik.
+
+**Shakl va natija.**
+- Matritsa diagonalga nisbatan **simmetrik**: J(A, B) = J(B, A). Faqat bir yarmini hisoblash kifoya.
+- U5 qatoridagi eng to'q katak U2 (0.75). U2 ko'rgan, lekin U5 ko'rmagan film (M4) birinchi tavsiya bo'ladi.
+- O'ngda har bir qatordagi eng to'q katak shu filmning "eng yaqin qo'shnisi". Qator maksimumi qanchalik katta bo'lsa, film shunchalik yuqorida tavsiya qilinadi: M4 (0.67) → M1 (0.50) → M6 (0.25).
+- Oq katak (0) ikki odam bitta ham umumiy film ko'rmaganini bildiradi (U1 va U4). Ular bir-biri uchun tavsiya manbai bo'la olmaydi.
+
+**Imtihon uchun.** Jaccard = kesishma / birlashma. Maxrajni topishda ikkala to'plamdagi elementlarni ikki marta sanab yubormang.
+
+<div style="page-break-before: always"></div>
+
 ### Variant H (Data Mining turlari va klassifikatsiya)
 
 Bu variant 6, 8 va 10-bo'limlarni qamraydi. Unda real vaziyatga mos data mining funksiyasini tanlash, qoidaga asoslangan modelni test qilish, confusion matrix'ni noldan tuzish, barcha metrikalar (specificity va F1 ham) va baholash usullari bo'yicha masalalar bor.
@@ -4801,6 +5028,33 @@ Bitta yozuv: test'da 1 marta, training'da 9 marta
 | h | **F** | Nomutanosib ma'lumotda hammasiga "no" degan model ham 99% accuracy olishi mumkin (H40 dagi B ham 40% kasalni o'tkazib yuboradi). |
 | i | **F** | "Birovning axlati — boshqaning xazinasi": firibgarlikni aniqlashda outlier eng qimmatli ma'lumot (H38, 4). |
 | j | **F** | Korrelyatsiya ≠ sabab (H38, muzqaymoq misoli). |
+
+<div style="page-break-before: always"></div>
+
+### Variant H: vizual sharh
+
+![H40 metrikalar](figures/f44_vH_metrics.svg)
+
+**Qanday o'qiladi.** Har bir metrika uchun ikkita ustun: ko'k Model A, to'q sariq Model B.
+
+**Shakl va natija.**
+- Ko'k ustunlar **tekis** (accuracy, sensitivity, specificity hammasi 0.9): A ikkala sinfni bir xil yaxshi ajratadi, lekin FP ko'p bo'lgani uchun precision past (0.5).
+- To'q sariq ustunlar **notekis**: specificity va precision yuqori, sensitivity past (0.6). B "kasal" deyishdan qochadi: aytsa to'g'ri aytadi, lekin ko'p kasalni o'tkazib yuboradi.
+- Accuracy va F1 bo'yicha B yutadi, lekin sensitivity bo'yicha A ancha oldinda. Qaysi model yaxshi ekanini grafik emas, **xatoning narxi** hal qiladi.
+- Bitta metrikada ustunlar orasidagi farq katta bo'lsa (sensitivity: 0.9 va 0.6), modellar asosan shu jihatda farqlanadi.
+
+**Imtihon uchun.** "Qaysi model yaxshi?" degan savolda avval vaziyatni aniqlang: FN qimmat bo'lsa (kasallik, firibgarlik) recall/sensitivity ni, FP qimmat bo'lsa (spam, og'ir davolash) precision/specificity ni tanlang.
+
+![H42 cross-validation](figures/f45_vH_kfold.svg)
+
+**Qanday o'qiladi.** Chapda 10-fold cross-validation: har bir qator bitta iteratsiya, to'q sariq katak test qismi, havorang kataklar training. O'ngda 5-fold aniqliklari va ularning o'rtachasi.
+
+**Shakl va natija.**
+- To'q sariq kataklar **diagonal** bo'ylab joylashgan: har bir qism aynan bir marta test bo'ladi va 9 marta training'da qatnashadi.
+- O'ngda aniqliklar 0.80 dan 0.88 gacha tarqalgan. Tarqoqlik kichik bo'lsa, model barqaror. Katta bo'lsa (masalan, 0.6 va 0.95), natija ma'lumot qanday bo'linganiga kuchli bog'liq.
+- Yakuniy baho — o'rtacha (0.84). Bitta holdout bo'linish 0.80 yoki 0.88 berishi mumkin edi. Cross-validation shuning uchun ishonchliroq.
+
+**Imtihon uchun.** k-fold da: test = n/k, training = n − n/k, modellar soni = k, har bir yozuv 1 marta test'da va k − 1 marta training'da.
 
 <div style="page-break-before: always"></div>
 
@@ -5010,6 +5264,33 @@ Tanlov: **R3 (9000)** va **R4 (4000)**. R5 da tunda 20 000 kishi bor, lekin ular
 | h | **T** | Pig — Yahoo, HBase — Powerset, Hive — Facebook. |
 | i | **F** | Teskari: minglab arzon commodity PC ishlatgan (H48(e)). |
 | j | **F** | Map natijalari Mapper'larning lokal diskida saqlanadi. Faqat Reducer qayta ishga tushadi. |
+
+<div style="page-break-before: always"></div>
+
+### Variant I: vizual sharh
+
+![H45 HDFS](figures/f46_vI_hdfs.svg)
+
+**Qanday o'qiladi.** Chapda bloklar va DataNode'lar jadvali: ko'k katak shu blokning nusxasi shu tugunda turganini bildiradi. Har bir qatorda aynan 3 ta ko'k katak (replication = 3). O'ngda turli buzilish ssenariylarida har bir blokning nechta nusxasi qolgani.
+
+**Shakl va natija.**
+- Chapda biror **ustunni** o'chirsangiz (DN3), har bir qatorda kamida bitta ko'k katak qolsa, fayl o'qiladi.
+- O'ngda ustun 3 dan past bo'lsa, NameNode shu blokni qayta nusxalaydi. Ustun 1 ga tushsa — xavfli holat, bu blok birinchi navbatda nusxalanadi.
+- Ustun **0** ga tushsa (✗), blok yo'qoldi va faylni to'liq o'qib bo'lmaydi. B4 ning uchala nusxasi DN3, DN4, DN5 da edi, aynan shu uch tugun birga buzilganda u yo'qoladi.
+- Nusxalar bir-biriga "bog'liq" tugunlarda tursa (bitta rack), bitta muammo hammasini o'chiradi. Shuning uchun HDFS nusxalarni turli rack'larga tarqatadi.
+
+**Imtihon uchun.** "Fayl o'qiladimi?" degan savolga har bir blok uchun alohida javob bering: buzilgan tugunlarni o'chirib, har bir blokdan kamida bitta nusxa qolganini tekshiring.
+
+![H46 Partitioner](figures/f47_vI_partition.svg)
+
+**Qanday o'qiladi.** Har bir ustun bitta Reducer, ichidagi rangli bo'laklar unga tushgan so'zlar. Ustun balandligi — juftliklar soni (ish hajmi). Nuqtali chiziq ideal holat: ish Reducer'lar o'rtasida teng bo'lingan.
+
+**Shakl va natija.**
+- Ustunlar balandligi **teng** bo'lsa, yuk muvozanatli. Bu yerda ikkala holatda ham bitta ustun boshqalardan ancha baland.
+- Job eng baland ustun tugagandagina tugaydi. R = 4 da ideal chiziq pasaydi, lekin eng baland ustun 440 dan 510 ga **ko'tarildi**: Reducer'lar ko'paydi, lekin job sekinlashdi.
+- Eng baland ustunning ko'p qismini bitta so'z (data, 300) egallaydi. Hash so'zlarni taqsimlaydi, ularning chastotasini emas. Bunday "og'ir kalit" qaysi Reducer'ga tushsa, o'sha Reducer sekinlashadi.
+
+**Imtihon uchun.** hash mod R ni har bir so'z uchun hisoblang, keyin juftliklarni Reducer bo'yicha qo'shing. Yuk muvozanatini eng og'ir Reducer bo'yicha baholang, o'rtacha bo'yicha emas.
 
 <div style="page-break-before: always"></div>
 
@@ -5234,3 +5515,31 @@ Ikkita qo'shimcha yashirin qatlam atigi 1860 ta parametr qo'shadi (+8%), lekin t
 | h | **T** | Vizualizatsiyalar shuni ko'rsatadi (H54(b)). |
 | i | **T** | \|y − a\| ≤ 1, shuning uchun ½(y − a)² ≤ 0.5 (H51(d)). |
 | j | **T** | Deep tarmoqlar ham xuddi shu algoritmlar bilan o'qitiladi, faqat qatlamlar ko'proq. |
+
+<div style="page-break-before: always"></div>
+
+### Variant J: vizual sharh
+
+![H50 o'rganish egri chiziqlari](figures/f48_vJ_learning.svg)
+
+**Qanday o'qiladi.** H50 dagi neyron 300 epoxa davomida o'qitilgan. Vertikal o'qda neyron chiqishi a, maqsad y = 0 (yashil chiziq). Ko'k — quadratic cost, to'q sariq — cross-entropy. Uzluksiz chiziqlar w = b = 0.5 dan, uzuq chiziqlar w = b = 1.5 dan boshlangan.
+
+**Shakl va natija.**
+- Ko'k uzuq chiziq boshida **deyarli gorizontal** (plato): neyron 0.953 da to'yingan, σ'(z) ≈ 0.045, gradient juda kichik. Birinchi 25–30 epoxada u deyarli joyidan qimirlamaydi. Ma'ruzadagi "neyron xato qilsa ham sekin o'rganadi" degan holat shu.
+- To'q sariq chiziqlar ikkala startdan ham **darhol tik tushadi**. Cross-entropy'da gradient a − y, σ'(z) qisqarib ketgan. Neyron qanchalik qattiq adashsa, shunchalik tez o'rganadi.
+- To'q sariq uzuq chiziq uzluksizidan biroz orqada, lekin ko'k uzuq chiziq ko'k uzluksizidan ancha orqada qolgan. Yomon boshlanish quadratic cost'ga juda qimmatga tushadi, cross-entropy'ga deyarli ta'sir qilmaydi.
+- O'rganish egri chizig'ining boshidagi plato yomon boshlanish yoki noto'g'ri cost'ning belgisi. Cost'ni almashtirish yoki og'irliklarni boshqacha boshlash kerak.
+
+**Imtihon uchun.** "Nima uchun cross-entropy tezroq o'rganadi?" degan savolga javob: ∂C/∂w = x(a − y), unda σ'(z) yo'q, shuning uchun to'yingan neyron ham katta gradient oladi.
+
+![H51 cost egri chiziqlari](figures/f49_vJ_costs.svg)
+
+**Qanday o'qiladi.** Bitta misolning cost'i model chiqishi a ga qarab. Chapda to'g'ri javob y = 1, o'ngda y = 0. Nuqtalar H51 dagi misollar.
+
+**Shakl va natija.**
+- Ikkala cost ham to'g'ri javobda (chapda a = 1, o'ngda a = 0) **nolga** tushadi.
+- Quadratic (ko'k) cost **0.5 dan oshmaydi** (nuqtali chiziq). Model 99.9% ishonch bilan xato qilsa ham, jazo kichik bo'lib qoladi.
+- Cross-entropy (to'q sariq) noto'g'ri tomonga qarab **cheksiz** o'sadi. O'ngdagi a = 0.95 nuqtasi 2.996 hissa qo'shadi, bu H51 dagi jami cost'ning 78% i. Ishonchli xato qattiq jazolanadi.
+- Egri chiziqning tikligi gradientning kattaligi. Cross-entropy egri chizig'i xato tomonida tik, shuning uchun u yerda gradient katta va model tez tuzatiladi.
+
+**Imtihon uchun.** y = 1 da had −ln a, y = 0 da −ln(1 − a). O'rtacha cost'ga qaysi misol ko'p hissa qo'shganini so'rashsa, a to'g'ri javobdan eng uzoq bo'lgan misolni toping.
