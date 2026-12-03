@@ -28,6 +28,7 @@ Bu qo'llanma 1–12-hafta ma'ruzalari asosida yozilgan (8-hafta fayli papkada yo
 14. Mini-batch amaliyoti, BP isboti, Cross-entropy, Deep Learning (12-hafta)
 15. Imtihon uchun formulalar ro'yxati
 16. Mashq masalalar (javoblari bilan)
+17. Uy vazifalari yechimlari (HW1, HW2)
 
 ---
 
@@ -2705,3 +2706,361 @@ C = (0.475 + 0.475)/2 = 0.475
 2. aᴸₖ = σ(zᴸₖ) faqat o'z zᴸₖ siga bog'liq. k ≠ j bo'lsa, zᴸⱼ o'zgarganda aᴸₖ o'zgarmaydi, ya'ni ∂aᴸₖ/∂zᴸⱼ = 0.
 3. Qavs ichidagi ifoda umumiy maxrajga keltiriladi: y/σ − (1 − y)/(1 − σ) = (y − σ)/(σ(1 − σ)). Uni σ'(z) = σ(1 − σ) ga ko'paytirsak, maxraj qisqaradi va faqat (y − σ) qoladi. Minus ishora bilan (σ(z) − y) chiqadi.
 4. ∂C/∂w = (a − y)·σ'(z)·x. a ≈ 1 bo'lsa σ'(z) = a(1 − a) ≈ 0, shuning uchun xato (a − y ≈ 1) katta bo'lsa ham gradient deyarli 0 bo'ladi.
+
+<div style="page-break-before: always"></div>
+
+## 17. Uy vazifalari yechimlari (HW1, HW2)
+
+Bu bo'limda ikkala uy vazifasining har bir savoliga qadamma-qadam yechim berilgan. Raqamlar kompyuterda tekshirilgan. Savollar uy vazifasidagi tartib va harflar bilan berilgan, shuning uchun o'z javobingizni bandma-band solishtirish oson. Har bir yechim oldida qo'llanmaning tegishli bo'limi ko'rsatilgan.
+
+> **Maslahat:** avval savolni o'zingiz yechib ko'ring, keyin javobga qarang. Uy vazifasi imtihon formatida tuzilgan (90 daqiqa, kalkulyator ruxsat etilgan), shuning uchun u eng yaxshi mashq.
+
+### HW1
+
+### HW1-1. Frequent Pattern Mining [37 ball] (7-bo'lim)
+```
+T0 = {A, B, C, D}       T2 = {A, E, D}
+T1 = {A, C, E, D}       T3 = {A, B, C, E, D}
+min_sup = 70%, min_conf = 80%
+```
+4 ta tranzaksiya, demak support count ≥ 4 × 0.7 = 2.8, ya'ni **kamida 3**.
+
+**(a) Frequent 1-itemsets**
+```
+A: T0,T1,T2,T3 = 4 ✓    B: T0,T3 = 2 ✗    C: T0,T1,T3 = 3 ✓
+D: T0,T1,T2,T3 = 4 ✓    E: T1,T2,T3 = 3 ✓
+```
+Frequent 1-itemsets: **{A}, {C}, {D}, {E}**
+
+**(b) 2-itemsets: self-join va nomzodlar.** L1 dagi 4 ta elementdan barcha juftliklar:
+```
+Self-join natijasi : {A,C}, {A,D}, {A,E}, {C,D}, {C,E}, {D,E}
+Nomzodlar (C2)     : {A,C}, {A,D}, {A,E}, {C,D}, {C,E}, {D,E}
+```
+k = 2 da pruning hech narsani o'chirmaydi: har bir juftlikning 1-qism-to'plamlari L1 da bor. Shuning uchun ikkala ro'yxat bir xil.
+
+**(c) Frequent 2-itemsets**
+```
+{A,C}: T0,T1,T3    = 3 ✓       {C,D}: T0,T1,T3 = 3 ✓
+{A,D}: T0,T1,T2,T3 = 4 ✓       {C,E}: T1,T3    = 2 ✗
+{A,E}: T1,T2,T3    = 3 ✓       {D,E}: T1,T2,T3 = 3 ✓
+```
+Frequent 2-itemsets: **{A,C}, {A,D}, {A,E}, {C,D}, {D,E}**
+
+**(d) 3-itemsets.** Self-join: birinchi elementi bir xil juftliklar birlashadi.
+```
+A guruhi: {A,C}+{A,D} → {A,C,D};  {A,C}+{A,E} → {A,C,E};  {A,D}+{A,E} → {A,D,E}
+C guruhi: faqat {C,D}, juftlik yo'q.   D guruhi: faqat {D,E}.
+Self-join natijasi: {A,C,D}, {A,C,E}, {A,D,E}
+
+Pruning:
+{A,C,D}: AC ✓ AD ✓ CD ✓   → qoladi
+{A,C,E}: AC ✓ AE ✓ CE ✗   → o'chiriladi
+{A,D,E}: AD ✓ AE ✓ DE ✓   → qoladi
+Nomzodlar (C3): {A,C,D}, {A,D,E}
+
+Sanash: {A,C,D}: T0,T1,T3 = 3 ✓    {A,D,E}: T1,T2,T3 = 3 ✓
+Frequent 3-itemsets: {A,C,D}, {A,D,E}
+```
+C4: {A,C,D} + {A,D,E} birinchi ikki elementi (AC va AD) bir xil emas, birlashmaydi. Algoritm tugadi.
+
+**(e) Barcha kuchli qoidalar (support, confidence).** Support = count(X ∪ Y)/4, confidence = count(X ∪ Y)/count(X). Faqat confidence ≥ 80% bo'lganlari olinadi.
+```
+2-itemsetlardan:
+Rule1 : {C} → {A},     75%,  3/3 = 100%
+Rule2 : {A} → {D},    100%,  4/4 = 100%
+Rule3 : {D} → {A},    100%,  4/4 = 100%
+Rule4 : {E} → {A},     75%,  3/3 = 100%
+Rule5 : {C} → {D},     75%,  3/3 = 100%
+Rule6 : {E} → {D},     75%,  3/3 = 100%
+{A,C,D} dan:
+Rule7 : {C} → {A,D},   75%,  3/3 = 100%
+Rule8 : {A,C} → {D},   75%,  3/3 = 100%
+Rule9 : {C,D} → {A},   75%,  3/3 = 100%
+{A,D,E} dan:
+Rule10: {E} → {A,D},   75%,  3/3 = 100%
+Rule11: {A,E} → {D},   75%,  3/3 = 100%
+Rule12: {D,E} → {A},   75%,  3/3 = 100%
+```
+O'tmagan qoidalar (confidence 3/4 = 75% < 80%): A → C, A → E, D → C, D → E, A → CD, D → AC, AD → C, A → DE, D → AE, AD → E. Ularni ham yozib, nima uchun o'tmaganini ko'rsatish qisman ball olishga yordam beradi.
+
+### HW1-2. Inverted Index va PageRank [25 ball] (2.3, 2.4-bo'limlar)
+```
+D0: BTS BLACK PINK MUSIC AWARD      D0 → D2
+D1: BLACK PINK COLOR                D1 → D0, D3
+D2: SONG BLACK PINK                 D2 → D0, D1
+D3: MUSIC BTS                       D3 → D2
+```
+**(a) Mapper'lar (Inverted Index)**: har bir so'z uchun <so'z, hujjat>:
+```
+M0 = <BTS, D0>, <BLACK, D0>, <PINK, D0>, <MUSIC, D0>, <AWARD, D0>
+M1 = <BLACK, D1>, <PINK, D1>, <COLOR, D1>
+M2 = <SONG, D2>, <BLACK, D2>, <PINK, D2>
+M3 = <MUSIC, D3>, <BTS, D3>
+```
+**(b) Reducer'lar**: R0 'A'–'J' harfi bilan boshlanadigan kalitlarni, R1 qolganlarini oladi.
+```
+R0 = <AWARD, (D0)>, <BLACK, (D0, D1, D2)>, <BTS, (D0, D3)>, <COLOR, (D1)>
+R1 = <MUSIC, (D0, D3)>, <PINK, (D0, D1, D2)>, <SONG, (D2)>
+```
+**(c) PageRank Mapper'lari** (boshlang'ich r = 10, d faqat Reducer'da ishlatiladi). Har bir hujjat o'z PageRank'ini chiquvchi linklari soniga bo'lib tarqatadi:
+```
+M0 = <D2, 10/1 = 10.0>
+M1 = <D0, 10/2 = 5.0>, <D3, 5.0>
+M2 = <D0, 5.0>, <D1, 5.0>
+M3 = <D2, 10.0>
+```
+**(d) PageRank Reducer'lari**: r = 0.8 × (kelgan qiymatlar yig'indisi). Ikkinchi qism (1 − d)/|D| e'tiborga olinmaydi.
+```
+R0 = <D0, 0.8 × (5.0 + 5.0)   = 8.0>
+R1 = <D1, 0.8 × 5.0           = 4.0>
+R2 = <D2, 0.8 × (10.0 + 10.0) = 16.0>
+R3 = <D3, 0.8 × 5.0           = 4.0>
+```
+**(e) Ikkinchi MapReduce sikli** (yangi qiymatlar bilan):
+```
+M0 = <D2, 8.0>
+M1 = <D0, 4.0/2 = 2.0>, <D3, 2.0>
+M2 = <D0, 16.0/2 = 8.0>, <D1, 8.0>
+M3 = <D2, 4.0>
+
+R0 = <D0, 0.8 × (2.0 + 8.0) = 8.0>
+R1 = <D1, 0.8 × 8.0         = 6.4>
+R2 = <D2, 0.8 × (8.0 + 4.0) = 9.6>
+R3 = <D3, 0.8 × 2.0         = 1.6>
+```
+Diqqat: ikkinchi qism tashlab yuborilgani uchun PageRank'lar yig'indisi har siklda kamayadi (40 → 32 → 25.6). Masala shartida shunday deyilgan, bu xato emas.
+
+**(f) "BLACK PINK" qidiruvi.** Inverted index'dan: BLACK → (D0, D1, D2), PINK → (D0, D1, D2). Kesishmasi: D0, D1, D2. PageRank bo'yicha kamayish tartibida:
+```
+D2 (9.6)  →  D0 (8.0)  →  D1 (6.4)
+```
+D3 ko'rsatilmaydi, chunki unda bu so'zlar yo'q.
+
+### HW1-3. Tavsiya tizimi [7 ball] (4-bo'lim)
+C5 = {M4, M5, M6}
+```
+(a) Jaccard(C5, C1) = |{M4,M6}|       / |{M1,M4,M5,M6}|    = 2/4 = 0.50
+    Jaccard(C5, C2) = |{M5,M6}|       / |{M2,M3,M4,M5,M6}| = 2/5 = 0.40
+    Jaccard(C5, C3) = |{M4,M5,M6}|    / |{M2,M4,M5,M6}|    = 3/4 = 0.75
+    Jaccard(C5, C4) = |{M4,M5,M6}|    / |{M1,M4,M5,M6}|    = 3/4 = 0.75
+    Jaccard(C5, C6) = |{M4,M5,M6}|    / |{M3,M4,M5,M6}|    = 3/4 = 0.75
+```
+**(b)** Eng o'xshash 3 kishi: **C3, C4, C6** (har biri 0.75). Ular ko'rgan, C5 ko'rmagan filmlar: C3 → M2, C4 → M1, C6 → M3.
+Tavsiya ro'yxati: **{M1, M2, M3}**
+
+### HW1-4. Decision Tree [15 ball] (9-bo'lim)
+```
+RID  age          income   student  credit     buys_computer
+1    youth        high     no       fair       no
+2    youth        high     no       excellent  no
+3    middle_aged  high     no       fair       yes
+4    senior       medium   no       fair       yes
+5    senior       low      yes      fair       yes
+6    senior       low      yes      excellent  no
+7    middle_aged  low      yes      excellent  yes
+8    youth        medium   no       fair       no
+```
+Jadvaldagi log₂ qiymatlar: log₂2 = 1, log₂3 = 1.6, log₂8 = 3.
+
+**(a)** yes = 4, no = 4:
+```
+Info(D) = −(4/8)·log₂(4/8) − (4/8)·log₂(4/8) = 0.5·1 + 0.5·1 = 1
+```
+**(b)** Avval 3 ta yozuvli (2 ta bir sinf, 1 ta boshqa sinf) guruh entropiyasi:
+```
+Info(2,1) = −(2/3)·log₂(2/3) − (1/3)·log₂(1/3)
+          = (2/3)·(1.6 − 1) + (1/3)·1.6 = 0.4 + 0.533 = 0.933      (aniq qiymat 0.918)
+```
+age:
+```
+youth : 3 ta (yes 0, no 3) → Info = 0
+middle: 2 ta (yes 2, no 0) → Info = 0
+senior: 3 ta (yes 2, no 1) → Info = 0.933
+Info_age(D) = (3/8)·0 + (2/8)·0 + (3/8)·0.933 = 0.35         (aniq: 0.344)
+```
+income:
+```
+high  : 3 ta (yes 1, no 2) → Info = 0.933
+medium: 2 ta (yes 1, no 1) → Info = 1
+low   : 3 ta (yes 2, no 1) → Info = 0.933
+Info_income(D) = (3/8)·0.933 + (2/8)·1 + (3/8)·0.933
+               = 0.35 + 0.25 + 0.35 = 0.95             (aniq: 0.939)
+```
+**(c)**
+```
+Gain(age)    = 1 − 0.35 = 0.65     (aniq: 0.656)
+Gain(income) = 1 − 0.95 = 0.05     (aniq: 0.061)
+```
+**(d)** Gain(age) > Gain(income), shuning uchun bo'linish mezoni **age**.
+
+### HW1-5. Confusion Matrix [16 ball] (10-bo'lim)
+**(a) M1 — firibgarlikni aniqlash.** Jami 1000, haqiqiy firibgarlik 5. Model 10 tasini "firibgarlik" dedi, ulardan 3 tasi to'g'ri.
+```
+                  Bashorat: Yes   Bashorat: No   Total
+Haqiqiy Yes       TP = 3          FN = 2         5
+Haqiqiy No        FP = 7          TN = 988       995
+Total             10              990            1000
+
+Accuracy  = (3 + 988)/1000 = 99.1%
+Precision = 3/10           = 30%
+Recall    = 3/5            = 60%
+```
+**(b) M2 — kredit tasdiqlash.** Jami 1000, haqiqiy tasdiqlash 502. Model 500 tasini "tasdiqlash" dedi, ulardan 499 tasi to'g'ri.
+```
+                  Bashorat: Yes   Bashorat: No   Total
+Haqiqiy Yes       TP = 499        FN = 3         502
+Haqiqiy No        FP = 1          TN = 497       498
+Total             500             500            1000
+
+Accuracy  = (499 + 497)/1000 = 99.6%
+Precision = 499/500          = 99.8%
+Recall    = 499/502          = 99.4%
+```
+**Xulosa:** ikkala modelning accuracy'si ~99%, lekin M1 aslida yomon: u firibgarliklarning faqat 60% ini topadi va "firibgarlik" degan har 10 ta signalning 7 tasi yolg'on. Sababi ma'lumot juda nomutanosib (firibgarlik 0.5%). M2 da sinflar teng, shuning uchun accuracy ishonchli.
+
+### HW2
+
+### HW2-1. True/False [10 ball]
+
+| | Javob | Izoh |
+|---|---|---|
+| a | **F** | Firibgarlikda eng muhimi **recall** (sensitivity): firibgarlikni o'tkazib yuborish (FN) eng qimmat xato. HW1-5(a) dagi model ham shuni ko'rsatadi. |
+| b | **T** | Dropout'da har bir mini-batch oldidan yashirin neyronlarning yarmi tasodifiy va vaqtincha o'chiriladi, keyingi mini-batch uchun boshqa yarmi tanlanadi. |
+| c | **T** | δ = ∂C/∂z: z ni ozgina o'zgartirsak, cost qanchalik o'zgarishini bildiradi (13-bo'lim). |
+| d | **T** | Hadoop'da ma'lumotni tugunlar orasida ko'chirishni dasturchi yozmaydi, buni HDFS o'zi bajaradi (3-bo'lim). |
+| e | **T** | Kichikroq tarmoqning parametrlari kam, u ma'lumotni "yodlab olishi" qiyinroq. Bu overfitting'ni kamaytirish usullaridan biri (ko'proq ma'lumot yig'ish va regularization bilan birga). |
+| f | **T** | k-fold cross-validation'da ma'lumot tasodifiy ravishda k ta o'zaro kesishmaydigan, taxminan teng qismga bo'linadi (10-bo'lim). |
+| g | **T** | Frequent pattern'lar klassifikatsiya va klaster tahlilida ham ishlatiladi (masalan, ko'p umumiy frequent pattern'ga ega obyektlarni bir klasterga yig'ish). |
+| h | **F** | Aksincha: confidence = count(X∪Y)/count(X), support = count(X∪Y)/N. count(X) ≤ N bo'lgani uchun **confidence ≥ support** har doim. |
+| i | **F** | L2 og'irlikni w ga **proporsional** kamaytiradi (w kichik bo'lsa, kamayish ham kichik). L1 esa har doim **o'zgarmas** miqdorga kamaytiradi. Shuning uchun w kichik bo'lganda L1 ko'proq kamaytiradi. |
+| j | **F** | Bagging **qaytarish bilan** tanlaydi (bitta yozuv bir necha marta tushishi mumkin). Mini-batch'da esa ma'lumot aralashtiriladi va qaytarishsiz bo'linadi: bitta epoxada har bir misol bir marta ishlatiladi. |
+
+Eslatma: b, e va i bandlaridagi dropout, overfitting va L1/L2 regularization mavzulari papkadagi ma'ruza fayllarida yo'q (keyingi haftalar). Javoblar shu mavzular bo'yicha kursda ishlatiladigan standart manbaga (Nielsen, *Neural Networks and Deep Learning*, 3-bob) asoslangan.
+
+### HW2-2. Least Squares [14 ball] (12-bo'lim)
+Ma'lumot: (1,3), (3,5), (4,6), (5,8), (7,10). C = Σ(yᵢ − (axᵢ + b))².
+
+**(a)** ∂C/∂a = 0 va ∂C/∂b = 0 dan:
+```
+∂C/∂a = Σ −2xᵢ(yᵢ − axᵢ − b) = 0   →  a·Σx² + b·Σx = Σxy
+∂C/∂b = Σ −2(yᵢ − axᵢ − b)   = 0   →  a·Σx  + b·n  = Σy
+
+Σx  = 1+3+4+5+7       = 20        Σx² = 1+9+16+25+49    = 100
+Σy  = 3+5+6+8+10      = 32        Σxy = 3+15+24+40+70   = 152
+n   = 5
+
+100a + 20b = 152     ... (1)
+ 20a +  5b =  32     ... (2)
+```
+**(b)** (2) ni 4 ga ko'paytiramiz: 80a + 20b = 128. (1) dan ayiramiz: 20a = 24 → **a = 1.2**. (2) ga qo'yamiz: 24 + 5b = 32 → **b = 1.6**.
+
+**(c)** y(10) = 1.2·10 + 1.6 = **13.6**
+
+### HW2-3. BP3 isboti [8 ball] (14.4-bo'lim)
+```
+∂C/∂bˡⱼ = Σₖ (∂C/∂zˡₖ)·(∂zˡₖ/∂bˡⱼ)               (chain rule)
+zˡₖ = Σₕ wˡₖₕ·aˡ⁻¹ₕ + bˡₖ
+∂zˡₖ/∂bˡⱼ = 1  (k = j bo'lsa),   0  (k ≠ j bo'lsa)
+∂C/∂bˡⱼ = (∂C/∂zˡⱼ)·1 = δˡⱼ                        ■
+```
+Har bir qadamni so'z bilan ham izohlang: "bˡⱼ faqat zˡⱼ ichida qatnashadi va koeffitsienti 1, shuning uchun yig'indidan faqat k = j hadi qoladi".
+
+### HW2-4. AdaBoost [18 ball] (11-bo'lim)
+d = 4, boshlang'ich og'irliklar 1/4 = 0.25.
+
+**1-raund:** D1 = (X1, X2, X3, X3). M1 X2 va X3 ni to'g'ri, X1 ni noto'g'ri klassifikatsiya qildi.
+
+**(a)** D1 da faqat X1 xato va u bir marta uchraydi:
+```
+error(M1) = w(X1)·1 = 0.25
+```
+**(b)** error/(1 − error) = 0.25/0.75 = 1/3. Faqat to'g'ri klassifikatsiya qilinganlar ko'paytiriladi:
+```
+X1: xato         → 0.25
+X2: to'g'ri      → 0.25 × 1/3 = 0.083
+X3: to'g'ri      → 0.25 × 1/3 = 0.083     (D1 da 2 marta, lekin 1 marta ko'paytiriladi)
+X4: D1 da yo'q   → 0.25
+```
+**(c)**
+```
+Eski og'irliklar yig'indisi = 0.25 × 4 = 1
+Yangi og'irliklar yig'indisi = 0.25 + 0.083 + 0.083 + 0.25 = 0.667
+Normallashtirish (0.667 ga bo'lish):
+X1 = 0.375   X2 = 0.125   X3 = 0.125   X4 = 0.375
+```
+**2-raund:** D2 = (X1, X1, X2, X4). M2 X1 va X2 ni to'g'ri, X4 ni noto'g'ri klassifikatsiya qildi.
+```
+error(M2) = w(X4) = 0.375      (0.5 dan kichik, model qabul qilinadi)
+error/(1 − error) = 0.375/0.625 = 0.6
+```
+**(d)**
+```
+X1: to'g'ri      → 0.375 × 0.6 = 0.225
+X2: to'g'ri      → 0.125 × 0.6 = 0.075
+X3: D2 da yo'q   → 0.125
+X4: xato         → 0.375
+```
+**(e)**
+```
+Eski og'irliklar yig'indisi  = 0.375 + 0.125 + 0.125 + 0.375 = 1
+Yangi og'irliklar yig'indisi = 0.225 + 0.075 + 0.125 + 0.375 = 0.8
+Normallashtirish (0.8 ga bo'lish):
+X1 = 0.281   X2 = 0.094   X3 = 0.156   X4 = 0.469
+Tekshirish: 0.281 + 0.094 + 0.156 + 0.469 = 1 ✓
+```
+
+### HW2-5. Feedforward va Back Propagation [50 ball] (13, 14-bo'limlar)
+```
+w² = [ −1  0 ]    b² = [ −1 ]    w³ = [ −1  1  −1 ]    b³ = [ 1 ]
+     [ −1  1 ]         [  1 ]
+     [ −1  1 ]         [ −1 ]
+X = [ 0  0  1  1 ]     Y = [ 1  1  1  1 ]     η = 0.4
+    [ 0  1  0  1 ]
+```
+**(a) Z² = w²·X + b²**
+```
+w²·X = [ 0   0  −1  −1 ]  + b²  →   Z² = [ −1  −1  −2  −2 ]
+       [ 0   1  −1   0 ]                 [  1   2   0   1 ]
+       [ 0   1  −1   0 ]                 [ −1   0  −2  −1 ]
+```
+**(b) A² = σ(Z²)**
+```
+A² = [ 0.269  0.269  0.119  0.119 ]
+     [ 0.731  0.881  0.5    0.731 ]
+     [ 0.269  0.5    0.119  0.269 ]
+```
+**(c) Z³ = w³·A² + b³ = −(1-qator) + (2-qator) − (3-qator) + 1**
+```
+1-ustun: −0.269 + 0.731 − 0.269 + 1 = 1.193
+2-ustun: −0.269 + 0.881 − 0.5   + 1 = 1.112
+3-ustun: −0.119 + 0.5   − 0.119 + 1 = 1.262
+4-ustun: −0.119 + 0.731 − 0.269 + 1 = 1.343
+Z³ = [1.193, 1.112, 1.262, 1.343]
+```
+**(d) A³ = σ(Z³)** (jadvaldan): **[0.767, 0.753, 0.779, 0.793]**
+
+**(e–h) δ³ = (a − y)·a·(1 − a)**, hamma y = 1:
+```
+¹δ³ = (0.767 − 1)·0.767·0.233 = −0.233·0.767·0.233 = −0.042
+²δ³ = (0.753 − 1)·0.753·0.247 = −0.247·0.753·0.247 = −0.046
+³δ³ = (0.779 − 1)·0.779·0.221 = −0.221·0.779·0.221 = −0.038
+⁴δ³ = (0.793 − 1)·0.793·0.207 = −0.207·0.793·0.207 = −0.034
+```
+**(i) O'rtacha ∂C/∂b³** = (−0.042 − 0.046 − 0.038 − 0.034)/4 = −0.160/4 = **−0.040**
+
+**(j) O'rtacha ∂C/∂w³**
+```
+∂C/∂w³₁₁ = (0.269·(−0.042) + 0.269·(−0.046) + 0.119·(−0.038) + 0.119·(−0.034))/4
+         = (−0.0113 − 0.0124 − 0.0045 − 0.0040)/4 = −0.0322/4 = −0.008
+∂C/∂w³₁₂ = (0.731·(−0.042) + 0.881·(−0.046) + 0.5·(−0.038) + 0.731·(−0.034))/4
+         = (−0.0307 − 0.0405 − 0.0190 − 0.0249)/4 = −0.1151/4 = −0.029
+∂C/∂w³₁₃ = (0.269·(−0.042) + 0.5·(−0.046) + 0.119·(−0.038) + 0.269·(−0.034))/4
+         = (−0.0113 − 0.0230 − 0.0045 − 0.0091)/4 = −0.0479/4 = −0.012
+∂C/∂w³ = [−0.008, −0.029, −0.012]
+```
+**(k) Yangi b³** = 1 − 0.4·(−0.040) = **1.016**
+
+**(l) Yangi w³** = [−1, 1, −1] − 0.4·[−0.008, −0.029, −0.012] = **[−0.997, 1.012, −0.995]**
+
+**Talqin:** hamma labellar 1, tarmoq esa ~0.77 deydi. Shuning uchun hamma δ³ manfiy, b³ oshadi va barcha w³ og'irliklari oshadi (2-og'irlik eng ko'p, chunki 2-yashirin neyron eng faol: a² ≈ 0.5–0.88). Keyingi qadamda chiqish 1 ga yaqinlashadi.
