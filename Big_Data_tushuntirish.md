@@ -3070,7 +3070,7 @@ Z³ = [1.193, 1.112, 1.262, 1.343]
 
 ## 18. Uy vazifasi uslubidagi mashq masalalar
 
-Bu masalalar HW1 va HW2 bilan bir xil formatda tuzilgan: savollar ketma-ketligi, ball taqsimoti va yaxlitlash qoidalari ham o'sha. Raqamlar boshqa. Har bir variantni 90 daqiqada, kalkulyator bilan yechib ko'ring. A va B variantlarining javoblari H9 dan keyin, backprop'ga bag'ishlangan C variantining javoblari esa o'zidan keyin berilgan. Barcha javoblar kompyuterda tekshirilgan.
+Bu masalalar HW1 va HW2 bilan bir xil formatda tuzilgan: savollar ketma-ketligi, ball taqsimoti va yaxlitlash qoidalari ham o'sha. Raqamlar boshqa. Har bir variantni 90 daqiqada, kalkulyator bilan yechib ko'ring. A va B variantlarining javoblari H9 dan keyin, backprop'ga bag'ishlangan C va Apriori/decision tree'ga bag'ishlangan D variantlarining javoblari esa har birining o'zidan keyin berilgan. Barcha javoblar kompyuterda tekshirilgan.
 
 ### Variant A (HW1 uslubida)
 
@@ -3664,3 +3664,245 @@ Imtihonda har bir qadamni so'z bilan izohlang: "yig'indidan nima uchun bitta had
 **(c)** a = 0.99 bo'lsa σ'(z) = 0.99·0.01 ≈ 0.01. BP1/BP2 da δ ga σ'(z) ko'paytuvchi bo'lib kiradi, shuning uchun δ ≈ 0. BP4 bo'yicha kiruvchi og'irliklar gradienti ham ≈ 0. H11 da 2-yashirin neyron (a = 0.119) shu holatga yaqin.
 
 **(d)** BP4: ∂C/∂wˡⱼₖ = aˡ⁻¹ₖ·δˡⱼ = 0·δˡⱼ = 0. Bu og'irlik z ga hech qanday hissa qo'shmagan (0 ga ko'paytirilgan), shuning uchun uni o'zgartirish cost'ga ta'sir qilmaydi. H10(e) dagi w² ning 2-ustuni shunga misol.
+
+<div style="page-break-before: always"></div>
+
+### Variant D (Apriori va Decision Tree chuqurroq)
+
+Uy vazifalarida Apriori 3-itemset'da tugaydi, decision tree esa faqat ildizni tanlaydi. Bu variantda Apriori 4-itemset'gacha boradi, MapReduce bilan parallel hisoblanadi va closed/max savollari qo'shiladi. Decision tree to'liq quriladi: ildiz, keyingi daraja va yangi yozuvni sinflash.
+
+### H15. Apriori 4-itemset'gacha [35 ball]
+```
+T0 = {A, B, C, D}        T3 = {B, C, D}
+T1 = {A, B, C, D}        T4 = {A, B, C, D, F}
+T2 = {A, C, D, E}        T5 = {A, B, D}
+min_sup = 50%, min_conf = 80%
+```
+- (a) Frequent 1-itemsets (support count bilan).
+- (b) C2 va frequent 2-itemsets.
+- (c) 3-itemsets: self-join natijasi, nomzodlar va frequent 3-itemsets.
+- (d) 4-itemsets: self-join natijasi, pruning, nomzodlar va frequent 4-itemsets. 5-itemset nomzodi bormi?
+- (e) Qaysi frequent itemset'lar closed, qaysilari max?
+- (f) {A, B, D} dan hosil bo'ladigan barcha qoidalarni yozing. Qaysilari kuchli?
+
+### H16. Apriori MapReduce bilan [15 ball]
+H15 dagi ma'lumot ikki Mapper'ga bo'lingan: M0 T0–T2 ni, M1 T3–T5 ni oladi. Bitta Reducer bor. Mapper'larda combine ishlatiladi.
+- (a) 1-itemset'larni sanash uchun M0 va M1 chiqishini yozing.
+- (b) Reducer chiqishini va L1 ni yozing.
+- (c) C2 nomzodlari hamma Mapper'larga yuborilgan (broadcast). C2 ni sanash uchun M0 va M1 chiqishini yozing.
+- (d) Reducer chiqishini va L2 ni yozing.
+- (e) Nima uchun Mapper'lar "frequent"ligini o'zi hal qila olmaydi?
+
+### H17. Faqat self-join va pruning [10 ball]
+Frequent 3-itemsets berilgan:
+```
+L3 = {A,B,C}, {A,B,D}, {A,C,D}, {A,C,E}, {B,C,D}, {B,C,E}
+```
+- (a) Self-join natijasi (4-itemsets).
+- (b) Pruning'dan keyingi C4. Har bir o'chirilgan nomzod uchun sababni yozing.
+- (c) Bu bosqichda bazani o'qish kerakmi?
+
+### H18. Decision Tree to'liq [35 ball]
+Sinf belgisi: hired (yes/no).
+```
+RID  experience  degree  city  hired
+1    mid         yes     A     yes
+2    junior      no      B     no
+3    senior      yes     A     yes
+4    junior      yes     A     no
+5    mid         no      B     no
+6    senior      no      B     yes
+7    junior      yes     B     no
+8    mid         yes     B     yes
+9    senior      no      A     yes
+10   junior      no      A     no
+11   mid         no      A     no
+12   senior      yes     B     yes
+```
+log₂ jadvali: log₂1 = 0, log₂2 = 1, log₂3 = 1.6, log₂4 = 2, log₂6 = 2.6, log₂12 = 3.6.
+
+- (a) Info(D).
+- (b) Gain(experience), Gain(degree), Gain(city).
+- (c) Ildiz (root) atributini tanlang. Qaysi tarmoqlar darhol barg (leaf) bo'ladi?
+- (d) Qolgan tarmoq uchun keyingi bo'linish atributini toping.
+- (e) Daraxtni chizing.
+- (f) Yangi nomzod: experience = mid, degree = yes, city = B. hired = ?
+- (g) Gain(city) = 0 bo'ldi. Bu nimani bildiradi?
+
+### H19. True/False [10 ball]
+- a. Apriori'da Lₖ dagi itemset'lar soni Cₖ dagilardan oshmaydi.
+- b. Closed itemset'lardan barcha frequent itemset'larni va ularning support'ini tiklash mumkin.
+- c. Max-pattern'lardan barcha frequent itemset'larning aniq support'ini tiklash mumkin.
+- d. X → Y ning confidence'i 100% bo'lsa, Y → X ning confidence'i ham 100%.
+- e. min_sup oshirilsa, frequent itemset'lar soni kamayadi yoki o'zgarmaydi.
+- f. Ikki sinfli masalada entropiya 1 dan katta bo'lishi mumkin.
+- g. Information gain manfiy bo'lishi mumkin.
+- h. Tarmoqdagi barcha yozuvlar bir sinfga tegishli bo'lsa, u barg bo'ladi.
+- i. Har bir yozuvga noyob ID atributi qo'shilsa, uning gain'i eng katta chiqadi, lekin u yaxshi bo'linish atributi emas.
+- j. ID3 da kategorik atribut bitta yo'lda (ildizdan bargacha) ikki marta ishlatilishi mumkin.
+
+<div style="page-break-before: always"></div>
+
+### Variant D javoblari
+
+### H15 javobi
+6 ta tranzaksiya, support count ≥ 6 × 0.5 = **3**.
+```
+(a) A:5  B:5  C:5  D:6  E:1 ✗  F:1 ✗          L1 = {A}, {B}, {C}, {D}
+
+(b) C2 = {A,B}, {A,C}, {A,D}, {B,C}, {B,D}, {C,D}
+    AB:4  AC:4  AD:5  BC:4  BD:5  CD:5           hammasi ✓ → L2 = C2
+
+(c) Self-join (birinchi element bir xil):
+    A: AB+AC → ABC,  AB+AD → ABD,  AC+AD → ACD
+    B: BC+BD → BCD
+    C: faqat CD
+    Pruning: ABC (AB AC BC ✓)  ABD (AB AD BD ✓)  ACD (AC AD CD ✓)  BCD (BC BD CD ✓)
+    Nomzodlar = {A,B,C}, {A,B,D}, {A,C,D}, {B,C,D}
+    ABC:3 ✓  ABD:4 ✓  ACD:4 ✓  BCD:4 ✓            L3 = hammasi
+
+(d) Self-join (birinchi 2 element bir xil):
+    AB: ABC+ABD → ABCD
+    AC: faqat ACD,   BC: faqat BCD
+    Pruning ABCD: ABC ✓ ABD ✓ ACD ✓ BCD ✓ → qoladi
+    C4 = {A,B,C,D},  sanash: T0, T1, T4 = 3 ✓       L4 = {A,B,C,D}
+    5-itemset: L4 da bitta itemset, juftlik yo'q → nomzod yo'q. Algoritm tugadi.
+```
+**(e)** Closed: bir xil support'li super-to'plami yo'q. Max: frequent super-to'plami yo'q.
+```
+A:5    AD ham 5                 → closed emas
+B:5    BD ham 5                 → closed emas
+C:5    CD ham 5                 → closed emas
+D:6    super-to'plamlari ≤ 5    → CLOSED
+AB:4   ABD ham 4                → closed emas
+AC:4   ACD ham 4                → closed emas
+AD:5   ABD 4, ACD 4             → CLOSED
+BC:4   BCD ham 4                → closed emas
+BD:5   ABD 4, BCD 4             → CLOSED
+CD:5   ACD 4, BCD 4             → CLOSED
+ABC:3  ABCD ham 3               → closed emas
+ABD:4  ABCD 3                   → CLOSED
+ACD:4  ABCD 3                   → CLOSED
+BCD:4  ABCD 3                   → CLOSED
+ABCD:3 super-to'plami yo'q      → CLOSED va MAX
+```
+Closed: {D}, {A,D}, {B,D}, {C,D}, {A,B,D}, {A,C,D}, {B,C,D}, {A,B,C,D}. Max: faqat **{A,B,C,D}**.
+
+Max-pattern'dan barcha frequent itemset'lar (ABCD ning 15 ta qism-to'plami) kelib chiqadi, lekin ularning support'ini bilib bo'lmaydi. Closed'lardan esa support ham tiklanadi: masalan, A ning support'i = uni o'z ichiga olgan closed'lar ichida eng katta support = AD:5 → 5.
+
+**(f)** sup{A,B,D} = 4, support = 4/6 = 67%:
+```
+{A}   → {B,D},  67%,  4/5 = 80%    ✓
+{B}   → {A,D},  67%,  4/5 = 80%    ✓
+{D}   → {A,B},  67%,  4/6 = 67%    ✗
+{A,B} → {D},    67%,  4/4 = 100%   ✓
+{A,D} → {B},    67%,  4/5 = 80%    ✓
+{B,D} → {A},    67%,  4/5 = 80%    ✓
+```
+5 ta kuchli qoida. D → AB o'tmaydi: D juda ko'p uchraydi (6 marta), shuning uchun "D bor bo'lsa, AB ham bor" degan xulosa kuchsiz.
+
+### H16 javobi
+```
+(a) M0 (T0, T1, T2):  <A,3>, <B,2>, <C,3>, <D,3>, <E,1>
+    M1 (T3, T4, T5):  <A,2>, <B,3>, <C,2>, <D,3>, <F,1>
+
+(b) Reducer: <A,5>, <B,5>, <C,5>, <D,6>, <E,1>, <F,1>
+    min_sup bilan solishtirish → L1 = {A}, {B}, {C}, {D}
+
+(c) M0:  <AB,2>, <AC,3>, <AD,3>, <BC,2>, <BD,2>, <CD,3>
+    M1:  <AB,2>, <AC,1>, <AD,2>, <BC,2>, <BD,3>, <CD,2>
+
+(d) Reducer: <AB,4>, <AC,4>, <AD,5>, <BC,4>, <BD,5>, <CD,5>
+    L2 = hammasi (barchasi ≥ 3)
+```
+**(e)** Har bir Mapper bazaning faqat bir qismini ko'radi. Masalan, M0 da B ning soni 2 (< 3), lekin jami 5. Mahalliy son kichik bo'lgani uchun uni tashlab yuborsak, frequent itemset yo'qoladi. Shuning uchun Mapper faqat sanaydi, min_sup bilan solishtirishni Reducer jami son bilan bajaradi.
+
+### H17 javobi
+**(a)** Birinchi 2 elementi bir xil bo'lganlar birlashadi:
+```
+AB: ABC + ABD → ABCD
+AC: ACD + ACE → ACDE
+BC: BCD + BCE → BCDE
+Self-join natijasi: {A,B,C,D}, {A,C,D,E}, {B,C,D,E}
+```
+**(b)**
+```
+ABCD: ABC ✓  ABD ✓  ACD ✓  BCD ✓          → qoladi
+ACDE: ACD ✓  ACE ✓  ADE ✗                 → o'chiriladi (ADE ∉ L3)
+BCDE: BCD ✓  BCE ✓  BDE ✗                 → o'chiriladi (BDE ∉ L3)
+C4 = {A,B,C,D}
+```
+Bitta yetishmaydigan qism-to'plam topilsa, qolganlarini tekshirish shart emas.
+
+**(c)** Yo'q. Self-join va pruning faqat L3 ro'yxatidan foydalanadi. Bazani o'qish (sanash) keyingi qadam, u faqat qolgan nomzod {A,B,C,D} uchun kerak. Pruning'ning foydasi shunda: bazani o'qish eng qimmat amal.
+
+### H18 javobi
+**(a)** yes = 6, no = 6:
+```
+Info(D) = −0.5·log₂0.5 − 0.5·log₂0.5 = 1
+```
+**(b)** 6 ta yozuvli (4:2) guruh entropiyasi:
+```
+Info(4,2) = −(4/6)·(log₂4 − log₂6) − (2/6)·(log₂2 − log₂6)
+          = (2/3)·(2.6 − 2) + (1/3)·(2.6 − 1) = 0.4 + 0.533 = 0.933     (aniq: 0.918)
+
+experience: junior 4 ta (0 yes, 4 no) → 0
+            mid    4 ta (2 yes, 2 no) → 1
+            senior 4 ta (4 yes, 0 no) → 0
+Info_experience(D) = (4/12)·0 + (4/12)·1 + (4/12)·0 = 0.333
+
+degree:     yes 6 ta (4 yes, 2 no) → 0.933
+            no  6 ta (2 yes, 4 no) → 0.933
+Info_degree(D) = 0.5·0.933 + 0.5·0.933 = 0.933                         (aniq: 0.918)
+
+city:       A 6 ta (3 yes, 3 no) → 1
+            B 6 ta (3 yes, 3 no) → 1
+Info_city(D) = 1
+
+Gain(experience) = 1 − 0.333 = 0.667
+Gain(degree)     = 1 − 0.933 = 0.067                                   (aniq: 0.082)
+Gain(city)       = 1 − 1     = 0
+```
+**(c)** Ildiz: **experience** (eng katta gain). junior (hammasi no) va senior (hammasi yes) tarmoqlari sof, ular darhol barg bo'ladi: junior → **no**, senior → **yes**.
+
+**(d)** mid tarmog'i: RID 1, 5, 8, 11 (2 yes, 2 no), Info = 1. experience endi ro'yxatdan chiqarilgan.
+```
+degree: yes → RID 1, 8  (2 yes, 0 no) → 0
+        no  → RID 5, 11 (0 yes, 2 no) → 0
+Info_degree = 0     Gain(degree) = 1 − 0 = 1
+
+city:   A → RID 1, 11 (1 yes, 1 no) → 1
+        B → RID 5, 8  (1 yes, 1 no) → 1
+Info_city = 1       Gain(city) = 1 − 1 = 0
+```
+Keyingi bo'linish: **degree**. Ikkala tarmoq ham sof, daraxt tugadi.
+
+**(e)**
+```
+                experience?
+           /         |          \
+       junior       mid        senior
+         |           |            |
+        NO       degree?         YES
+                 /      \
+               yes       no
+                |         |
+               YES        NO
+```
+**(f)** experience = mid → degree = yes → **hired = yes**. city daraxtda yo'q, shuning uchun uning qiymati natijaga ta'sir qilmaydi.
+
+**(g)** City bo'yicha bo'lganda har bir guruhda yes/no nisbati butun ma'lumotdagi bilan bir xil (3:3). Ya'ni city sinf haqida hech qanday ma'lumot bermaydi. Shuning uchun u daraxtga umuman kirmadi.
+
+### H19 javobi
+| | Javob | Izoh |
+|---|---|---|
+| a | **T** | Lₖ — Cₖ ning min_sup dan o'tgan qismi, shuning uchun Lₖ ⊆ Cₖ. |
+| b | **T** | Har bir frequent itemset'ning support'i = uni o'z ichiga olgan closed itemset'lar ichida eng kattasi (H15(e)). |
+| c | **F** | Max-pattern'lar faqat qaysi itemset'lar frequent ekanini aytadi, aniq support'ni emas. |
+| d | **F** | conf(X→Y) = sup(X∪Y)/sup(X), conf(Y→X) = sup(X∪Y)/sup(Y). H15(f) da AB → D 100%, D → AB esa 67%. |
+| e | **T** | Chegara oshsa, avval o'tgan itemset'lar o'tmay qolishi mumkin, yangilari esa qo'shilmaydi. |
+| f | **F** | Ikki sinfda eng katta entropiya 1, u 50/50 bo'lganda bo'ladi. (m sinfda maksimum log₂m.) |
+| g | **F** | Bo'lingandan keyin o'rtacha entropiya oshmaydi, shuning uchun Gain ≥ 0. Eng yomon holda 0 (H18 dagi city). |
+| h | **T** | Bu to'xtash shartlaridan biri. Barg o'sha sinf bilan belgilanadi. |
+| i | **T** | Har bir guruhda bitta yozuv bo'ladi → Info_ID = 0, gain maksimal. Lekin yangi yozuvni sinflashga foydasi yo'q (overfitting). |
+| j | **F** | Kategorik atribut ishlatilgandan keyin shu yo'l uchun atributlar ro'yxatidan o'chiriladi (H18(d) da experience). |
