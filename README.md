@@ -3,8 +3,8 @@
 Big Data Analytics kursi (1–12-hafta) bo'yicha batafsil qo'llanma: g'oyalar, qadamma-qadam hisob-kitoblar, grafiklar, real hayotdagi misollar va javoblari bilan mashq masalalar. Hisob-kitoblarning hammasi kompyuterda tekshirilgan.
 
 - [Big_Data_tushuntirish.md](Big_Data_tushuntirish.md) — qo'llanma (Markdown)
-- [Big_Data_tushuntirish.pdf](Big_Data_tushuntirish.pdf) — chop etishga tayyor PDF (163 bet)
-- [figures/](figures) — 49 ta grafik va diagramma (SVG)
+- [Big_Data_tushuntirish.pdf](Big_Data_tushuntirish.pdf) — chop etishga tayyor PDF (176 bet)
+- [figures/](figures) — 54 ta grafik va diagramma (SVG)
 
 ## Tarkibi
 
@@ -16,7 +16,7 @@ Big Data Analytics kursi (1–12-hafta) bo'yicha batafsil qo'llanma: g'oyalar, q
 
 **17-bo'lim:** HW1 va HW2 uy vazifalarining qadamma-qadam yechimlari.
 
-**18-bo'lim:** uy vazifasi formatidagi 55 ta yangi masala (H1–H55), 10 ta variantga bo'lingan. Har bir variantdan keyin javoblari va **vizual sharh** berilgan: mavzuning grafiklari, ularni qanday o'qish va qanday shakl qanday natijani bildirishi haqida izohlar (jami 23 ta grafik).
+**18-bo'lim:** uy vazifasi formatidagi 63 ta yangi masala (H1–H63), 11 ta variantga bo'lingan. Har bir variantdan keyin javoblari va **vizual sharh** berilgan: mavzuning grafiklari, ularni qanday o'qish va qanday shakl qanday natijani bildirishi haqida izohlar (jami 28 ta grafik).
 
 | Variant | Mavzu | Masalalar |
 |---|---|---|
@@ -30,6 +30,7 @@ Big Data Analytics kursi (1–12-hafta) bo'yicha batafsil qo'llanma: g'oyalar, q
 | H | Data Mining turlari va klassifikatsiya | H38–H43 |
 | I | Hadoop va Cloud Computing | H44–H49 |
 | J | Cross-entropy va Deep Learning | H50–H55 |
+| K | RNN, LSTM/GRU va NLP (TF-IDF, embeddings, BPE, WordPiece) | H56–H63 |
 
 Har bir variantning sahifa raqami qo'llanmaning mundarijasida ko'rsatilgan.
 

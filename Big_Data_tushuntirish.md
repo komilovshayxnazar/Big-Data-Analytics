@@ -40,6 +40,7 @@ Bu qo'llanma 1–12-hafta ma'ruzalari asosida yozilgan (8-hafta fayli papkada yo
     - **Variant H** (Data Mining turlari va klassifikatsiya), H38–H43 — 140-bet, vizual sharh: 146-bet
     - **Variant I** (Hadoop va Cloud Computing), H44–H49 — 148-bet, vizual sharh: 154-bet
     - **Variant J** (Cross-entropy va Deep Learning), H50–H55 — 156-bet, vizual sharh: 162-bet
+    - **Variant K** (RNN va NLP), H56–H63 — 164-bet, vizual sharh: 173-bet
 
 ---
 
@@ -3080,7 +3081,7 @@ Z³ = [1.193, 1.112, 1.262, 1.343]
 
 ## 18. Uy vazifasi uslubidagi mashq masalalar
 
-Bu masalalar HW1 va HW2 bilan bir xil formatda tuzilgan: savollar ketma-ketligi, ball taqsimoti va yaxlitlash qoidalari ham o'sha. Raqamlar boshqa. Har bir variantni 90 daqiqada, kalkulyator bilan yechib ko'ring. A va B variantlarining javoblari H9 dan keyin, backprop'ga bag'ishlangan C, Apriori/decision tree'ga bag'ishlangan D, MapReduce/AdaBoost'ga bag'ishlangan E, neyron tarmoq/least squares'ga bag'ishlangan F, K-means/Jaccard'ga bag'ishlangan G, data mining/klassifikatsiyaga bag'ishlangan H, Hadoop/Cloud'ga bag'ishlangan I va cross-entropy/deep learning'ga bag'ishlangan J variantlarining javoblari esa har birining o'zidan keyin berilgan. Barcha javoblar kompyuterda tekshirilgan. Javoblardan keyin har bir variant uchun **vizual sharh** bor: mavzuning grafiklari va ularni qanday o'qish, qanday shakl qanday natijani bildirishi haqida izohlar.
+Bu masalalar HW1 va HW2 bilan bir xil formatda tuzilgan: savollar ketma-ketligi, ball taqsimoti va yaxlitlash qoidalari ham o'sha. Raqamlar boshqa. Har bir variantni 90 daqiqada, kalkulyator bilan yechib ko'ring. A va B variantlarining javoblari H9 dan keyin, backprop'ga bag'ishlangan C, Apriori/decision tree'ga bag'ishlangan D, MapReduce/AdaBoost'ga bag'ishlangan E, neyron tarmoq/least squares'ga bag'ishlangan F, K-means/Jaccard'ga bag'ishlangan G, data mining/klassifikatsiyaga bag'ishlangan H, Hadoop/Cloud'ga bag'ishlangan I cross-entropy/deep learning'ga bag'ishlangan J va RNN/NLP'ga bag'ishlangan K variantlarining javoblari esa har birining o'zidan keyin berilgan. Barcha javoblar kompyuterda tekshirilgan. Javoblardan keyin har bir variant uchun **vizual sharh** bor: mavzuning grafiklari va ularni qanday o'qish, qanday shakl qanday natijani bildirishi haqida izohlar.
 
 ### Variant A (HW1 uslubida)
 
@@ -5543,3 +5544,383 @@ Ikkita qo'shimcha yashirin qatlam atigi 1860 ta parametr qo'shadi (+8%), lekin t
 - Egri chiziqning tikligi gradientning kattaligi. Cross-entropy egri chizig'i xato tomonida tik, shuning uchun u yerda gradient katta va model tez tuzatiladi.
 
 **Imtihon uchun.** y = 1 da had −ln a, y = 0 da −ln(1 − a). O'rtacha cost'ga qaysi misol ko'p hissa qo'shganini so'rashsa, a to'g'ri javobdan eng uzoq bo'lgan misolni toping.
+
+<div style="page-break-before: always"></div>
+
+### Variant K (RNN va NLP)
+
+Bu variant 11- va 12-hafta ma'ruzalari asosida tuzilgan: RNN, vanishing/exploding gradient, LSTM va GRU, matnni oldindan qayta ishlash, BoW va TF-IDF, word embeddings, BPE va WordPiece tokenizatsiyasi.
+
+### H56. RNN forward pass [15 ball]
+Skalyar RNN: hₜ = tanh(w_h·hₜ₋₁ + w_x·xₜ), yₜ = w_y·hₜ. Parametrlar: w_x = 1, w_h = 0.5, w_y = 2, h₀ = 0. Kirish ketma-ketligi x = (1, 0, −1). Natijalarni 3 xonagacha yaxlitlang.
+```
+z      :  1      0.381   −0.818
+tanh(z):  0.762  0.364   −0.674
+```
+- (a) h₁, h₂, h₃ va y₁, y₂, y₃ ni toping.
+- (b) x₂ = 0 bo'lsa ham h₂ nolga teng emas. Nima uchun?
+- (c) Bu RNN'da nechta parametr bor? Ketma-ketlik uzunligi 100 bo'lsa-chi?
+- (d) Quyidagi masalalar RNN'ning qaysi turiga mos keladi (one-to-many, many-to-one, many-to-many)? Sentiment analysis, rasmga izoh yozish (image captioning), mashina tarjimasi, har bir so'zga POS teg qo'yish.
+
+### H57. Vanishing va exploding gradient [15 ball]
+Ma'ruzadagi soddalashtirilgan model: boshqa og'irliklar hisobga olinmaydi, birinchi kirish x₁ oxirgi qadamga yetguncha w_h ga N marta ko'paytiriladi.
+- (a) w_h = 2 va N = 3 bo'lsa, x₁ necha marta kattalashadi?
+- (b) w_h = 1.2 va w_h = 0.8 uchun N = 10 va N = 30 da w_hᴺ ni toping (4 xonagacha). Yordam: 1.2¹⁰ = 6.1917, 0.8¹⁰ = 0.1074.
+- (c) Qaysi holat exploding, qaysi biri vanishing gradient? Har biri o'qitishga qanday ta'sir qiladi?
+- (d) Ma'ruzada aytilganidek, nima uchun |w_h| ni 1 dan kichik qilib qo'yish muammoni hal qilmaydi?
+- (e) RNN'ning 2 ta afzalligi va 2 ta kamchiligini yozing.
+
+### H58. LSTM va GRU [15 ball]
+Bitta LSTM yacheykasi (skalyar). Gate'larning kirish qiymatlari (σ yoki tanh dan oldingi) berilgan, oldingi cell holati cₜ₋₁ = 0.8.
+```
+fₜ = σ(z_f)    iₜ = σ(z_i)    c̃ₜ = tanh(z_c)    oₜ = σ(z_o)
+cₜ = fₜ·cₜ₋₁ + iₜ·c̃ₜ           hₜ = oₜ·tanh(cₜ)
+
+z_f = 2,  z_i = 0,  z_c = 1,  z_o = 1
+
+σ(2) = 0.881   σ(0) = 0.5   σ(1) = 0.731   σ(−3) = 0.047
+tanh(1) = 0.762   tanh(1.086) = 0.795   tanh(0.419) = 0.396
+```
+- (a) fₜ, iₜ, c̃ₜ, oₜ, cₜ va hₜ ni toping.
+- (b) Endi z_f = −3 bo'lsin (qolganlari o'zgarmaydi). cₜ va hₜ ni toping. Forget gate nima qildi?
+- (c) Kirish o'lchami d = 10, yashirin holat o'lchami n = 20. Oddiy RNN, LSTM va GRU'da nechtadan parametr bor? (Har bir "blok" n×(n + d) og'irlik va n ta bias'ga ega. LSTM'da 4 ta, GRU'da 3 ta, RNN'da 1 ta shunday blok.)
+- (d) LSTM nima uchun vanishing gradient muammosini yumshatadi? GRU uning qaysi qismlaridan voz kechgan?
+
+### H59. Matnni qayta ishlash, BoW va TF-IDF [20 ball]
+To'rtta hujjat (tinish belgilari olib tashlangan, hammasi kichik harfda):
+```
+D1: data is big
+D2: big data is big data
+D3: cloud is fun
+D4: data cloud is new data
+```
+TF(t, d) = (t ning d dagi soni)/(d dagi so'zlar soni), IDF(t) = ln(N/df(t)).
+Yordam: ln 4 = 1.386, ln 2 = 0.693, ln(4/3) = 0.288, ln 1 = 0.
+- (a) Lug'atni (vocabulary) birinchi uchrash tartibida yozing. "cloud" so'zining one-hot vektori qanday?
+- (b) Har bir hujjatning BoW vektorini yozing.
+- (c) Har bir so'zning IDF qiymatini toping.
+- (d) D2 va D4 uchun TF-IDF vektorlarini toping (3 xonagacha).
+- (e) "is" ning TF-IDF qiymati hamma joyda qancha? Bu stop word removal bilan qanday bog'liq?
+- (f) BoW bo'yicha "big data is big data" va "data is big data big" bir xil vektor beradimi? Bu nimani ko'rsatadi?
+- (g) Stemming va lemmatization "studies", "better", "running" so'zlarini qanday o'zgartiradi?
+
+### H60. Word embeddings [10 ball]
+3 o'lchamli embedding'lar (koordinatalar taxminan: "qirollik", "jins", "inson"):
+```
+king     ( 0.9,  0.8,  0.7)        queen    ( 0.9, −0.8,  0.7)
+man      ( 0.1,  0.9,  0.8)        princess ( 0.7, −0.9,  0.4)
+woman    ( 0.2, −0.7,  0.9)        apple    ( 0.0,  0.1, −0.9)
+```
+- (a) v = king − man + woman ni hisoblang.
+- (b) v dan queen, princess, woman, apple gacha Evklid masofasining kvadratini toping. v ga qaysi so'z eng yaqin?
+- (c) One-hot vektorlarda ixtiyoriy ikki xil so'z orasidagi masofa qancha? Nima uchun one-hot "king" va "queen" ning o'xshashligini ko'rsata olmaydi?
+- (d) Word2Vec kabi statik embedding'lar "bank" (daryo qirg'og'i va moliya muassasasi) so'zini qanday ifodalaydi? BERT bu muammoni qanday hal qiladi?
+
+### H61. BPE tokenizatsiyasi [20 ball]
+Training korpusi (so'z va uning soni), 17 ta so'z:
+```
+cats ×5    hats ×4    cat ×2    mat ×3    mats ×1    sea ×2
+```
+So'zlar alohida-alohida harflarga bo'lingan, birlashtirish faqat so'z ichida.
+- (a) Boshlang'ich lug'at (harflar) va har bir harfning umumiy soni.
+- (b) 1-iteratsiya: barcha qo'shni juftliklarning (vaznli) sonini toping. Qaysi juftlik birlashadi?
+- (c) 2-, 3- va 4-iteratsiyalarni bajaring. O'rganilgan merge ro'yxatini va 4 ta merge'dan keyingi korpusni yozing.
+- (d) O'rganilgan qoidalar bilan "mats", "chats", "bat" so'zlarini tokenlarga ajrating.
+- (e) Byte-level BPE nima uchun hech qachon [UNK] bermaydi? Uning kamchiligi nima?
+
+### H62. WordPiece [15 ball]
+H61 dagi korpus. WordPiece so'zni birinchi harf va ## bilan belgilangan keyingi harflarga ajratadi: cats → c ##a ##t ##s.
+score(a, b) = count(ab)/(count(a)·count(b)).
+- (a) Har bir boshlang'ich birlikning sonini toping.
+- (b) 1-iteratsiya: s + ##e, ##t + ##s, ##a + ##t, c + ##a juftliklarining score'ini toping. Qaysi biri birlashadi? BPE nima tanlagan edi?
+- (c) 2-iteratsiyada ##t + ##s va se + ##a score'lari qancha? Qaysi biri birlashadi?
+- (d) Lug'at: c h m s ##a ##t ##s ##e se ##ts. Longest-match-first bilan "cats", "seat", "sets", "bat" ni tokenlarga ajrating.
+
+### H63. True/False [10 ball]
+- a. RNN har bir vaqt qadamida bir xil og'irliklardan foydalanadi.
+- b. RNN'ning parametrlar soni kirish ketma-ketligi uzunligiga qarab oshadi.
+- c. LSTM'da 3 ta gate bor: input, output va forget.
+- d. GRU'da LSTM'dan ko'proq parametr bor.
+- e. Stemming har doim lug'atda bor so'z qaytaradi.
+- f. One-hot vektorlar zich (dense) va past o'lchamli.
+- g. TF-IDF so'zlar tartibini hisobga oladi.
+- h. Hamma hujjatda uchraydigan so'zning IDF qiymati 0.
+- i. WordPiece eng ko'p uchraydigan juftlikni birlashtiradi.
+- j. Subword tokenizatsiya lug'at hajmi va ketma-ketlik uzunligi o'rtasidagi murosadir.
+
+<div style="page-break-before: always"></div>
+
+### Variant K javoblari
+
+### H56 javobi
+**(a)**
+```
+t = 1:  z₁ = 0.5·0 + 1·1        = 1         h₁ = 0.762    y₁ = 2·0.762    = 1.524
+t = 2:  z₂ = 0.5·0.762 + 1·0    = 0.381     h₂ = 0.364    y₂ = 2·0.364    = 0.728
+t = 3:  z₃ = 0.5·0.364 + 1·(−1) = −0.818    h₃ = −0.674   y₃ = 2·(−0.674) = −1.348
+```
+**(b)** h₂ faqat x₂ ga emas, oldingi holat h₁ ga ham bog'liq: z₂ = w_h·h₁. RNN'ning "xotirasi" shu: x₁ = 1 haqidagi ma'lumot h₁ orqali keyingi qadamga o'tdi. Lekin u har qadamda w_h = 0.5 ga ko'payib susayadi (0.762 → 0.381).
+
+**(c)** Uchta parametr: w_x, w_h, w_y (bias'lar bo'lsa, ular ham). Ketma-ketlik uzunligi 100 bo'lsa ham parametrlar soni **o'zgarmaydi**: har bir vaqt qadamida bir xil og'irliklar ishlatiladi.
+
+**(d)**
+```
+Sentiment analysis       many-to-one    (butun matn → bitta baho)
+Image captioning         one-to-many    (bitta rasm → so'zlar ketma-ketligi)
+Mashina tarjimasi        many-to-many   (bir tildagi gap → boshqa tildagi gap)
+POS tagging              many-to-many   (har bir so'z → bitta teg, uzunliklar teng)
+```
+
+### H57 javobi
+**(a)** x₁·2·2·2 = x₁·2³ = **8·x₁**. Ma'ruzadagi misol: 50 ta yacheyka bo'lsa, 2⁵⁰ ≈ 1.13·10¹⁵.
+
+**(b)**
+```
+           N = 10     N = 30
+w = 1.2    6.1917     237.3763       (1.2³⁰ = (1.2¹⁰)³)
+w = 0.8    0.1074     0.0012         (0.8³⁰ = (0.8¹⁰)³)
+```
+**(c)** w = 1.2 → **exploding**: gradient juda katta bo'ladi, gradient descent juda katta qadamlar tashlaydi va minimum atrofida "sakrab yuradi". w = 0.8 → **vanishing**: gradient nolga yaqin, uzoqdagi qadamlarning og'irliklari deyarli yangilanmaydi va tarmoq uzoq bog'liqliklarni o'rgana olmaydi. Ikkala holat ham N ga eksponensial bog'liq: N = 10 dan 30 ga o'tganda farq juda keskinlashdi.
+
+**(d)** |w_h| < 1 bo'lsa exploding yo'qoladi, lekin uning o'rniga vanishing paydo bo'ladi (ma'ruzada 0.5⁵⁰ ≈ 8.9·10⁻¹⁶). w_h = 1 ga juda yaqin qiymat esa amalda saqlanib qolmaydi. Shuning uchun boshqa arxitektura (LSTM, GRU) kerak.
+
+**(e)** Afzalliklari: istalgan uzunlikdagi kirishni qayta ishlaydi; model hajmi kirish uzunligiga bog'liq emas; har bir qadamda bir xil og'irliklar (simmetriya); nazariy jihatdan uzoq oldingi qadamlardagi ma'lumotdan foydalana oladi. Kamchiliklari: hisoblash ketma-ket bo'lgani uchun sekin; amalda uzoq oldingi qadamlardagi ma'lumotga erishish qiyin (vanishing gradient).
+
+### H58 javobi
+**(a)**
+```
+fₜ = σ(2) = 0.881    iₜ = σ(0) = 0.5    c̃ₜ = tanh(1) = 0.762    oₜ = σ(1) = 0.731
+cₜ = 0.881·0.8 + 0.5·0.762 = 0.705 + 0.381 = 1.086
+hₜ = 0.731·tanh(1.086) = 0.731·0.795 = 0.581
+```
+**(b)**
+```
+fₜ = σ(−3) = 0.047
+cₜ = 0.047·0.8 + 0.5·0.762 = 0.038 + 0.381 = 0.419
+hₜ = 0.731·tanh(0.419) = 0.731·0.396 = 0.289
+```
+Forget gate eski xotirani deyarli o'chirib tashladi: cₜ₋₁ = 0.8 dan faqat 0.038 qoldi, cell holati asosan yangi ma'lumotdan (0.381) iborat. f ≈ 1 bo'lsa xotira saqlanadi, f ≈ 0 bo'lsa unutiladi.
+
+**(c)** Bitta blok: n·(n + d) + n = 20·30 + 20 = 620.
+```
+RNN:   1 × 620 =  620
+GRU:   3 × 620 = 1860
+LSTM:  4 × 620 = 2480
+```
+**(d)** LSTM'da cell holati cₜ = fₜ·cₜ₋₁ + iₜ·c̃ₜ deyarli chiziqli yo'l bilan uzatiladi: har qadamda w_h ga ko'paytirish va tanh dan o'tish yo'q, faqat fₜ ga ko'paytiriladi. f ≈ 1 bo'lsa, ma'lumot va gradient ko'p qadam davomida susaymasdan o'tadi. Tarmoq qachon eslab qolish va qachon unutishni o'zi o'rganadi. GRU'da alohida cell holati (context vector) va output gate yo'q, shuning uchun parametrlari kam, natijalari esa ko'p masalalarda LSTM'ga yaqin.
+
+### H59 javobi
+**(a)** Lug'at: [data, is, big, cloud, fun, new], 6 ta so'z. cloud → **[0, 0, 0, 1, 0, 0]**.
+
+**(b)**
+```
+        data  is  big  cloud  fun  new
+D1  =  [ 1    1    1     0     0    0 ]
+D2  =  [ 2    1    2     0     0    0 ]
+D3  =  [ 0    1    0     1     1    0 ]
+D4  =  [ 2    1    0     1     0    1 ]
+```
+**(c)** N = 4:
+```
+data   df = 3 (D1, D2, D4)   IDF = ln(4/3) = 0.288
+is     df = 4                IDF = ln 1    = 0
+big    df = 2 (D1, D2)       IDF = ln 2    = 0.693
+cloud  df = 2 (D3, D4)       IDF = ln 2    = 0.693
+fun    df = 1                IDF = ln 4    = 1.386
+new    df = 1                IDF = ln 4    = 1.386
+```
+**(d)** D2 va D4 da 5 tadan so'z bor:
+```
+D2:  data 2/5·0.288 = 0.115   is 0   big 2/5·0.693 = 0.277
+     TF-IDF = [0.115, 0, 0.277, 0, 0, 0]
+
+D4:  data 2/5·0.288 = 0.115   is 0   cloud 1/5·0.693 = 0.139   new 1/5·1.386 = 0.277
+     TF-IDF = [0.115, 0, 0, 0.139, 0, 0.277]
+```
+D4 da "data" ikki marta uchrasa ham, uning TF-IDF qiymati bir marta uchragan "new" nikidan kichik: "data" deyarli hamma hujjatda bor, "new" esa faqat D4 da. TF-IDF hujjatni boshqalardan **ajratib turadigan** so'zlarga katta og'irlik beradi.
+
+**(e)** "is" hamma hujjatda bor: IDF = ln(4/4) = 0, shuning uchun TF-IDF ham hamma joyda **0**. TF-IDF stop word'larni avtomatik ravishda "o'chirib qo'yadi". Stop word removal esa buni oldindan, ro'yxat bo'yicha qiladi.
+
+**(f)** Ha, ikkalasi ham [2, 1, 2, 0, 0, 0]. BoW so'zlar **tartibini** hisobga olmaydi: matn "so'zlar xaltasi" sifatida ko'riladi. Masalan, "dog bites man" va "man bites dog" ham bir xil vektor beradi.
+
+**(g)**
+```
+           Stemming (qoida bo'yicha)    Lemmatization (lug'at va ma'no bo'yicha)
+studies    studi                        study
+better     better                       good
+running    run                          run
+```
+Stemming tez, lekin lug'atda yo'q so'z berishi mumkin ("studi"). Lemmatization sekinroq, lekin doim haqiqiy so'z qaytaradi va "better → good" kabi bog'liqlikni ham biladi.
+
+### H60 javobi
+**(a)**
+```
+v = (0.9 − 0.1 + 0.2,  0.8 − 0.9 − 0.7,  0.7 − 0.8 + 0.9) = (1.0, −0.8, 0.8)
+```
+**(b)**
+```
+queen:     (0.1)² + 0² + (0.1)²         = 0.02
+princess:  (0.3)² + (0.1)² + (0.4)²     = 0.26
+woman:     (0.8)² + (0.1)² + (0.1)²     = 0.66
+apple:     (1.0)² + (0.9)² + (1.7)²     = 4.70
+```
+Eng yaqini **queen**. "man" ni ayirib, "woman" ni qo'shganda faqat "jins" koordinatasi o'zgardi (0.8 → −0.8), "qirollik" esa saqlanib qoldi.
+
+**(c)** Ikki xil one-hot vektor faqat ikki o'rinda farq qiladi, shuning uchun masofa kvadrati har doim 2 (masofa √2), skalyar ko'paytma esa 0. Ya'ni one-hot'da "king" "queen" ga ham, "apple" ga ham bir xil uzoqlikda. Bundan tashqari, vektor o'lchami lug'at hajmiga teng (juda katta va siyrak).
+
+**(d)** Statik embedding'da har bir so'zga **bitta** vektor to'g'ri keladi, shuning uchun "bank" ning ikki ma'nosi bitta vektorga aralashib ketadi (polisemiya hisobga olinmaydi). BERT, GPT kabi transformer modellar attention orqali har bir so'zning vektorini gapdagi **kontekstga** qarab hisoblaydi: "river bank" va "bank account" dagi "bank" har xil vektor oladi.
+
+### H61 javobi
+**(a)** Boshlang'ich lug'at: {a, c, e, h, m, s, t}.
+```
+a: 17   t: 15   s: 12   c: 7   h: 4   m: 4   e: 2
+```
+(s: cats 5 + hats 4 + mats 1 + sea 2 = 12)
+
+**(b) 1-iteratsiya**
+```
+a + t   cats 5 + hats 4 + cat 2 + mat 3 + mats 1 = 15
+t + s   cats 5 + hats 4 + mats 1                 = 10
+c + a   cats 5 + cat 2                           =  7
+h + a   4          m + a   3 + 1 = 4
+s + e   2          e + a   2
+```
+Birlashadi: **a + t → at** (15).
+
+**(c)**
+```
+2-iteratsiya:  at + s = 10,  c + at = 7,  h + at = 4,  m + at = 4,
+               s + e = 2,  e + a = 2
+               → at + s → ats
+3-iteratsiya:  c + ats = 5,  h + ats = 4,  m + at = 3,  c + at = 2,
+               s + e = 2,  e + a = 2,  m + ats = 1
+               → c + ats → cats
+4-iteratsiya:  h + ats = 4,  m + at = 3,  c + at = 2, ...
+               → h + ats → hats
+
+Merge ro'yxati:  1. a t → at   2. at s → ats   3. c ats → cats   4. h ats → hats
+
+Korpus:  cats ×5   hats ×4   c|at ×2   m|at ×3   m|ats ×1   s|e|a ×2
+```
+Eng ko'p uchragan ikki so'z (cats, hats) bitta tokenga aylandi. "sea" esa harflarga bo'lingancha qoldi.
+
+**(d)** Qoidalar o'rganilgan tartibda qo'llanadi:
+```
+mats:   m a t s  →(1) m at s  →(2) m ats       →  m | ats
+chats:  c h a t s →(1) c h at s →(2) c h ats    →  c | h | ats
+        (3-qoida c+ats ishlamaydi: c va ats qo'shni emas)
+bat:    b a t    →(1) b at                      →  b | at
+```
+**(e)** Byte-level BPE'ning boshlang'ich lug'ati 256 ta baytdan iborat. Har qanday matn (istalgan til, emoji, kod) UTF-8 baytlar ketma-ketligi, shuning uchun u doim ma'lum tokenlarga bo'linadi. Kamchiligi: training'da kam uchragan yozuvdagi (masalan, o'zbek lotin yozuvidagi maxsus tutuq belgisi, U+02BB) matnlar ko'p mayda bayt bo'laklariga bo'linadi. Ketma-ketlik uzunlashadi va qimmatlashadi.
+
+### H62 javobi
+**(a)**
+```
+c: 7   h: 4   m: 4   s: 2   ##a: 17   ##t: 15   ##s: 10   ##e: 2
+```
+s va ##s boshqa-boshqa birlik: so'z boshidagi s faqat "sea" da (2), so'z ichidagi ##s esa cats, hats, mats da (10).
+
+**(b)**
+```
+s + ##e     2/(2·2)    = 0.5
+##t + ##s   10/(15·10) = 0.0667
+##a + ##t   15/(17·15) = 0.0588
+c + ##a     7/(7·17)   = 0.0588
+```
+Birlashadi: **s + ##e → se** (0.5). BPE eng ko'p uchragan a + t ni (15) tanlagan edi. WordPiece esa sonni emas, qismlar bir-biridan qanchalik "ajralmas" ekanini baholaydi: s va ##e faqat birga uchraydi.
+
+**(c)**
+```
+##t + ##s   10/(15·10) = 0.0667
+se + ##a    2/(2·17)   = 0.0588
+```
+Birlashadi: **##t + ##s → ##ts**. ##a juda ko'p uchraydi (17), shuning uchun u qatnashgan juftliklar jazolanadi.
+
+**(d)** Har safar so'zning boshidan eng uzun mos keladigan bo'lak olinadi:
+```
+cats:  cats ✗ cat ✗ ca ✗ c ✓    ##ats ✗ ##at ✗ ##a ✓    ##ts ✓     →  c ##a ##ts
+seat:  seat ✗ sea ✗ se ✓        ##at ✗ ##a ✓            ##t ✓      →  se ##a ##t
+sets:  sets ✗ set ✗ se ✓        ##ts ✓                             →  se ##ts
+bat:   b lug'atda yo'q                                             →  [UNK]
+```
+WordPiece'da bitta noma'lum harf butun so'zni [UNK] ga aylantiradi. Byte-level BPE'da bunday bo'lmaydi.
+
+### H63 javobi
+| | Javob | Izoh |
+|---|---|---|
+| a | **T** | Bir xil W har bir vaqt qadamida qayta ishlatiladi (H56(c)). |
+| b | **F** | Parametrlar soni ketma-ketlik uzunligiga bog'liq emas. |
+| c | **T** | Input, output va forget gate, ular cell holatini boshqaradi. |
+| d | **F** | GRU'da output gate va alohida cell holati yo'q: parametrlari kamroq (H58(c): 1860 va 2480). |
+| e | **F** | Stemming lug'atda yo'q so'z berishi mumkin ("studi"). Doim haqiqiy so'z qaytaradigani lemmatization. |
+| f | **F** | Aksincha: one-hot siyrak (sparse) va o'lchami lug'at hajmiga teng. Zich, past o'lchamli vektorlar embedding'lar. |
+| g | **F** | TF-IDF ham BoW kabi tartibni hisobga olmaydi. |
+| h | **T** | IDF = ln(N/N) = ln 1 = 0 (H59(e)). |
+| i | **F** | Bu BPE. WordPiece count(ab)/(count(a)·count(b)) score'i eng katta juftlikni tanlaydi (H62(b)). |
+| j | **T** | Harflar: kichik lug'at, uzun ketma-ketlik. So'zlar: katta lug'at, [UNK]. Subword ularning o'rtasida. |
+
+<div style="page-break-before: always"></div>
+
+### Variant K: vizual sharh
+
+![H56 RNN](figures/f50_vK_rnn.svg)
+
+**Qanday o'qiladi.** Chapda H56 dagi RNN vaqt bo'yicha "yoyilgan": har bir to'rtburchak bitta vaqt qadami, lekin uchalasi ham **bitta** yacheyka va bir xil og'irliklar (w_x, w_h, w_y). To'q sariq strelkalar yashirin holatni keyingi qadamga uzatadi. O'ngda faqat x₁ = 1 berilib, keyin nollar kelganda hₜ qanday o'zgarishi ko'rsatilgan.
+
+**Shakl va natija.**
+- Gorizontal to'q sariq strelkalar RNN'ni oddiy tarmoqdan ajratib turadi: har bir chiqish oldingi barcha kirishlarga bog'liq.
+- O'ngdagi egri chiziq **tez tushsa** (w_h = 0.5), tarmoq x₁ ni bir necha qadamdan keyin "unutadi": h₅ ≈ 0.05. Sekin tushsa (w_h = 0.95), xotira uzoqroq saqlanadi.
+- Egri chiziq qanchalik tik tushsa, uzoq bog'liqliklarni (masalan, gap boshidagi ega va oxiridagi fe'l) o'rganish shunchalik qiyin.
+
+**Imtihon uchun.** hₜ ni hisoblashda avval z = w_h·hₜ₋₁ + w_x·xₜ ni toping, keyin tanh jadvalidan foydalaning. Oldingi qadamdagi yaxlitlangan h ni keyingi qadamda ishlating.
+
+![H57 gradient](figures/f51_vK_gradient.svg)
+
+**Qanday o'qiladi.** x₁ ning (va unga bog'liq gradientning) ko'paytuvchisi w_hᴺ yacheykalar soni N ga qarab, vertikal o'q logarifmik. Yuqoridagi pushti soha exploding, pastdagi havorang soha vanishing.
+
+**Shakl va natija.**
+- Log shkalada w_hᴺ **to'g'ri chiziq** bo'lib chiqadi: o'sish yoki kamayish eksponensial. Chiziq qanchalik tik bo'lsa, muammo shunchalik tez paydo bo'ladi.
+- w_h > 1 bo'lsa chiziq yuqoriga, w_h < 1 bo'lsa pastga ketadi. Faqat w_h = 1 da gorizontal qoladi, lekin amalda bunday aniq qiymatni saqlab bo'lmaydi.
+- 1.2 va 0.8 birga yaqin ko'rinadi, lekin N = 30 da biri 237 ga, ikkinchisi 0.0012 ga yetadi: ularning farqi 190 000 martadan ko'p.
+- Shu sababli oddiy RNN qisqa ketma-ketliklarda ishlaydi, uzunlarida esa LSTM/GRU kerak.
+
+**Imtihon uchun.** "Nima uchun w_h ni 1 dan kichik qilish yechim emas?" degan savolga: exploding yo'qoladi, lekin vanishing paydo bo'ladi.
+
+![H58 LSTM](figures/f52_vK_lstm.svg)
+
+**Qanday o'qiladi.** Chapda yangi cell holati cₜ ikki qismdan iborat: ko'k qism eski xotiradan qolgani (f·cₜ₋₁), yashil qism yangi ma'lumot (i·c̃). Nuqtali chiziq eski holat cₜ₋₁ = 0.8. Romb yacheyka chiqishi hₜ. O'ngda bir xil o'lchamli uchta arxitekturaning parametrlar soni.
+
+**Shakl va natija.**
+- Ko'k qism **katta** bo'lsa (f ≈ 0.88), xotira saqlangan: cₜ eskisidan ham oshdi. Ko'k qism deyarli **yo'q** bo'lsa (f ≈ 0.05), eski xotira o'chirilgan va cₜ faqat yangi ma'lumotdan iborat.
+- Yashil qism ikkala ustunda bir xil: input gate va yangi ma'lumot o'zgarmagan. Farqni faqat forget gate yaratdi.
+- O'ngda ustunlar 1 : 3 : 4 nisbatda. Bu bloklar soni: RNN'da bitta, GRU'da uchta, LSTM'da to'rtta. GRU LSTM'dan 25% kam parametrga ega.
+
+**Imtihon uchun.** cₜ = f·cₜ₋₁ + i·c̃ ni ikki qism sifatida yozing: qaysi gate nimani boshqarayotgani darhol ko'rinadi.
+
+![H59 va H60](figures/f53_vK_tfidf_emb.svg)
+
+**Qanday o'qiladi (chap).** Qatorlar hujjatlar, ustunlar so'zlar, katak rangi TF-IDF qiymati: qancha to'q bo'lsa, so'z shu hujjat uchun shuncha muhim.
+
+**Shakl va natija.**
+- To'liq **oq ustun** ("is") hamma hujjatda uchraydigan so'z: IDF = 0. Bu stop word'larning belgisi.
+- Qatorda bitta to'q katak bo'lsa (D3 da "fun"), shu so'z hujjatni boshqalardan eng yaxshi ajratadi. Kam hujjatda uchraydigan so'zlar (fun, new) to'qroq chiqadi.
+- "data" uchta hujjatda bor, shuning uchun D4 da ikki marta uchrasa ham och rangda (0.115). TF so'z ko'p uchrasa oshadi, IDF so'z ko'p hujjatda uchrasa kamayadi.
+
+**Qanday o'qiladi (o'ng).** Embedding'larning birinchi ikki o'lchami. Yashil strelkalar bir xil vektor: man → woman siljishi king'ga ham qo'shilgan.
+
+**Shakl va natija.**
+- Ikkala yashil strelka **parallel va teng uzunlikda**. Embedding'da ma'no munosabatlari ("erkak → ayol") yo'nalish sifatida saqlanadi.
+- Natija v (yulduzcha) queen'ga juda yaqin tushdi. Ma'nosi o'xshash so'zlar fazoda yonma-yon joylashadi, ma'nosi uzoq so'z (apple) esa chetda.
+
+**Imtihon uchun.** Analogiya savolida vektorlarni koordinatama-koordinata qo'shing va ayiring, keyin har bir nomzodgacha masofa kvadratini solishtiring.
+
+![H61 va H62](figures/f54_vK_tokenize.svg)
+
+**Qanday o'qiladi.** Bir xil korpus, birinchi iteratsiya. Chapda BPE juftliklarning sonini, o'ngda WordPiece ularning score'ini solishtiradi. Rangli ustun birlashadigan juftlik.
+
+**Shakl va natija.**
+- BPE'da eng uzun ustun eng ko'p uchragan juftlik (a + t, 15). Chap grafikdagi tartib WordPiece'da deyarli **teskari**: BPE'da oxirgi o'rindagi s + e WordPiece'da birinchi.
+- WordPiece'da bitta ustun boshqalardan ancha uzun bo'lsa, bu ikki birlik faqat birga uchraydi (s va ##e). Ko'p uchraydigan birliklar (##a: 17) qatnashgan juftliklar kichik score oladi, ular kechroq birlashadi.
+- Ustunlar bir xil uzunlikda bo'lsa (0.0588 lar), juftliklar teng kuchli. Bunday holatda keyingi iteratsiyalar hisob bilan aniqlanadi.
+
+**Imtihon uchun.** BPE uchun faqat juftlik sonini, WordPiece uchun esa uchta sonni yozing: count(ab), count(a), count(b). Har bir merge'dan keyin unit sonlarini yangilashni unutmang.
