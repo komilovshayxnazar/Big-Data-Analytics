@@ -3070,7 +3070,7 @@ Z³ = [1.193, 1.112, 1.262, 1.343]
 
 ## 18. Uy vazifasi uslubidagi mashq masalalar
 
-Bu masalalar HW1 va HW2 bilan bir xil formatda tuzilgan: savollar ketma-ketligi, ball taqsimoti va yaxlitlash qoidalari ham o'sha. Raqamlar boshqa. Har bir variantni 90 daqiqada, kalkulyator bilan yechib ko'ring. A va B variantlarining javoblari H9 dan keyin, backprop'ga bag'ishlangan C va Apriori/decision tree'ga bag'ishlangan D variantlarining javoblari esa har birining o'zidan keyin berilgan. Barcha javoblar kompyuterda tekshirilgan.
+Bu masalalar HW1 va HW2 bilan bir xil formatda tuzilgan: savollar ketma-ketligi, ball taqsimoti va yaxlitlash qoidalari ham o'sha. Raqamlar boshqa. Har bir variantni 90 daqiqada, kalkulyator bilan yechib ko'ring. A va B variantlarining javoblari H9 dan keyin, backprop'ga bag'ishlangan C, Apriori/decision tree'ga bag'ishlangan D va MapReduce/AdaBoost'ga bag'ishlangan E variantlarining javoblari esa har birining o'zidan keyin berilgan. Barcha javoblar kompyuterda tekshirilgan.
 
 ### Variant A (HW1 uslubida)
 
@@ -3906,3 +3906,249 @@ Keyingi bo'linish: **degree**. Ikkala tarmoq ham sof, daraxt tugadi.
 | h | **T** | Bu to'xtash shartlaridan biri. Barg o'sha sinf bilan belgilanadi. |
 | i | **T** | Har bir guruhda bitta yozuv bo'ladi → Info_ID = 0, gain maksimal. Lekin yangi yozuvni sinflashga foydasi yo'q (overfitting). |
 | j | **F** | Kategorik atribut ishlatilgandan keyin shu yo'l uchun atributlar ro'yxatidan o'chiriladi (H18(d) da experience). |
+
+<div style="page-break-before: always"></div>
+
+### Variant E (MapReduce va AdaBoost chuqurroq)
+
+Uy vazifalarida PageRank'ning ikkinchi qismi tashlab yuboriladi, AdaBoost esa ikki raundda tugaydi. Bu variantda PageRank to'liq formula bilan hisoblanadi. Combine, matritsa ko'paytirish va o'rtacha qiymat kabi MapReduce masalalari ham bor. AdaBoost uch raund davom etadi: rad etilgan model, ovoz og'irliklari va ensemble ovoz berish bilan.
+
+### H20. Word Count va Combine [15 ball]
+```
+Mashina 1:  "big data cloud",   "data cloud data"
+Mashina 2:  "cloud big",        "map reduce data big"
+```
+Ikkita Reducer bor: R0 birinchi harfi 'a'–'m' bo'lgan kalitlarni, R1 qolganlarini oladi.
+- (a) Har bir mashinada Map nechta juftlik chiqaradi?
+- (b) Combine'dan keyin har bir mashina chiqishini yozing.
+- (c) Combine tarmoq orqali uzatishni necha foizga kamaytirdi?
+- (d) R0 va R1 ning kirishi (kalit, qiymatlar ro'yxati) va chiqishini yozing.
+
+### H21. PageRank, to'liq formula [20 ball]
+```
+A → B, C        B → C        C → A, B
+r_i = d·Σ (r_j / c_j) + (1 − d)/|D|,     d = 0.85,  boshlang'ich r = 1/3
+```
+4 xonagacha yaxlitlang.
+- (a) (1 − d)/|D| ni va har bir sahifaning chiquvchi linklari sonini toping.
+- (b) 1-iteratsiya: Map chiqishlari va r_A, r_B, r_C.
+- (c) 2-iteratsiya: r_A, r_B, r_C.
+- (d) Har iteratsiyada PageRank'lar yig'indisini tekshiring. Uy vazifasidagi "ikkinchi qismsiz" variantdan farqi nima?
+- (e) Nima uchun r_B ikkala iteratsiyada ham o'zgarmadi?
+
+### H22. Matritsa ko'paytirish MapReduce bilan [15 ball]
+```
+A = [  1  0  2 ]        B = [ 3  1 ]
+    [ −1  3  1 ]            [ 2  1 ]
+                            [ 1  0 ]
+```
+C = A·B (2 × 2).
+- (a) A₁₂ = 0 va B₃₁ = 1 elementlari uchun Map chiqishlarini yozing.
+- (b) Map jami nechta juftlik chiqaradi?
+- (c) Kalit (2, 1) uchun Reducer kirishi va chiqishi.
+- (d) C ni to'liq toping.
+
+### H23. Combine qachon ishlaydi? [10 ball]
+Har bir yozuv: (shahar, harorat).
+```
+M0:  (Toshkent, 30), (Samarqand, 28), (Toshkent, 34), (Buxoro, 36)
+M1:  (Toshkent, 35), (Buxoro, 38), (Samarqand, 26), (Samarqand, 30)
+```
+- (a) Har bir shahar uchun **maksimal** haroratni combine bilan toping: Combine chiqishlari va Reduce natijasi.
+- (b) Toshkent uchun **o'rtacha** harorat: combine har bir mashinada o'rtachani hisoblasa, natija qanday chiqadi? To'g'ri javob qancha?
+- (c) O'rtachani to'g'ri hisoblash uchun Combine nimani chiqarishi kerak? Uch shahar uchun ham yozing.
+
+### H24. AdaBoost, 3 raund va ensemble [35 ball]
+d = 4, boshlang'ich og'irliklar 0.25. Oraliq qiymatlarni 4 xonagacha, natijalarni 3 xonagacha yaxlitlang. Ovoz og'irligi: log((1 − error)/error), natural log.
+
+1-raund: D1 = (X1, X2, X3, X3). M1 X2 ni noto'g'ri, qolganlarini to'g'ri klassifikatsiya qildi.
+- (a) error(M1), normallashtirishdan oldingi va keyingi og'irliklar.
+
+2-raund: D2 = (X2, X4, X4, X2). M2 X4 ni noto'g'ri, X2 ni to'g'ri klassifikatsiya qildi.
+- (b) error(M2) ni toping. Model qabul qilinadimi?
+
+2-raund (qayta): D2 = (X1, X2, X4, X4). M2 X1 ni noto'g'ri, qolganlarini to'g'ri klassifikatsiya qildi.
+- (c) error(M2), normallashtirishdan oldingi va keyingi og'irliklar.
+
+3-raund: D3 = (X1, X2, X3, X3). M3 X2 ni noto'g'ri, qolganlarini to'g'ri klassifikatsiya qildi.
+- (d) error(M3), normallashtirishdan oldingi va keyingi og'irliklar.
+- (e) M1, M2, M3 ning ovoz og'irliklarini toping. Yordam: ln 3 = 1.099, ln 7 = 1.946, ln 5.667 = 1.735.
+- (f) Yangi yozuv X uchun M1 → yes, M2 → no, M3 → yes. Ensemble javobi qanday?
+- (g) Eng kuchli model qaysi? Nima uchun u yolg'iz qaror qabul qila olmadi?
+
+### H25. True/False [10 ball]
+- a. Combine Reduce bajaradigan ishni har bir mashinada oldindan bajaradi va tarmoq trafigini kamaytiradi.
+- b. Combine har qanday Reduce funksiyasi uchun ishlatilishi mumkin.
+- c. MapReduce'da bir xil kalitli barcha juftliklar bitta Reducer'ga boradi.
+- d. To'liq PageRank formulasi bilan barcha sahifalar PageRank'lari yig'indisi har iteratsiyada 1 bo'lib qoladi.
+- e. Kiruvchi linki yo'q sahifaning PageRank'i 0 bo'ladi (to'liq formula bilan).
+- f. Matritsa ko'paytirishda A ning har bir elementi B ning ustunlari soni (m) marta yuboriladi.
+- g. AdaBoost'da error(Mᵢ) = 0.5 bo'lgan modelning ovoz og'irligi 0.
+- h. AdaBoost'da Dᵢ ga ikki marta tushgan va ikkala safar xato klassifikatsiya qilingan yozuvning og'irligi error'ga ikki marta qo'shiladi.
+- i. Normallashtirishdan keyin xato klassifikatsiya qilingan yozuvlarning og'irligi oshadi.
+- j. Bagging'da ham har bir modelning ovozi uning aniqligiga qarab og'irlanadi.
+
+<div style="page-break-before: always"></div>
+
+### Variant E javoblari
+
+### H20 javobi
+**(a)** Har bir so'z uchun bitta (so'z, 1) juftligi:
+```
+Mashina 1: 3 + 3 = 6 juftlik      Mashina 2: 2 + 4 = 6 juftlik      Jami: 12
+```
+**(b)**
+```
+Mashina 1: <big,1>, <data,3>, <cloud,2>                       → 3 juftlik
+Mashina 2: <cloud,1>, <big,2>, <map,1>, <reduce,1>, <data,1>  → 5 juftlik
+```
+**(c)** 12 o'rniga 8 juftlik: (12 − 8)/12 = **33.3%** kam.
+
+**(d)**
+```
+R0 kirishi:  <big, [1, 2]>, <cloud, [2, 1]>, <data, [3, 1]>, <map, [1]>
+R0 chiqishi: <big, 3>, <cloud, 3>, <data, 4>, <map, 1>
+R1 kirishi:  <reduce, [1]>
+R1 chiqishi: <reduce, 1>
+```
+Reducer'lar o'rtasida yuk teng taqsimlanmagan: R0 ga 4 ta kalit, R1 ga bitta. Haqiqiy tizimlarda kalit xesh (hash) bo'yicha taqsimlanadi.
+
+### H21 javobi
+**(a)** (1 − d)/|D| = 0.15/3 = **0.05**. Chiquvchi linklar: c_A = 2, c_B = 1, c_C = 2.
+
+**(b) 1-iteratsiya.** Map: har bir sahifa r/c ni qo'shnilariga yuboradi.
+```
+A: <B, 0.3333/2 = 0.1667>, <C, 0.1667>
+B: <C, 0.3333/1 = 0.3333>
+C: <A, 0.3333/2 = 0.1667>, <B, 0.1667>
+
+r_A = 0.05 + 0.85·0.1667              = 0.05 + 0.1417 = 0.1917
+r_B = 0.05 + 0.85·(0.1667 + 0.1667)   = 0.05 + 0.2833 = 0.3333
+r_C = 0.05 + 0.85·(0.1667 + 0.3333)   = 0.05 + 0.4250 = 0.4750
+```
+**(c) 2-iteratsiya**
+```
+r_A = 0.05 + 0.85·(0.4750/2)                  = 0.05 + 0.2019 = 0.2519
+r_B = 0.05 + 0.85·(0.1917/2 + 0.4750/2)       = 0.05 + 0.2833 = 0.3333
+r_C = 0.05 + 0.85·(0.1917/2 + 0.3333)         = 0.05 + 0.3648 = 0.4148
+```
+**(d)**
+```
+1-iteratsiya: 0.1917 + 0.3333 + 0.4750 = 1.0000 ✓
+2-iteratsiya: 0.2519 + 0.3333 + 0.4148 = 1.0000 ✓
+```
+To'liq formulada (1 − d)/|D| qismi "yo'qolgan" 15% ni qaytaradi, shuning uchun yig'indi 1 bo'lib qoladi. Uy vazifasida bu qism tashlab yuborilgani uchun yig'indi har siklda 0.8 marta kamaygan (40 → 32 → 25.6).
+
+**(e)** B ga A va C ning yarim ovozlari keladi: r_B = 0.05 + 0.85·(r_A + r_C)/2. r_A + r_C = 1 − r_B bo'lgani uchun r_B = 0.05 + 0.425·(1 − r_B). Bu tenglamaning yechimi r_B = 1/3, boshlang'ich qiymat ham 1/3 edi. Iteratsiyalar davom etsa, A ≈ 0.234, C ≈ 0.433 ga yaqinlashadi, B esa 0.333 da qoladi.
+
+### H22 javobi
+**(a)** n = 2 (A ning qatorlari), m = 2 (B ning ustunlari).
+```
+A₁₂ = 0 (i = 1, j = 2):  k = 1, 2 bo'yicha  →  <(1,1), (A, 2, 0)>,  <(1,2), (A, 2, 0)>
+B₃₁ = 1 (j = 3, k = 1):  i = 1, 2 bo'yicha  →  <(1,1), (B, 3, 1)>,  <(2,1), (B, 3, 1)>
+```
+**(b)** A ning 6 ta elementi m = 2 martadan, B ning 6 ta elementi n = 2 martadan: 6·2 + 6·2 = **24** juftlik.
+
+**(c)**
+```
+Kirish:  <(2,1), [(A,1,−1), (A,2,3), (A,3,1), (B,1,3), (B,2,2), (B,3,1)]>
+j bo'yicha juftlash:  j=1: −1·3 = −3   j=2: 3·2 = 6   j=3: 1·1 = 1
+Chiqish: <(2,1), −3 + 6 + 1 = 4>
+```
+**(d)**
+```
+C₁₁ = 1·3 + 0·2 + 2·1 = 5        C₁₂ = 1·1 + 0·1 + 2·0 = 1
+C₂₁ = −1·3 + 3·2 + 1·1 = 4       C₂₂ = −1·1 + 3·1 + 1·0 = 2
+C = [ 5  1 ]
+    [ 4  2 ]
+```
+
+### H23 javobi
+**(a)** Maksimum assotsiativ va kommutativ, shuning uchun combine to'g'ri ishlaydi:
+```
+M0 combine: <Toshkent, 34>, <Samarqand, 28>, <Buxoro, 36>
+M1 combine: <Toshkent, 35>, <Buxoro, 38>, <Samarqand, 30>
+Reduce:     <Buxoro, 38>, <Samarqand, 30>, <Toshkent, 35>
+```
+**(b)**
+```
+Noto'g'ri:  M0 → avg(30, 34) = 32,   M1 → avg(35) = 35,   Reduce → avg(32, 35) = 33.5
+To'g'ri:    (30 + 34 + 35)/3 = 99/3 = 33
+```
+Xato shundan kelib chiqadi: M0 dagi o'rtacha 2 ta qiymatdan, M1 dagisi 1 ta qiymatdan olingan, lekin Reduce ularga teng og'irlik beradi.
+
+**(c)** Combine (yig'indi, son) juftligini chiqaradi, Reduce Σyig'indi / Σson ni hisoblaydi:
+```
+M0 combine: <Toshkent, (64, 2)>, <Samarqand, (28, 1)>, <Buxoro, (36, 1)>
+M1 combine: <Toshkent, (35, 1)>, <Samarqand, (56, 2)>, <Buxoro, (38, 1)>
+Reduce:     Toshkent  (64 + 35)/(2 + 1) = 33
+            Samarqand (28 + 56)/(1 + 2) = 28
+            Buxoro    (36 + 38)/(1 + 1) = 37
+```
+
+### H24 javobi
+**(a) 1-raund**
+```
+error(M1) = w(X2) = 0.25          error/(1 − error) = 0.25/0.75 = 0.3333
+X1: to'g'ri    → 0.25 × 0.3333 = 0.0833
+X2: xato       → 0.25
+X3: to'g'ri    → 0.0833                    (2 marta tushgan, 1 marta ko'paytiriladi)
+X4: D1 da yo'q → 0.25
+Yig'indi: eski 1, yangi 0.6667
+Normallashtirish: X1 = 0.125   X2 = 0.375   X3 = 0.125   X4 = 0.375
+```
+**(b)** D2 da X4 **ikki marta** bor va ikkalasi ham xato:
+```
+error(M2) = w(X4) + w(X4) = 0.375 + 0.375 = 0.75 > 0.5
+```
+Model **rad etiladi**: og'irliklar o'zgarmaydi, D2 qaytadan tanlanadi.
+
+**(c) 2-raund (qayta)**
+```
+error(M2) = w(X1) = 0.125         error/(1 − error) = 0.125/0.875 = 0.1429
+X1: xato       → 0.125
+X2: to'g'ri    → 0.375 × 0.1429 = 0.0536
+X3: D2 da yo'q → 0.125
+X4: to'g'ri    → 0.375 × 0.1429 = 0.0536
+Yig'indi: eski 1, yangi 0.125 + 0.0536 + 0.125 + 0.0536 = 0.3571
+Normallashtirish: X1 = 0.35   X2 = 0.15   X3 = 0.35   X4 = 0.15
+```
+**(d) 3-raund**
+```
+error(M3) = w(X2) = 0.15          error/(1 − error) = 0.15/0.85 = 0.1765
+X1: to'g'ri    → 0.35 × 0.1765 = 0.0618
+X2: xato       → 0.15
+X3: to'g'ri    → 0.35 × 0.1765 = 0.0618
+X4: D3 da yo'q → 0.15
+Yig'indi: eski 1, yangi 0.0618 + 0.15 + 0.0618 + 0.15 = 0.4235
+Normallashtirish: X1 = 0.146   X2 = 0.354   X3 = 0.146   X4 = 0.354
+```
+**(e)**
+```
+M1: ln((1 − 0.25)/0.25)   = ln 3     = 1.099
+M2: ln((1 − 0.125)/0.125) = ln 7     = 1.946
+M3: ln((1 − 0.15)/0.15)   = ln 5.667 = 1.735
+```
+Rad etilgan model (error = 0.75) ovoz bermaydi.
+
+**(f)**
+```
+yes: M1 + M3 = 1.099 + 1.735 = 2.834
+no : M2      = 1.946
+Ensemble javobi: yes
+```
+**(g)** M2 eng kuchli (error eng kichik, ovozi 1.946). Lekin M1 va M3 birgalikda undan kuchliroq: 2.834 > 1.946. Ensemble'ning ma'nosi shu: bitta eng yaxshi model emas, barcha modellarning og'irlangan ovozi qaror qiladi.
+
+### H25 javobi
+| | Javob | Izoh |
+|---|---|---|
+| a | **T** | Combine — mashina ichidagi "kichik Reduce" (H20 da 33% kam trafik). |
+| b | **F** | Faqat assotsiativ va kommutativ amallar uchun (yig'indi, max, min). O'rtacha uchun to'g'ridan-to'g'ri ishlamaydi (H23(b)). |
+| c | **T** | Shuffle bosqichi bir xil kalitlarni bitta Reducer'ga yig'adi, aks holda yakuniy natijani hisoblab bo'lmaydi. |
+| d | **T** | (1 − d)/\|D\| qismi bilan yig'indi 1 bo'lib qoladi (H21(d)). |
+| e | **F** | Hech kim link bermasa ham, (1 − d)/\|D\| qismi qoladi: r = 0.15/\|D\| > 0. |
+| f | **T** | A_ij natijaning i-qatoridagi barcha m ta katakda kerak (H22(b)). |
+| g | **T** | ln((1 − 0.5)/0.5) = ln 1 = 0. Bunday model tanga tashlashdan yaxshi emas. |
+| h | **T** | error = Σ Dᵢ dagi har bir element bo'yicha (H24(b) da 0.375 + 0.375). |
+| i | **T** | To'g'rilar error/(1 − error) < 1 ga ko'paytiriladi, xatolar o'zgarmaydi. Normallashtirishdan keyin xatolarning ulushi oshadi. |
+| j | **F** | Bagging'da barcha modellar teng ovoz beradi. Og'irlangan ovoz — boosting (AdaBoost) xususiyati. |
