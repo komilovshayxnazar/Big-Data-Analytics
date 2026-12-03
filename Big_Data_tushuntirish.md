@@ -42,6 +42,7 @@ Bu qo'llanma 1–12-hafta ma'ruzalari asosida yozilgan (8-hafta fayli papkada yo
     - **Variant J** (Cross-entropy va Deep Learning), H50–H55 — 157-bet, vizual sharh: 163-bet
     - **Variant K** (RNN va NLP), H56–H63 — 165-bet, vizual sharh: 174-bet
 19. RNN va NLP: RNN, LSTM, GRU, matnni qayta ishlash, TF-IDF, embeddings, tokenizatsiya (BPE, WordPiece) — 178-bet
+    - **Mashq masalalar** R1–R5 (RNN, LSTM, GRU), N1–N7 (NLP, tokenizatsiya) — 188-bet, javoblar: 192-bet
 
 ---
 
@@ -6235,3 +6236,324 @@ WordPiece:    eng katta count(ab) / (count(a)·count(b))
 - BPE'da har bir merge'dan keyin juftliklarni **qaytadan** sanang: yangi token eski juftliklarni "yutib yuboradi".
 - WordPiece'da merge'dan keyin unit sonlari ham o'zgaradi (ma'ruzada ##s 12 dan 10 ga tushgan). Score'ni yangi sonlar bilan hisoblang.
 - Kodlashda BPE merge'larni **o'rganilgan tartibda** qo'llaydi, WordPiece esa lug'atdan eng uzun bo'lakni qidiradi.
+
+<div style="page-break-before: always"></div>
+
+### 19.12 Mashq masalalar
+
+19-bo'lim mavzulari bo'yicha 12 ta masala: R seriyasi RNN, LSTM va GRU haqida, N seriyasi NLP va tokenizatsiya haqida. Raqamlar Variant K (H56–H63) dagidan boshqa. Avval o'zingiz yeching, keyin 19.13 dagi javob bilan solishtiring. Barcha javoblar kompyuterda tekshirilgan, natijalarni 3 xonagacha yaxlitlang.
+
+### R1. Many-to-one RNN
+Sentiment klassifikatori: hₜ = tanh(w_h·hₜ₋₁ + w_x·xₜ), oxirgi qadamda ŷ = σ(w_y·h_T). Parametrlar: w_x = 0.5, w_h = 1, w_y = 2, h₀ = 0. Kirish x = (1, 1, −1).
+```
+tanh(0.5) = 0.462   tanh(0.962) = 0.745   tanh(0.245) = 0.240   σ(0.48) = 0.618
+```
+- (a) h₁, h₂, h₃ ni toping.
+- (b) ŷ ni toping. ŷ > 0.5 bo'lsa sharh "ijobiy" deb belgilanadi. Natija qanday?
+- (c) Nima uchun bu many-to-one RNN? Many-to-many bo'lishi uchun nima o'zgarishi kerak?
+- (d) Haqiqiy model: so'z vektori d = 50, yashirin holat n = 100, chiqishda 2 ta sinf. W_x, W_h, b, W_y, b_y ning o'lchamlari va jami parametrlar soni qancha?
+
+### R2. Gradient qachon "yo'qoladi" yoki "portlaydi"?
+Soddalashtirilgan modelda gradient w_hᴺ ga proporsional.
+Yordam: ln 0.01 = −4.605, ln 0.9 = −0.105, ln 100 = 4.605, ln 1.1 = 0.0953.
+- (a) w_h = 0.9 bo'lsa, eng kamida nechta qadamda gradient boshlang'ich qiymatining 1% idan kichik bo'ladi?
+- (b) w_h = 1.1 bo'lsa, eng kamida nechta qadamda gradient 100 martadan ko'proq kattalashadi?
+- (c) w_h ning 0.9 dan 1.1 ga atigi 0.2 ga o'zgarishi nima uchun natijani butunlay o'zgartiradi?
+- (d) Gradient clipping: gradient vektori g = (6, 8), chegara 5. Clipping'dan keyin g qanday bo'ladi? (Qoida: ‖g‖ > chegara bo'lsa, g ← g·chegara/‖g‖.)
+
+### R3. LSTM ikki qadam
+Gate qiymatlari to'g'ridan-to'g'ri berilgan, c₀ = 0.
+```
+           fₜ     iₜ     c̃ₜ      oₜ
+t = 1      0.9    0.8    0.5     0.7
+t = 2      0.9    0.1   −0.6     0.9
+
+tanh(0.4) = 0.380   tanh(0.3) = 0.291
+```
+- (a) c₁, h₁, c₂, h₂ ni toping.
+- (b) 2-qadamda yangi ma'lumot (c̃ = −0.6) manfiy, lekin c₂ musbat qoldi. Nima uchun?
+- (c) Gate'lar qanday qiymat olsa, cₜ = cₜ₋₁ bo'ladi (xotira o'zgarmaydi)? Qanday qiymatda xotira to'liq yangilanadi?
+- (d) Nima uchun gate'lar uchun σ, c̃ uchun esa tanh ishlatiladi?
+
+### R4. GRU
+- (a) hₜ₋₁ = 0.4, h̃ₜ = −0.5. zₜ = 0.2 va zₜ = 0.9 bo'lganda hₜ ni toping. Qaysi holatda tarmoq eski holatni ko'proq saqladi?
+- (b) Kirish d = 8, yashirin holat n = 16. RNN, GRU va LSTM'ning parametrlar sonini toping.
+- (c) GRU'da LSTM'dagi qaysi qismlar yo'q?
+
+### R5. Qaysi RNN turi?
+Har bir masala uchun RNN turini (one-to-one, one-to-many, many-to-one, many-to-many) va kirish/chiqishni yozing:
+- (a) Nutqni matnga aylantirish (speech recognition).
+- (b) Oxirgi 30 kunlik kurs bo'yicha ertangi valyuta kursini bashorat qilish.
+- (c) Janr nomidan musiqa yaratish.
+- (d) Videoni "sport" yoki "yangiliklar" deb sinflash.
+- (e) Matndagi har bir so'z uchun "shaxs ismi / joy / boshqa" teglarini qo'yish (NER).
+
+### N1. Matnni tozalash
+Gap: "The students are studying big data, and the cloud is helping them."
+Stop word ro'yxati: {the, are, and, is, them}.
+Stemming qoidalari (tartib bilan, birinchi mos kelgani qo'llanadi): -ies → -i, -ing → (o'chiriladi), -s → (o'chiriladi).
+- (a) Kichik harfga o'tkazib, tinish belgilarini olib tashlang va so'zlarga ajrating. Nechta token?
+- (b) Stop word'larni olib tashlang. Nechta token qoldi?
+- (c) Qolgan so'zlarga stemming qo'llang.
+- (d) Shu qoidalar bilan "studies", "geese", "was" so'zlarining stem'ini toping. Lemmatization ular uchun nima beradi?
+- (e) Stemming qachon xato natija beradi? Qaysi vazifada lemmatization afzal?
+
+### N2. Bag of Words va o'xshashlik
+```
+S1: i like big data
+S2: i like data science
+S3: big big data
+```
+Ikki vektorning cosine o'xshashligi: cos(A, B) = (A·B)/(‖A‖·‖B‖) (bu formula ma'ruzada yo'q, lekin BoW vektorlarini solishtirishda eng ko'p ishlatiladi). Yordam: √5 = 2.236.
+- (a) Lug'at va BoW vektorlarini yozing.
+- (b) cos(S1, S2), cos(S1, S3), cos(S2, S3) ni toping.
+- (c) Qaysi juftlik eng o'xshash? S3 da "big" ikki marta uchragani natijaga qanday ta'sir qildi?
+- (d) "i like big data" va "data big like i" ning BoW vektorlari va cosine o'xshashligi qanday? Bu nimani ko'rsatadi?
+
+### N3. TF-IDF
+```
+D1: cloud stores big data
+D2: big data needs big cloud
+D3: spark reads data fast
+```
+TF = son/(hujjatdagi so'zlar soni), IDF = ln(N/df). Yordam: ln 3 = 1.099, ln 1.5 = 0.405.
+- (a) Har bir so'zning df va IDF qiymatini toping.
+- (b) Har bir hujjatning TF-IDF qiymatlarini toping (faqat nolga teng bo'lmaganlarini).
+- (c) Har bir hujjatni eng yaxshi ifodalaydigan so'z(lar) qaysi?
+- (d) "data" uchun TF-IDF nima uchun hamma joyda 0? D2 da "big" ikki marta uchrasa ham uning TF-IDF qiymati "needs" nikidan kichik. Nima uchun?
+
+### N4. Embedding analogiyasi
+2 o'lchamli embedding'lar (1-koordinata taxminan "mamlakat joylashuvi", 2-koordinata "poytaxtlik"):
+```
+France (0.8, 0.1)    Paris  (0.8, 0.9)    Italy  (0.2, 0.1)
+Rome   (0.25, 0.85)  Milan  (0.3, 0.6)    Berlin (0.5, 0.9)
+```
+- (a) v = Paris − France + Italy ni toping.
+- (b) v dan Rome, Milan, Berlin va Italy gacha masofa kvadratini hisoblang. "France uchun Paris qanday bo'lsa, Italy uchun ___ shunday" savoliga javob nima?
+- (c) Paris − France vektori nimani ifodalaydi?
+
+### N5. BPE
+Korpus (15 ta so'z): run ×4, runs ×3, fun ×5, sun ×2, suns ×1.
+- (a) Boshlang'ich lug'at va harflar soni.
+- (b) 3 ta merge bajaring: har iteratsiyada juftliklar soni va tanlangan juftlik.
+- (c) 3 ta merge'dan keyingi korpus qanday?
+- (d) "runs", "sun", "funs", "gun" so'zlarini tokenlarga ajrating.
+- (e) 4-iteratsiyada qanday muammo paydo bo'ladi?
+
+### N6. WordPiece
+Korpus N5 dagi.
+- (a) WordPiece boshlang'ich bo'linishi va birliklar soni (r, f, s, ##u, ##n, ##s).
+- (b) r + ##u, ##u + ##n, ##n + ##s juftliklarining score'ini toping. Nima qiziq?
+- (c) Lug'at: r f s ##u ##n ##s ##un run fun. Longest-match-first bilan "runs", "fun", "suns", "funny", "gun" ni tokenlarga ajrating.
+
+### N7. True/False
+- a. Unigram LM katta lug'atdan boshlab tokenlarni olib tashlaydi.
+- b. SentencePiece faqat probel bilan ajratilgan tillarda ishlaydi.
+- c. Byte-level BPE'da lug'atda yo'q harf [UNK] ga aylanadi.
+- d. WordPiece'da ## belgisi so'z ichidagi bo'lakni bildiradi.
+- e. Lug'at hajmi oshsa, odatda bir xil matn kamroq tokenga bo'linadi.
+- f. Attention narxi token soniga chiziqli bog'liq.
+- g. BPE kodlashda merge'larni ixtiyoriy tartibda qo'llash mumkin.
+- h. Word2Vec'da "bank" so'zi har bir gapda boshqa vektor oladi.
+
+<div style="page-break-before: always"></div>
+
+### 19.13 Mashq masalalar javoblari
+
+### R1 javobi
+**(a)**
+```
+t = 1:  z₁ = 1·0     + 0.5·1    = 0.5      h₁ = tanh(0.5)   = 0.462
+t = 2:  z₂ = 1·0.462 + 0.5·1    = 0.962    h₂ = tanh(0.962) = 0.745
+t = 3:  z₃ = 1·0.745 + 0.5·(−1) = 0.245    h₃ = tanh(0.245) = 0.240
+```
+**(b)** ŷ = σ(2·0.240) = σ(0.48) = **0.618** > 0.5 → **ijobiy**. Oxirgi so'z salbiy (x₃ = −1) bo'lsa ham, oldingi ikkita ijobiy so'z h ga "yozilgan" va qaror butun matnga qarab qabul qilindi.
+
+**(c)** Kirish ketma-ketlik (3 ta so'z), chiqish esa bitta, faqat oxirgi qadamda. Many-to-many bo'lishi uchun har bir qadamda yₜ = σ(w_y·hₜ) chiqishi kerak (masalan, har bir so'zning sentimenti).
+
+**(d)**
+```
+W_x: 100 × 50  = 5 000      W_h: 100 × 100 = 10 000     b: 100
+W_y: 2 × 100   = 200        b_y: 2
+Jami: 5 000 + 10 000 + 100 + 200 + 2 = 15 302
+```
+Bu son matn uzunligiga bog'liq emas: 10 so'zli va 1000 so'zli sharh uchun bir xil.
+
+### R2 javobi
+**(a)** 0.9ᴺ < 0.01 → N > ln 0.01 / ln 0.9 = −4.605/(−0.105) = 43.9 → **N = 44**. (Aniq hisob: 0.9⁴³ = 0.0108, 0.9⁴⁴ = 0.0097.)
+
+**(b)** 1.1ᴺ > 100 → N > ln 100 / ln 1.1 = 4.605/0.0953 = 48.3 → **N = 49**. (1.1⁴⁸ = 97.0, 1.1⁴⁹ = 106.7.)
+
+**(c)** Ta'sir N-darajaga ko'tariladi. Ko'paytuvchi 1 dan biroz kichik bo'lsa, ko'p marta ko'paytirish nolga, biroz katta bo'lsa cheksizlikka olib keladi. Shuning uchun 50 qadamli RNN'da w_h ni "to'g'ri" tanlash deyarli mumkin emas. Bu LSTM/GRU kerakligining asosiy sababi.
+
+**(d)** ‖g‖ = √(36 + 64) = 10 > 5 → g ← (6, 8)·5/10 = **(3, 4)**. Yo'nalish saqlanadi, faqat uzunlik 5 ga qisqaradi. Shuning uchun clipping exploding gradient'ga yordam beradi, lekin vanishing gradient'ni hal qilmaydi.
+
+### R3 javobi
+**(a)**
+```
+t = 1:  c₁ = 0.9·0   + 0.8·0.5    = 0.4
+        h₁ = 0.7·tanh(0.4) = 0.7·0.380 = 0.266
+t = 2:  c₂ = 0.9·0.4 + 0.1·(−0.6) = 0.36 − 0.06 = 0.300
+        h₂ = 0.9·tanh(0.3) = 0.9·0.291 = 0.262
+```
+**(b)** Input gate juda kichik (i = 0.1): yangi ma'lumotning atigi 10% i yozildi (−0.06). Forget gate esa katta (f = 0.9): eski xotiraning 90% i saqlandi (0.36). LSTM "bu yangi ma'lumot muhim emas" deb, eski xotirani saqlab qoldi.
+
+**(c)** f = 1, i = 0 → cₜ = cₜ₋₁ (xotira o'zgarmaydi). f = 0, i = 1 → cₜ = c̃ₜ (eski xotira to'liq unutiladi, yangisi yoziladi).
+
+**(d)** σ 0 dan 1 gacha qiymat beradi: bu "qancha foizini o'tkazish" degani, gate uchun aynan shu kerak. tanh esa −1 dan 1 gacha qiymat beradi: yangi ma'lumot xotirani oshirishi ham, kamaytirishi ham mumkin.
+
+### R4 javobi
+**(a)** hₜ = (1 − zₜ)·hₜ₋₁ + zₜ·h̃ₜ:
+```
+zₜ = 0.2:  hₜ = 0.8·0.4 + 0.2·(−0.5) = 0.32 − 0.10 = 0.22
+zₜ = 0.9:  hₜ = 0.1·0.4 + 0.9·(−0.5) = 0.04 − 0.45 = −0.41
+```
+zₜ = 0.2 da holat eskisiga (0.4) yaqin qoldi. zₜ = 0.9 da u yangi nomzodga (−0.5) yaqinlashdi. Update gate LSTM'dagi forget va input gate'larining vazifasini bittada bajaradi: (1 − z) "saqlash", z "yozish".
+
+**(b)** Bitta blok: 16·(16 + 8) + 16 = 400.
+```
+RNN:  400      GRU:  3 × 400 = 1200      LSTM: 4 × 400 = 1600
+```
+**(c)** Alohida cell holati (cₜ) va output gate. GRU'da yashirin holat hₜ ham xotira, ham chiqish vazifasini bajaradi.
+
+### R5 javobi
+```
+(a) Nutq → matn         many-to-many   tovush kadrlari → so'zlar (uzunlik har xil)
+(b) Valyuta kursi       many-to-one    30 kunlik qiymat → ertangi bitta qiymat
+(c) Musiqa yaratish     one-to-many    janr → notalar ketma-ketligi
+(d) Videoni sinflash    many-to-one    kadrlar → bitta sinf
+(e) NER                 many-to-many   har bir so'z → bitta teg (sinxron)
+```
+(c) da odatda har bir yaratilgan nota keyingi qadamga kirish sifatida beriladi (19.3).
+
+### N1 javobi
+**(a)** the, students, are, studying, big, data, and, the, cloud, is, helping, them → **12 ta token**.
+
+**(b)** students, studying, big, data, cloud, helping → **6 ta**. Gap ma'nosi deyarli saqlandi.
+
+**(c)** students → student (-s), studying → study (-ing), helping → help (-ing). big, data, cloud o'zgarmaydi.
+Natija: **student, study, big, data, cloud, help**.
+
+**(d)**
+```
+            Stemming                   Lemmatization
+studies     studi    (-ies → -i)       study
+geese       geese    (qoida yo'q)      goose
+was         wa       (-s o'chdi!)      be
+```
+**(e)** Stemming faqat so'z oxirini ko'radi, shuning uchun "wa" kabi lug'atda yo'q so'z beradi va noto'g'ri shakllarni (geese, was) bog'lay olmaydi. Lemmatization ma'no muhim bo'lgan vazifalarda afzal: savol-javob tizimlari, chatbot'lar, tarjima. Qidiruv tizimlarida esa ko'pincha tez ishlaydigan stemming yetarli.
+
+### N2 javobi
+**(a)** Lug'at: [i, like, big, data, science].
+```
+S1 = [1, 1, 1, 1, 0]     ‖S1‖ = √4 = 2
+S2 = [1, 1, 0, 1, 1]     ‖S2‖ = √4 = 2
+S3 = [0, 0, 2, 1, 0]     ‖S3‖ = √5 = 2.236
+```
+**(b)**
+```
+cos(S1, S2) = (1 + 1 + 0 + 1 + 0)/(2·2)     = 3/4     = 0.75
+cos(S1, S3) = (0 + 0 + 2 + 1 + 0)/(2·2.236) = 3/4.472 = 0.671
+cos(S2, S3) = (0 + 0 + 0 + 1 + 0)/(2·2.236) = 1/4.472 = 0.224
+```
+**(c)** S1 va S2 eng o'xshash (3 ta umumiy so'z). S1 va S3 da ham skalyar ko'paytma 3, lekin "big" ikki marta uchragani uchun S3 vektori uzunroq va cosine kichikroq bo'ldi. Takrorlangan so'z vektorni o'z yo'nalishiga "tortadi".
+
+**(d)** Ikkalasi ham [1, 1, 1, 1, 0], cosine = 1. BoW so'zlar tartibini butunlay yo'qotadi: grammatik jihatdan noto'g'ri gap ham asl gap bilan "bir xil".
+
+### N3 javobi
+**(a)** N = 3:
+```
+data                               df = 3   IDF = ln 1   = 0
+cloud, big                         df = 2   IDF = ln 1.5 = 0.405
+stores, needs, spark, reads, fast  df = 1   IDF = ln 3   = 1.099
+```
+**(b)**
+```
+D1 (4 so'z):  cloud 1/4·0.405 = 0.101   stores 1/4·1.099 = 0.275   big 0.101
+D2 (5 so'z):  big 2/5·0.405 = 0.162     cloud 1/5·0.405 = 0.081
+              needs 1/5·1.099 = 0.220
+D3 (4 so'z):  spark 0.275   reads 0.275   fast 0.275
+```
+**(c)** D1 → **stores**, D2 → **needs**, D3 → **spark, reads, fast** (teng). Bu so'zlarning har biri faqat bitta hujjatda uchraydi.
+
+**(d)** "data" uchala hujjatda bor: IDF = ln(3/3) = 0. U hujjatlarni bir-biridan ajratishga yordam bermaydi. D2 da "big" ning TF'i katta (2/5), lekin IDF'i kichik (0.405), chunki u ikki hujjatda bor. "needs" ning TF'i kichik (1/5), lekin IDF'i katta (1.099). Natijada 0.162 < 0.220: **noyoblik** takrorlanishdan muhimroq bo'lib chiqdi.
+
+### N4 javobi
+**(a)** v = (0.8 − 0.8 + 0.2, 0.9 − 0.1 + 0.1) = **(0.2, 0.9)**
+
+**(b)**
+```
+Rome:    (0.05)² + (0.05)² = 0.005
+Berlin:  (0.3)²  + 0²      = 0.09
+Milan:   (0.1)²  + (0.3)²  = 0.10
+Italy:   0²      + (0.8)²  = 0.64
+```
+Javob: **Rome**. Milan Italy'ning shahri bo'lsa ham, poytaxt emas: uning 2-koordinatasi kichikroq. Berlin poytaxt, lekin boshqa mamlakatda: 1-koordinatasi uzoq.
+
+**(c)** Paris − France = (0, 0.8): "mamlakatdan uning poytaxtiga o'tish" yo'nalishi. Uni istalgan mamlakat vektoriga qo'shsak, o'sha mamlakat poytaxtiga yaqin nuqta hosil bo'ladi.
+
+### N5 javobi
+**(a)** Lug'at {r, u, n, s, f}.
+```
+u: 15   n: 15   r: 7   s: 7   f: 5
+```
+s ni sanashda ehtiyot bo'ling: "suns" da ikkita s bor. s = runs 3 + sun 2 + suns 2 = **7**.
+**(b)**
+```
+1-iteratsiya:  u+n = 15   r+u = 7   f+u = 5   s+u = 3   n+s = 4      → u + n → un
+2-iteratsiya:  r+un = 7   f+un = 5  un+s = 4  s+un = 3             → r + un → run
+3-iteratsiya:  f+un = 5   run+s = 3 s+un = 3  un+s = 1             → f + un → fun
+```
+**(c)** run ×4, run|s ×3, fun ×5, s|un ×2, s|un|s ×1.
+
+**(d)** Merge'lar tartib bilan qo'llanadi (1. u n → un, 2. r un → run, 3. f un → fun):
+```
+runs:  r u n s → r un s → run s          →  run | s
+sun:   s u n   → s un                    →  s | un
+funs:  f u n s → f un s → fun s          →  fun | s
+gun:   g u n   → g un                    →  g | un
+```
+"funs" va "gun" korpusda yo'q edi, lekin ular ham ma'lum bo'laklardan yig'ildi.
+
+**(e)** 4-iteratsiyada run + s va s + un ikkalasi ham 3 marta uchraydi: **durang** (tie). Real tokenizerlarda bunday holat oldindan belgilangan qoida bilan hal qilinadi (masalan, birinchi uchragan juftlik). Imtihonda durang bo'lsa, buni albatta yozing.
+
+### N6 javobi
+**(a)**
+```
+run  → r ##u ##n        ×4         r: 7    f: 5    s: 3
+runs → r ##u ##n ##s    ×3         ##u: 15  ##n: 15  ##s: 4
+fun  → f ##u ##n        ×5
+sun  → s ##u ##n        ×2
+suns → s ##u ##n ##s    ×1
+```
+BPE'dan farqi: so'z boshidagi s (sun, suns: 3) va so'z ichidagi ##s (runs, suns: 4) alohida birliklar.
+
+**(b)**
+```
+r + ##u     7/(7·15)   = 0.0667
+##u + ##n   15/(15·15) = 0.0667
+##n + ##s   4/(15·4)   = 0.0667
+```
+Hammasi teng (1/15)! Har bir juftlikda bir qism doim ikkinchisi bilan birga keladi: r doim ##u dan oldin, ##s doim ##n dan keyin. Bunday holda score = 1/(ko'proq uchraydigan qismning soni). BPE esa u + n ni (15) aniq birinchi tanlagan edi. WordPiece "qaysi juftlik eng ko'p" emas, "qaysi qismlar bir-biriga eng bog'liq" deb so'raydi.
+
+**(c)**
+```
+runs:   runs ✗ run ✓     ##s ✓                    →  run ##s
+fun:    fun ✓                                      →  fun
+suns:   suns ✗ sun ✗ su ✗ s ✓    ##uns ✗ ##un ✓    ##s ✓   →  s ##un ##s
+funny:  fun ✓    ##ny ✗ ##n ✓    ##y ✗              →  [UNK]
+gun:    g lug'atda yo'q                            →  [UNK]
+```
+"funny" da bitta noma'lum bo'lak (##y) butun so'zni [UNK] ga aylantirdi.
+
+### N7 javobi
+| | Javob | Izoh |
+|---|---|---|
+| a | **T** | Unigram yuqoridan pastga ishlaydi: loss eng kam oshadigan tokenlar o'chiriladi. |
+| b | **F** | Aksincha: SentencePiece probelni oddiy belgi (▁) deb ko'radi, xitoy va yapon tillarida ham ishlaydi. |
+| c | **F** | Boshlang'ich lug'at 256 ta bayt, har qanday belgi baytlarga bo'linadi: [UNK] yo'q. |
+| d | **T** | "pugs → p ##u ##g ##s": ## so'z boshida emasligini bildiradi. |
+| e | **T** | Ko'proq so'z va bo'laklar butun token bo'ladi, shuning uchun ketma-ketlik qisqaradi. |
+| f | **F** | Attention narxi n² ga proporsional (19.10). |
+| g | **F** | Merge'lar o'rganilgan tartibda qo'llanadi, aks holda boshqa natija chiqishi mumkin. |
+| h | **F** | Word2Vec statik: har bir so'zga bitta vektor. Kontekstga qarab o'zgaradigani BERT, GPT. |

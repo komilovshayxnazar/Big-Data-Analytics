@@ -3,7 +3,7 @@
 Big Data Analytics kursi (1–12-hafta) bo'yicha batafsil qo'llanma: g'oyalar, qadamma-qadam hisob-kitoblar, grafiklar, real hayotdagi misollar va javoblari bilan mashq masalalar. Hisob-kitoblarning hammasi kompyuterda tekshirilgan.
 
 - [Big_Data_tushuntirish.md](Big_Data_tushuntirish.md) — qo'llanma (Markdown)
-- [Big_Data_tushuntirish.pdf](Big_Data_tushuntirish.pdf) — chop etishga tayyor PDF (187 bet)
+- [Big_Data_tushuntirish.pdf](Big_Data_tushuntirish.pdf) — chop etishga tayyor PDF (196 bet)
 - [figures/](figures) — 58 ta grafik va diagramma (SVG)
 
 ## Tarkibi
@@ -16,7 +16,7 @@ Big Data Analytics kursi (1–12-hafta) bo'yicha batafsil qo'llanma: g'oyalar, q
 
 **17-bo'lim:** HW1 va HW2 uy vazifalarining qadamma-qadam yechimlari.
 
-**19-bo'lim:** RNN va NLP (11–12-hafta qo'shimcha ma'ruzalari): RNN va uning turlari, vanishing/exploding gradient, LSTM, GRU, NLP vazifalari va yondashuvlari, matnni qayta ishlash (stop words, stemming, lemmatization), one-hot, BoW, TF-IDF, word embeddings, kontekstli embedding'lar, LLM tokenizatsiyasi (byte-level BPE, WordPiece, Unigram, SentencePiece).
+**19-bo'lim:** RNN va NLP (11–12-hafta qo'shimcha ma'ruzalari): RNN va uning turlari, vanishing/exploding gradient, LSTM, GRU, NLP vazifalari va yondashuvlari, matnni qayta ishlash (stop words, stemming, lemmatization), one-hot, BoW, TF-IDF, word embeddings, kontekstli embedding'lar, LLM tokenizatsiyasi (byte-level BPE, WordPiece, Unigram, SentencePiece). Bo'lim oxirida 12 ta mashq masalasi (R1–R5, N1–N7) javoblari bilan.
 
 **18-bo'lim:** uy vazifasi formatidagi 63 ta yangi masala (H1–H63), 11 ta variantga bo'lingan. Har bir variantdan keyin javoblari va **vizual sharh** berilgan: mavzuning grafiklari, ularni qanday o'qish va qanday shakl qanday natijani bildirishi haqida izohlar (jami 28 ta grafik).
 
