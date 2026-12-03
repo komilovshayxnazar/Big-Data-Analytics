@@ -3070,7 +3070,7 @@ Z³ = [1.193, 1.112, 1.262, 1.343]
 
 ## 18. Uy vazifasi uslubidagi mashq masalalar
 
-Bu masalalar HW1 va HW2 bilan bir xil formatda tuzilgan: savollar ketma-ketligi, ball taqsimoti va yaxlitlash qoidalari ham o'sha. Raqamlar boshqa. Har bir variantni 90 daqiqada, kalkulyator bilan yechib ko'ring. A va B variantlarining javoblari H9 dan keyin, backprop'ga bag'ishlangan C, Apriori/decision tree'ga bag'ishlangan D, MapReduce/AdaBoost'ga bag'ishlangan E, neyron tarmoq/least squares'ga bag'ishlangan F va K-means/Jaccard'ga bag'ishlangan G variantlarining javoblari esa har birining o'zidan keyin berilgan. Barcha javoblar kompyuterda tekshirilgan.
+Bu masalalar HW1 va HW2 bilan bir xil formatda tuzilgan: savollar ketma-ketligi, ball taqsimoti va yaxlitlash qoidalari ham o'sha. Raqamlar boshqa. Har bir variantni 90 daqiqada, kalkulyator bilan yechib ko'ring. A va B variantlarining javoblari H9 dan keyin, backprop'ga bag'ishlangan C, Apriori/decision tree'ga bag'ishlangan D, MapReduce/AdaBoost'ga bag'ishlangan E, neyron tarmoq/least squares'ga bag'ishlangan F, K-means/Jaccard'ga bag'ishlangan G va data mining/klassifikatsiyaga bag'ishlangan H variantlarining javoblari esa har birining o'zidan keyin berilgan. Barcha javoblar kompyuterda tekshirilgan.
 
 ### Variant A (HW1 uslubida)
 
@@ -4584,3 +4584,210 @@ Birinchi **M4** (M5 ga juda o'xshash: M5 ni ko'rganlarning 2 tasi M4 ni ham ko'r
 | h | **T** | \|A∩B\| = \|A∪B\| faqat A = B bo'lganda. |
 | i | **T** | Ustunlar (filmni kim ko'rgan) solishtiriladi (H36(d)). |
 | j | **F** | Umumiy film bo'lsa, kesishma ≥ 1, demak Jaccard > 0. |
+
+<div style="page-break-before: always"></div>
+
+### Variant H (Data Mining turlari va klassifikatsiya)
+
+Bu variant 6, 8 va 10-bo'limlarni qamraydi. Unda real vaziyatga mos data mining funksiyasini tanlash, qoidaga asoslangan modelni test qilish, confusion matrix'ni noldan tuzish, barcha metrikalar (specificity va F1 ham) va baholash usullari bo'yicha masalalar bor.
+
+### H38. Qaysi data mining funksiyasi? [15 ball]
+Har bir vaziyat uchun funksiyani tanlang: **assotsiatsiya, klassifikatsiya, numeric prediction, klasterlash, outlier tahlili, graf tahlili**. Supervised yoki unsupervised ekanini ham yozing.
+1. Supermarket qaysi mahsulotlar birga sotib olinishini bilmoqchi.
+2. Bank o'tmishdagi "qaytargan / qaytarmagan" yorliqli kreditlar asosida yangi arizachini baholamoqchi.
+3. Telekom kompaniyasi mijozlarni oldindan belgilangan guruhlarsiz segmentlarga bo'lmoqchi.
+4. Kartadan tunda chet elda odatdagidan 50 barobar katta to'lov qilindi.
+5. Ko'chmas mulk sayti uyning narxini bashorat qilmoqchi.
+6. Ijtimoiy tarmoqda eng ta'sirli foydalanuvchilarni topish kerak.
+7. Pochta xizmati xat spam yoki spam emasligini aniqlamoqchi.
+8. Zavod sensori odatdan tashqari haroratni aniqlashi kerak.
+9. Yangiliklar sayti maqolalarni oldindan belgilanmagan mavzular bo'yicha guruhlamoqchi.
+10. Onlayn do'kon "bu mahsulotni olganlar yana nimani olgan?" blokini qo'shmoqchi.
+
+Qo'shimcha savol: statistika muzqaymoq sotuvi oshgan oylarda suvga cho'kish holatlari ham oshganini ko'rsatdi. "Muzqaymoq cho'kishga sabab bo'ladi" degan xulosa to'g'rimi?
+
+### H39. Qoidaga asoslangan model [15 ball]
+Model: `IF income = 'high' OR (age > 40 AND house = 'yes') THEN loan = 'approve' ELSE 'reject'`
+```
+ID   income   age   house   haqiqiy
+P1   high     35    no      approve
+P2   low      45    yes     approve
+P3   medium   50    no      reject
+P4   high     28    no      reject
+P5   medium   42    yes     approve
+P6   low      30    yes     reject
+P7   medium   38    yes     approve
+P8   low      41    no      reject
+```
+- (a) Har bir yozuv uchun bashoratni yozing va to'g'ri/noto'g'ri belgilang.
+- (b) Accuracy'ni toping.
+- (c) "approve" ni musbat sinf deb olib, confusion matrix'ni tuzing.
+- (d) Precision, recall, specificity.
+- (e) Yangi arizachi: income = medium, age = 40, house = yes. Natija qanday?
+- (f) Qoidani qanday o'zgartirsak, P7 to'g'ri bashorat qilinadi? Bu o'zgarish boshqa yozuvlarga ta'sir qiladimi?
+
+### H40. Ikki modelni solishtirish [20 ball]
+Tibbiy skrining: 1000 kishi, ulardan 100 tasi haqiqatan kasal.
+```
+Model A:  TP = 90,  FN = 10,  FP = 90,  TN = 810
+Model B:  TP = 60,  FN = 40,  FP = 10,  TN = 890
+```
+- (a) Har bir model uchun accuracy, error rate, sensitivity, specificity, precision, F1.
+- (b) Qaysi model accuracy bo'yicha yaxshiroq? F1 bo'yicha-chi?
+- (c) Birinchi bosqich skrining uchun (shubhali bemorlar keyin qo'shimcha tekshiriladi) qaysi model to'g'ri tanlov? Nima uchun?
+- (d) Qaysi holatda Model B afzal bo'ladi?
+
+### H41. Confusion matrix'ni noldan tuzish [15 ball]
+12 ta test yozuvi (Y = yes, N = no):
+```
+#          1  2  3  4  5  6  7  8  9  10 11 12
+Haqiqiy    Y  N  Y  N  N  Y  N  Y  N  N  Y  N
+Bashorat   Y  N  N  N  Y  Y  N  Y  N  N  N  Y
+```
+- (a) Har bir yozuvni TP, FN, FP yoki TN deb belgilang.
+- (b) Confusion matrix (P, N, P', N' bilan).
+- (c) Accuracy, error rate, sensitivity, specificity, precision, F1.
+
+### H42. Baholash usullari [15 ball]
+Ma'lumotda 1500 ta yozuv bor.
+- (a) Holdout: training va test qismlarida nechtadan yozuv bo'ladi?
+- (b) 10-fold cross-validation: har bir iteratsiyada test va training'da nechtadan yozuv? Jami nechta model quriladi? Bitta yozuv necha marta test'da va necha marta training'da qatnashadi?
+- (c) 5-fold cross-validation aniqliklari: 0.82, 0.86, 0.80, 0.84, 0.88. Yakuniy baho qancha?
+- (d) Holdout va random subsampling farqi nima?
+- (e) Model aniqligini training set'ning o'zida o'lchasak nima bo'ladi?
+
+### H43. True/False [10 ball]
+- a. Klasterlash supervised learning usuli.
+- b. Numeric prediction'da natija diskret sinf bo'ladi.
+- c. Test set training set'dan mustaqil bo'lishi shart.
+- d. k-fold cross-validation'da har bir yozuv test'da aynan bir marta qatnashadi.
+- e. Error rate = 1 − accuracy.
+- f. Precision = TP / P.
+- g. Specificity = TN / N.
+- h. Accuracy yuqori bo'lsa, model har doim foydali.
+- i. Outlier har doim shovqin, uni tashlab yuborish kerak.
+- j. Ikki o'zgaruvchi birga o'zgarsa (korrelyatsiya), biri ikkinchisining sababi bo'ladi.
+
+<div style="page-break-before: always"></div>
+
+### Variant H javoblari
+
+### H38 javobi
+| # | Funksiya | Turi | Izoh |
+|---|---|---|---|
+| 1 | Assotsiatsiya | unsupervised | Frequent pattern, Apriori (7-bo'lim). |
+| 2 | Klassifikatsiya | supervised | Yorliqli o'tmish ma'lumoti, natija diskret (qaytaradi/yo'q). |
+| 3 | Klasterlash | unsupervised | Guruhlar oldindan berilmagan (K-means). |
+| 4 | Outlier tahlili | unsupervised | Odatiy xatti-harakatdan keskin farq qiladi. |
+| 5 | Numeric prediction | supervised | Natija uzluksiz son (narx). Least squares shunga misol. |
+| 6 | Graf tahlili | unsupervised | Foydalanuvchilar va bog'lanishlar graf hosil qiladi (PageRank). |
+| 7 | Klassifikatsiya | supervised | Ikki sinf: spam / spam emas. |
+| 8 | Outlier tahlili | unsupervised | Sensor ma'lumoti (data stream), g'ayrioddiy qiymat. |
+| 9 | Klasterlash | unsupervised | Mavzular oldindan berilmagan. |
+| 10 | Assotsiatsiya | unsupervised | "A ni olganlar B ni ham oladi" (X → Y qoidasi). |
+
+Farqni eslab qolish: **yorliq (to'g'ri javob) bor bo'lsa** — supervised (klassifikatsiya yoki numeric prediction), **yo'q bo'lsa** — unsupervised. 7 bilan 9 ni solishtiring: ikkalasida ham matn sinflanadi, lekin 7 da sinflar oldindan ma'lum.
+
+**Qo'shimcha savol:** yo'q. Ikkalasining ham sababi uchinchi omil: issiq havo. Yozda muzqaymoq ham ko'p sotiladi, odamlar ham ko'p cho'miladi. **Korrelyatsiya ≠ sabab.**
+
+### H39 javobi
+**(a)**
+```
+ID   income=high?   age>40 va house=yes?   bashorat   haqiqiy   natija
+P1   ha             −                       approve    approve   ✓ TP
+P2   yo'q           45>40, yes → ha         approve    approve   ✓ TP
+P3   yo'q           50>40, lekin no → yo'q  reject     reject    ✓ TN
+P4   ha             −                       approve    reject    ✗ FP
+P5   yo'q           42>40, yes → ha         approve    approve   ✓ TP
+P6   yo'q           30>40 emas → yo'q       reject     reject    ✓ TN
+P7   yo'q           38>40 emas → yo'q       reject     approve   ✗ FN
+P8   yo'q           41>40, lekin no → yo'q  reject     reject    ✓ TN
+```
+OR ning birinchi sharti bajarilsa, ikkinchisini tekshirish shart emas.
+
+**(b)** Accuracy = 6/8 = **75%**
+
+**(c)**
+```
+                    Bashorat: approve   Bashorat: reject
+Haqiqiy approve     TP = 3              FN = 1             P = 4
+Haqiqiy reject      FP = 1              TN = 3             N = 4
+                    P' = 4              N' = 4             All = 8
+```
+**(d)**
+```
+Precision   = 3/4 = 75%       Recall = 3/4 = 75%       Specificity = 3/4 = 75%
+```
+**(e)** income = medium → birinchi shart yo'q. age = 40, lekin shart **age > 40** (qat'iy katta), 40 > 40 yolg'on. Natija: **reject**. Chegaraviy qiymatlarda > va ≥ ni diqqat bilan o'qing.
+
+**(f)** Masalan, `age > 35` deb o'zgartirsak, P7 (38, yes) approve bo'ladi. Tekshiramiz: P6 (30) baribir reject, P3 va P8 da house = no, ularga ta'sir yo'q. Yangi accuracy 7/8 = 87.5%. Lekin qoidani **test set'ga qarab** moslash xato: shunda test set training'ga aylanadi va baho haddan tashqari optimistik chiqadi. Qoidani training set'da o'zgartirib, keyin **yangi** test set'da tekshirish kerak.
+
+### H40 javobi
+**(a)** Har ikkalasida P = 100, N = 900.
+```
+                 Model A                       Model B
+Accuracy     (90+810)/1000 = 90%          (60+890)/1000 = 95%
+Error rate   (90+10)/1000  = 10%          (10+40)/1000  = 5%
+Sensitivity  90/100        = 90%          60/100        = 60%
+Specificity  810/900       = 90%          890/900       = 98.9%
+Precision    90/180        = 50%          60/70         = 85.7%
+F1           2·0.5·0.9/1.4 = 0.643        2·0.857·0.6/1.457 = 0.706
+```
+**(b)** Accuracy bo'yicha ham, F1 bo'yicha ham **B** yaxshiroq.
+
+**(c)** Skrining uchun **Model A**. U 100 ta kasaldan 90 tasini topadi, B esa faqat 60 tasini, ya'ni 40 ta kasal "sog'lom" deb uyiga ketadi (FN). A ning 90 ta FP si qo'shimcha tekshiruvda aniqlanadi, bu arzonroq. Bu yerda asosiy metrika — **sensitivity (recall)**.
+
+**(d)** FP qimmat bo'lganda: masalan, ijobiy natijadan keyin og'ir va xavfli davolash boshlansa, yoki tasdiqlovchi (ikkinchi bosqich) test kerak bo'lsa. Unda yuqori precision va specificity muhim. Xulosa: "eng yaxshi model" metrikaga emas, **xatoning narxiga** bog'liq.
+
+### H41 javobi
+**(a)**
+```
+#     1   2   3   4   5   6   7   8   9   10  11  12
+      TP  TN  FN  TN  FP  TP  TN  TP  TN  TN  FN  FP
+```
+**(b)**
+```
+                Bashorat: Y   Bashorat: N
+Haqiqiy Y       TP = 3        FN = 2         P = 5
+Haqiqiy N       FP = 2        TN = 5         N = 7
+                P' = 5        N' = 7         All = 12
+```
+**(c)**
+```
+Accuracy    = (3 + 5)/12    = 66.7%
+Error rate  = (2 + 2)/12    = 33.3%
+Sensitivity = 3/5           = 60%
+Specificity = 5/7           = 71.4%
+Precision   = 3/(3 + 2)     = 60%
+F1          = 2·0.6·0.6/(0.6 + 0.6) = 0.6
+```
+Precision va recall teng bo'lsa, F1 ham ularga teng bo'ladi.
+
+### H42 javobi
+**(a)** 2/3 va 1/3: training **1000**, test **500**.
+
+**(b)** Har bir qism 1500/10 = 150 ta yozuv.
+```
+Har iteratsiyada: test 150, training 1350
+Jami modellar: 10 ta
+Bitta yozuv: test'da 1 marta, training'da 9 marta
+```
+**(c)** (0.82 + 0.86 + 0.80 + 0.84 + 0.88)/5 = 4.20/5 = **0.84** (84%)
+
+**(d)** Holdout — bitta tasodifiy bo'linish, natija shu bo'linishga bog'liq bo'lib qolishi mumkin. Random subsampling — holdout k marta turli tasodifiy bo'linishlar bilan takrorlanadi va aniqliklar o'rtachasi olinadi, shuning uchun baho barqarorroq. Lekin unda ba'zi yozuvlar test'ga hech tushmasligi, boshqalari bir necha marta tushishi mumkin. k-fold'da esa har bir yozuv aynan bir marta test'da bo'ladi.
+
+**(e)** Baho haddan tashqari optimistik bo'ladi: model training misollarni "yodlab olgan" bo'lishi mumkin (overfitting). Bu imtihon savollarini oldindan ko'rib, keyin o'sha savollar bilan bilimni tekshirishga o'xshaydi.
+
+### H43 javobi
+| | Javob | Izoh |
+|---|---|---|
+| a | **F** | Klasterlashda yorliq yo'q — unsupervised. |
+| b | **F** | Numeric prediction'da natija uzluksiz son (narx, harorat). Diskret sinf — klassifikatsiya. |
+| c | **T** | Aks holda aniqlik baholanmaydi, "yodlangan" javoblar tekshiriladi (H42(e)). |
+| d | **T** | k ta qism, har biri bir marta test bo'ladi (H42(b)). |
+| e | **T** | (FP + FN)/All = 1 − (TP + TN)/All. |
+| f | **F** | TP/P — recall (sensitivity). Precision = TP/(TP + FP) = TP/P'. |
+| g | **T** | Haqiqiy manfiylarning qanchasi to'g'ri topilgani. |
+| h | **F** | Nomutanosib ma'lumotda hammasiga "no" degan model ham 99% accuracy olishi mumkin (H40 dagi B ham 40% kasalni o'tkazib yuboradi). |
+| i | **F** | "Birovning axlati — boshqaning xazinasi": firibgarlikni aniqlashda outlier eng qimmatli ma'lumot (H38, 4). |
+| j | **F** | Korrelyatsiya ≠ sabab (H38, muzqaymoq misoli). |
