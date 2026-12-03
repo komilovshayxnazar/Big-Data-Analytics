@@ -3070,7 +3070,7 @@ Z³ = [1.193, 1.112, 1.262, 1.343]
 
 ## 18. Uy vazifasi uslubidagi mashq masalalar
 
-Bu masalalar HW1 va HW2 bilan bir xil formatda tuzilgan: savollar ketma-ketligi, ball taqsimoti va yaxlitlash qoidalari ham o'sha. Raqamlar boshqa. Har bir variantni 90 daqiqada, kalkulyator bilan yechib ko'ring. A va B variantlarining javoblari H9 dan keyin, backprop'ga bag'ishlangan C, Apriori/decision tree'ga bag'ishlangan D va MapReduce/AdaBoost'ga bag'ishlangan E variantlarining javoblari esa har birining o'zidan keyin berilgan. Barcha javoblar kompyuterda tekshirilgan.
+Bu masalalar HW1 va HW2 bilan bir xil formatda tuzilgan: savollar ketma-ketligi, ball taqsimoti va yaxlitlash qoidalari ham o'sha. Raqamlar boshqa. Har bir variantni 90 daqiqada, kalkulyator bilan yechib ko'ring. A va B variantlarining javoblari H9 dan keyin, backprop'ga bag'ishlangan C, Apriori/decision tree'ga bag'ishlangan D, MapReduce/AdaBoost'ga bag'ishlangan E va neyron tarmoq/least squares'ga bag'ishlangan F variantlarining javoblari esa har birining o'zidan keyin berilgan. Barcha javoblar kompyuterda tekshirilgan.
 
 ### Variant A (HW1 uslubida)
 
@@ -4152,3 +4152,208 @@ Ensemble javobi: yes
 | h | **T** | error = Σ Dᵢ dagi har bir element bo'yicha (H24(b) da 0.375 + 0.375). |
 | i | **T** | To'g'rilar error/(1 − error) < 1 ga ko'paytiriladi, xatolar o'zgarmaydi. Normallashtirishdan keyin xatolarning ulushi oshadi. |
 | j | **F** | Bagging'da barcha modellar teng ovoz beradi. Og'irlangan ovoz — boosting (AdaBoost) xususiyati. |
+
+<div style="page-break-before: always"></div>
+
+### Variant F (Neyron tarmoqlar, Least Squares va Gradient Descent)
+
+HW2 dagi least squares masalasi faqat a va b ni topishni so'raydi. Bu variantda qoldiqlar, cost va gradient descent bilan yechish ham bor. Shuningdek forward pass, belgilashlar (wˡⱼₖ), o'lchamlar va learning rate tanlovi bo'yicha masalalar berilgan.
+
+### H26. Least Squares va qoldiqlar [20 ball]
+Ma'lumot: (0, 1), (1, 3), (2, 4), (3, 4), (4, 6). Model y = ax + b, C = Σ(yᵢ − (axᵢ + b))².
+- (a) Cost'ni minimallashtiradigan 2 ta chiziqli tenglamani yozing.
+- (b) a va b ni toping.
+- (c) Har bir nuqta uchun qoldiq rᵢ = yᵢ − (axᵢ + b) ni va minimal C ni toping.
+- (d) Qoldiqlar yig'indisi qancha? Bu tasodifmi?
+- (e) Boshqa chiziq y = x + 1.5 uchun C ni toping va solishtiring.
+- (f) x = 6 bo'lganda y qancha?
+
+### H27. Least Squares'ni gradient descent bilan yechish [20 ball]
+Ma'lumot: (1, 1), (2, 3), (3, 5). C(a, b) = Σ(yᵢ − (axᵢ + b))². Boshlanish a = 0, b = 0.
+- (a) ∂C/∂a va ∂C/∂b formulalarini yozing.
+- (b) η = 0.02 bilan bitta qadam: gradient, yangi a va b, yangi C.
+- (c) Ikkinchi qadam (η = 0.02): yangi a, b va C.
+- (d) η = 0.1 bilan birinchi qadamni bajaring. Nima bo'ldi?
+- (e) Aniq yechimni normal tenglamalar bilan toping. Gradient descent qayerga yaqinlashadi?
+
+### H28. Forward pass va cost [20 ball]
+2-3-2 tarmoq, sigmoid.
+```
+w² = [ 1   0 ]    b² = [ 0 ]    w³ = [  1  1  −2 ]    b³ = [ 0 ]
+     [ 0  −1 ]         [ 1 ]         [ −1  0   2 ]         [ 0 ]
+     [ 1  −1 ]         [ 1 ]
+x = (1, 2),  y = (1, 0)
+
+z :  −1     0     1      0.269
+σ :  0.269  0.5   0.731  0.567
+```
+- (a) w² va w³ ning o'lchamlari? w³₁₃ = −2 qaysi neyrondan qaysi neyronga og'irlik?
+- (b) z² va a² ni toping.
+- (c) z³ va a³ ni toping.
+- (d) Bu misol uchun cost Cₓ = ½·‖y − a³‖² ni toping.
+- (e) Tarmoq qaysi chiqishda ko'proq adashgan?
+
+### H29. Gradient descent va learning rate [15 ball]
+C(v₁, v₂) = v₁² + 3v₂², boshlanish v = (2, 1).
+- (a) ∇C ni yozing.
+- (b) η = 0.1 bilan 2 qadam: har qadamda v va C.
+- (c) η = 0.4 bilan 2 qadam: har qadamda v va C. Nima bo'ldi?
+- (d) v₂ yo'nalishida yaqinlashish uchun η qanday bo'lishi kerak?
+
+### H30. Tushunchalar [15 ball]
+- (a) MNIST uchun 784-30-10 tarmoq. w², b², w³, b³ ning o'lchamlari va jami parametrlar soni?
+- (b) Nima uchun kirish qatlamida 784 ta, chiqishda 10 ta neyron?
+- (c) "7" raqami uchun kerakli chiqish vektori y(x) qanday?
+- (d) σ'(0), σ'(2), σ'(−2) ni toping (σ(2) = 0.881). Qaysi holatda neyron tezroq o'rganadi?
+- (e) Nima uchun step funksiya o'rniga sigmoid ishlatiladi?
+
+### H31. True/False [10 ball]
+- a. Least squares'da qoldiqlar yig'indisi (bias bor modelda) har doim 0.
+- b. Least squares qoldiqlarning absolyut qiymatlari yig'indisini minimallashtiradi.
+- c. Gradient descent'da Δv = −η·∇C tanlansa, yetarlicha kichik η uchun C kamayadi.
+- d. Learning rate qancha katta bo'lsa, minimumga shuncha tez yetiladi.
+- e. wˡⱼₖ — l-qatlamdagi j-neyrondan (l+1)-qatlamdagi k-neyronga og'irlik.
+- f. wˡ matritsasining o'lchami (l-qatlam neyronlari) × ((l−1)-qatlam neyronlari).
+- g. σ(−z) = 1 − σ(z).
+- h. σ'(z) ning eng katta qiymati z = 0 da va u 0.5 ga teng.
+- i. Cost C(w, b) = (1/2n)·Σ‖y(x) − a‖² hamma misollar to'g'ri bashorat qilinganda 0 ga teng.
+- j. MNIST'da training va test rasmlarni bir xil odamlar yozgan.
+
+<div style="page-break-before: always"></div>
+
+### Variant F javoblari
+
+### H26 javobi
+**(a)**
+```
+Σx = 10    Σy = 18    Σx² = 0+1+4+9+16 = 30    Σxy = 0+3+8+12+24 = 47    n = 5
+
+a·Σx² + b·Σx = Σxy   →   30a + 10b = 47     ... (1)
+a·Σx  + b·n  = Σy    →   10a +  5b = 18     ... (2)
+```
+**(b)** (2) × 2: 20a + 10b = 36. (1) dan ayiramiz: 10a = 11 → **a = 1.1**. (2) ga: 11 + 5b = 18 → **b = 1.4**.
+
+**(c)**
+```
+x   y   1.1x + 1.4   r = y − ŷ    r²
+0   1   1.4          −0.4         0.16
+1   3   2.5           0.5         0.25
+2   4   3.6           0.4         0.16
+3   4   4.7          −0.7         0.49
+4   6   5.8           0.2         0.04
+                     Σr = 0       C = 1.10
+```
+**(d)** Σr = 0, bu tasodif emas. Ikkinchi tenglama ∂C/∂b = −2·Σrᵢ = 0 dan kelib chiqqan. Ya'ni eng yaxshi chiziq nuqtalarning "o'rtasidan" o'tadi: musbat va manfiy qoldiqlar muvozanatlashadi.
+
+**(e)** y = x + 1.5: qoldiqlar −0.5, 0.5, 0.5, −0.5, 0.5 → C = 5 × 0.25 = **1.25 > 1.10**. Bu chiziq ham ma'lumotga yaqin ko'rinadi, lekin least squares chizig'idan yomonroq. Boshqa hech qanday chiziq 1.10 dan kichik C bermaydi.
+
+**(f)** y(6) = 1.1·6 + 1.4 = **8**
+
+### H27 javobi
+**(a)** rᵢ = yᵢ − axᵢ − b deb belgilaymiz:
+```
+∂C/∂a = −2·Σ xᵢ·rᵢ          ∂C/∂b = −2·Σ rᵢ
+```
+**(b)** a = b = 0 da r = y = (1, 3, 5), C = 1 + 9 + 25 = 35.
+```
+∂C/∂a = −2·(1·1 + 2·3 + 3·5) = −2·22 = −44
+∂C/∂b = −2·(1 + 3 + 5)       = −2·9  = −18
+a = 0 − 0.02·(−44) = 0.88       b = 0 − 0.02·(−18) = 0.36
+ŷ = (1.24, 2.12, 3.00)   r = (−0.24, 0.88, 2.00)
+C = 0.0576 + 0.7744 + 4 = 4.832          (35 → 4.832)
+```
+**(c)**
+```
+∂C/∂a = −2·(1·(−0.24) + 2·0.88 + 3·2.00) = −2·7.52 = −15.04
+∂C/∂b = −2·(−0.24 + 0.88 + 2.00)        = −2·2.64 = −5.28
+a = 0.88 + 0.02·15.04 = 1.1808          b = 0.36 + 0.02·5.28 = 0.4656
+C = 1.4318                              (4.832 → 1.432)
+```
+**(d)** η = 0.1: a = 0 + 0.1·44 = 4.4, b = 0 + 0.1·18 = 1.8.
+```
+ŷ = (6.2, 10.6, 15.0)   r = (−5.2, −7.6, −10)
+C = 27.04 + 57.76 + 100 = 184.8          (35 → 184.8, oshdi!)
+```
+Qadam juda katta: minimumdan o'tib ketdik. Keyingi qadamda C = 997 bo'ladi, ya'ni jarayon uzoqlashib ketadi (diverge).
+
+**(e)**
+```
+Σx = 6   Σy = 9   Σx² = 14   Σxy = 22   n = 3
+14a + 6b = 22     6a + 3b = 9   →  (2)×2: 12a + 6b = 18  →  2a = 4  →  a = 2,  b = −1
+```
+Nuqtalar aynan y = 2x − 1 chizig'ida yotadi, shuning uchun minimal C = 0. η = 0.02 bilan gradient descent (a, b) → (2, −1) ga yaqinlashadi. Ikkita qadamda a 0 → 0.88 → 1.18 bo'ldi.
+
+### H28 javobi
+**(a)** w²: 3 × 2, w³: 2 × 3 (qator — keyingi qatlam, ustun — oldingi qatlam). w³₁₃ — 2-qatlamdagi (yashirin) **3-neyrondan** 3-qatlamdagi (chiqish) **1-neyronga** og'irlik ("qayerga, qayerdan").
+
+**(b)**
+```
+z² = w²·x + b² = [1·1 + 0·2 + 0,  0·1 − 1·2 + 1,  1·1 − 1·2 + 1] = [1, −1, 0]
+a² = [0.731, 0.269, 0.5]
+```
+**(c)**
+```
+z³₁ = 1·0.731 + 1·0.269 − 2·0.5 + 0 = 0
+z³₂ = −1·0.731 + 0·0.269 + 2·0.5 + 0 = 0.269
+a³ = [0.5, 0.567]
+```
+**(d)**
+```
+Cₓ = ½·((1 − 0.5)² + (0 − 0.567)²) = ½·(0.25 + 0.321) = ½·0.571 = 0.286
+```
+**(e)** 2-chiqishda: kerakli javob 0, tarmoq 0.567 dedi (xato 0.567). 1-chiqishda xato 0.5. Ikkalasida ham tarmoq hali "ikkilanyapti": chiqishlar 0.5 atrofida.
+
+### H29 javobi
+**(a)** ∇C = (2v₁, 6v₂)
+
+**(b)** η = 0.1, boshlanishda C = 4 + 3 = 7:
+```
+1-qadam: ∇C = (4, 6)       v = (2, 1) − 0.1·(4, 6)         = (1.6, 0.4)
+                           C = 2.56 + 0.48                 = 3.04
+2-qadam: ∇C = (3.2, 2.4)   v = (1.6, 0.4) − 0.1·(3.2, 2.4) = (1.28, 0.16)
+                           C = 1.638 + 0.077               = 1.715
+```
+**(c)** η = 0.4:
+```
+1-qadam: ∇C = (4, 6)        v = (2 − 1.6, 1 − 2.4)        = (0.4, −1.4)
+                            C = 0.16 + 5.88               = 6.04
+2-qadam: ∇C = (0.8, −8.4)   v = (0.4 − 0.32, −1.4 + 3.36) = (0.08, 1.96)
+                            C = 0.006 + 11.52             = 11.53
+```
+v₁ yo'nalishida yaxshi yaqinlashdi (2 → 0.4 → 0.08), lekin v₂ ishorasini almashtirib, kattalashib bormoqda (1 → −1.4 → 1.96). Bu **zigzag**: minimumdan o'tib ketish. C 7 → 6.04 → 11.53, ya'ni jarayon uzoqlashmoqda.
+
+**(d)** v₂ yangilanishi: v₂' = v₂ − η·6v₂ = (1 − 6η)·v₂. Yaqinlashish uchun |1 − 6η| < 1 → **0 < η < 1/3**. η = 0.4 da 1 − 2.4 = −1.4: har qadamda ishora almashadi va 1.4 marta kattalashadi. Qiyalik qancha tik bo'lsa (bu yerda 3v₂²), shuncha kichik η kerak.
+
+### H30 javobi
+**(a)**
+```
+w²: 30 × 784    b²: 30 × 1    w³: 10 × 30    b³: 10 × 1
+Parametrlar: 23 520 + 30 + 300 + 10 = 23 860
+```
+**(b)** Rasm 28 × 28 = 784 piksel, har bir piksel bitta kirish. Chiqishdagi 10 ta neyron 0–9 raqamlariga mos keladi.
+
+**(c)** y(x) = (0, 0, 0, 0, 0, 0, 0, 1, 0, 0)ᵀ: 8-o'rindagi (indeks 7) element 1, qolganlari 0.
+
+**(d)**
+```
+σ'(0)  = 0.5·0.5     = 0.25
+σ'(2)  = 0.881·0.119 = 0.105
+σ'(−2) = 0.119·0.881 = 0.105       (σ(−2) = 1 − 0.881 = 0.119)
+```
+z = 0 da neyron eng tez o'rganadi: gradient σ'(z) ga proporsional. |z| katta bo'lsa neyron "to'yingan", gradient kichik.
+
+**(e)** Step funksiyada og'irlikni ozgina o'zgartirsak, chiqish yo umuman o'zgarmaydi, yo 0 dan 1 ga sakraydi. Hosilasi deyarli hamma joyda 0, shuning uchun gradient descent "qaysi tomonga siljish kerak"ligini bilmaydi. Sigmoid silliq: kichik o'zgarish chiqishni ham ozgina o'zgartiradi.
+
+### H31 javobi
+| | Javob | Izoh |
+|---|---|---|
+| a | **T** | ∂C/∂b = −2·Σrᵢ = 0 (H26(d)). |
+| b | **F** | Kvadratlari yig'indisini minimallashtiradi, shuning uchun nomi "eng kichik kvadratlar". |
+| c | **T** | ΔC ≈ −η·‖∇C‖² ≤ 0. Lekin bu yaqinlashish faqat kichik η uchun to'g'ri. |
+| d | **F** | η juda katta bo'lsa minimumdan o'tib ketadi va uzoqlashishi mumkin (H27(d), H29(c)). |
+| e | **F** | Teskari: wˡⱼₖ — (l−1)-qatlamdagi k-neyrondan l-qatlamdagi j-neyronga ("qayerga, qayerdan"). |
+| f | **T** | Shuning uchun zˡ = wˡ·aˡ⁻¹ + bˡ oddiy matritsa ko'paytmasi bo'ladi. |
+| g | **T** | Masalan σ(−1) = 0.269 = 1 − 0.731. |
+| h | **F** | Maksimum z = 0 da, lekin qiymati 0.5·0.5 = **0.25**. |
+| i | **F** | Sigmoid chiqishi hech qachon aynan 0 yoki 1 bo'lmaydi, shuning uchun C > 0. "To'g'ri sinf" tanlansa ham, C faqat 0 ga yaqinlashadi. |
+| j | **F** | Training va test rasmlarni turli 250 kishidan iborat guruhlar yozgan. Model yangi qo'lyozmada tekshiriladi. |
