@@ -3070,7 +3070,7 @@ Z³ = [1.193, 1.112, 1.262, 1.343]
 
 ## 18. Uy vazifasi uslubidagi mashq masalalar
 
-Bu masalalar HW1 va HW2 bilan bir xil formatda tuzilgan: savollar ketma-ketligi, ball taqsimoti va yaxlitlash qoidalari ham o'sha. Raqamlar boshqa. Har bir variantni 90 daqiqada, kalkulyator bilan yechib ko'ring. A va B variantlarining javoblari H9 dan keyin, backprop'ga bag'ishlangan C, Apriori/decision tree'ga bag'ishlangan D, MapReduce/AdaBoost'ga bag'ishlangan E, neyron tarmoq/least squares'ga bag'ishlangan F, K-means/Jaccard'ga bag'ishlangan G va data mining/klassifikatsiyaga bag'ishlangan H variantlarining javoblari esa har birining o'zidan keyin berilgan. Barcha javoblar kompyuterda tekshirilgan.
+Bu masalalar HW1 va HW2 bilan bir xil formatda tuzilgan: savollar ketma-ketligi, ball taqsimoti va yaxlitlash qoidalari ham o'sha. Raqamlar boshqa. Har bir variantni 90 daqiqada, kalkulyator bilan yechib ko'ring. A va B variantlarining javoblari H9 dan keyin, backprop'ga bag'ishlangan C, Apriori/decision tree'ga bag'ishlangan D, MapReduce/AdaBoost'ga bag'ishlangan E, neyron tarmoq/least squares'ga bag'ishlangan F, K-means/Jaccard'ga bag'ishlangan G, data mining/klassifikatsiyaga bag'ishlangan H va Hadoop/Cloud'ga bag'ishlangan I variantlarining javoblari esa har birining o'zidan keyin berilgan. Barcha javoblar kompyuterda tekshirilgan.
 
 ### Variant A (HW1 uslubida)
 
@@ -4791,3 +4791,212 @@ Bitta yozuv: test'da 1 marta, training'da 9 marta
 | h | **F** | Nomutanosib ma'lumotda hammasiga "no" degan model ham 99% accuracy olishi mumkin (H40 dagi B ham 40% kasalni o'tkazib yuboradi). |
 | i | **F** | "Birovning axlati — boshqaning xazinasi": firibgarlikni aniqlashda outlier eng qimmatli ma'lumot (H38, 4). |
 | j | **F** | Korrelyatsiya ≠ sabab (H38, muzqaymoq misoli). |
+
+<div style="page-break-before: always"></div>
+
+### Variant I (Hadoop va Cloud Computing)
+
+Bu variant 1 va 3-bo'limlarni qamraydi: HDFS bloklari va nusxalari, DataNode buzilishi, Partitioner, data locality, nosozliklar, Google/Hadoop steki va Big Data'ning real misollari. Bu mavzular odatda imtihonda qisqa hisob yoki izoh savollari sifatida beriladi.
+
+### H44. HDFS bloklari [15 ball]
+Blok hajmi 128 MB, replication factor 3, 1 GB = 1024 MB.
+- (a) 600 MB fayl: bloklar soni, oxirgi blok hajmi, nusxalar soni, diskda egallagan joy.
+- (b) 2.5 GB fayl uchun xuddi shu savollar.
+- (c) 50 MB fayl uchun xuddi shu savollar.
+- (d) Klaster: 10 ta DataNode, har birida 2 TB disk. Unga nechta 1 GB lik fayl sig'adi?
+- (e) 1000 ta 1 MB lik fayl va bitta 1000 MB lik fayl: har birida nechta blok? HDFS uchun qaysi biri qulayroq va nima uchun?
+
+### H45. DataNode buzilishi [15 ball]
+F fayl 4 ta blokdan iborat, replication 3. Bloklar 5 ta DataNode'ga quyidagicha joylashgan:
+```
+B1: DN1, DN2, DN4        B3: DN1, DN3, DN4
+B2: DN2, DN3, DN5        B4: DN3, DN4, DN5
+```
+- (a) Har bir DataNode'da nechta blok nusxasi bor? Jami nechta?
+- (b) DN3 buzildi. Qaysi bloklar nusxasini yo'qotdi? F faylni o'qish mumkinmi?
+- (c) Shundan keyin NameNode nima qiladi? Har bir zarar ko'rgan blok uchun yangi nusxani qaysi tugunlarga qo'yish mumkin?
+- (d) DN3 va DN5 bir vaqtda buzilsa-chi?
+- (e) DN3, DN4, DN5 bir vaqtda buzilsa-chi?
+- (f) NameNode'ning o'zi buzilsa nima bo'ladi?
+
+### H46. Partitioner [10 ball]
+HashPartitioner: partition = hash(key) mod R. So'zlar, ularning hash qiymatlari va Map chiqargan (so'z, 1) juftliklari soni:
+```
+so'z     big   data   cloud   map   reduce   hadoop   spark
+hash     14    22     9       31    40       25       18
+soni     120   300    80      40    40       60       90
+```
+- (a) R = 3 bo'lsa, har bir so'z qaysi Reducer'ga boradi? Har bir Reducer'ga nechta juftlik keladi?
+- (b) R = 4 bo'lsa-chi?
+- (c) Reducer'lar sonini oshirish yuk muvozanatini yaxshiladimi? Nima uchun?
+- (d) Nima uchun bir xil kalit doim bir xil Reducer'ga borishi shart?
+
+### H47. Data locality va nosozliklar [20 ball]
+1.5 GB fayl Word Count bilan qayta ishlanadi (blok 128 MB). Map kodi (`.jar`) 50 KB.
+- (a) Nechta Map vazifasi bo'ladi?
+- (b) B5 blokining nusxalari DN2, DN4, DN7 da. JobTracker B5 uchun Map vazifasini qayerga qo'yishga harakat qiladi? Ular band bo'lsa-chi?
+- (c) Barcha Map vazifalari "ma'lumotga kod" emas, "kodga ma'lumot" tamoyili bilan ishlasa, tarmoq orqali taxminan qancha ma'lumot ko'chadi? Data locality bilan-chi?
+- (d) Quyidagi holatlarda Hadoop nima qiladi?
+  1. Bitta Map vazifasi xato bilan to'xtadi.
+  2. 3 ta Map vazifasini tugatgan tugun buzildi, Reducer'lar hali natijani olmagan.
+  3. Bitta Map vazifasi boshqalardan 5 barobar sekin ishlayapti.
+  4. Reducer buzildi.
+
+### H48. Cloud Computing va Big Data [20 ball]
+- (a) Har bir muammoni Google yechimi bilan juftlang: **transparency, fault tolerance, scalability** ↔ *GFS nusxalash va vazifani qayta ishga tushirish, yangi arzon PC qo'shish, MapReduce (dasturchi faqat Map va Reduce yozadi)*.
+- (b) Google stekining har bir qismiga Hadoop'dagi mos qismni yozing: GFS, BigTable, MapReduce.
+- (c) Qo'ng'iroq yozuvi: `"S_time": "20201010235540", "E_time": "20201011000215"`. Qo'ng'iroq qancha davom etgan?
+- (d) Tungi avtobus marshruti uchun 5 ta hudud ma'lumoti:
+```
+Hudud                   R1      R2      R3      R4      R5
+Tunda turgan odamlar    12000   8000    15000   5000    20000
+Shu yerda yashovchilar  9000    8500    6000    1000    18000
+```
+Marshrut uchun eng muhim 2 ta hududni tanlang. Nima uchun R5 tanlanmaydi, garchi u yerda tunda eng ko'p odam bo'lsa ham?
+- (e) Nima uchun Google qimmat super-server o'rniga minglab arzon kompyuter ishlatgan?
+
+### H49. True/False [10 ball]
+- a. HDFS'da faylning o'rtasini o'zgartirish mumkin.
+- b. NameNode fayl ma'lumotlarining o'zini saqlaydi.
+- c. 1 GB fayl replication 3 bilan diskda 3 GB joy egallaydi.
+- d. 130 MB fayl 2 ta blokka bo'linadi va ikkinchi blok diskda 128 MB joy egallaydi.
+- e. Data locality'da ma'lumot kod turgan tugunga ko'chiriladi.
+- f. Speculative execution — sekin vazifani boshqa tugunda ham parallel ishga tushirish.
+- g. HashPartitioner bir xil kalitni har doim bir xil Reducer'ga yuboradi.
+- h. Hive — Facebook yaratgan, SQL'ga o'xshash so'rov tili.
+- i. Scalability muammosini Google qimmatroq server sotib olib hal qilgan.
+- j. Reducer buzilsa, barcha Map vazifalari qayta bajarilishi shart.
+
+<div style="page-break-before: always"></div>
+
+### Variant I javoblari
+
+### H44 javobi
+```
+            Bloklar              Oxirgi blok        Nusxalar    Diskda
+(a) 600 MB  600/128=4.69 → 5     600 − 4·128 = 88   5·3 = 15    600·3 = 1800 MB
+(b) 2.5 GB  2560/128 = 20        128 (to'liq)       20·3 = 60   2.5·3 = 7.5 GB
+(c) 50 MB   1                    50                 3           50·3 = 150 MB
+```
+Bloklar soni har doim yuqoriga yaxlitlanadi. Oxirgi (to'liq bo'lmagan) blok diskda faqat o'z hajmicha joy egallaydi, 128 MB emas.
+
+**(d)**
+```
+Jami disk:      10 × 2 TB = 20 TB = 20 × 1024 GB = 20 480 GB
+Bitta 1 GB fayl: 3 nusxa → 3 GB
+Fayllar soni:   20 480 / 3 = 6826.7 → 6826 ta
+```
+Ya'ni foydalanish mumkin bo'lgan hajm xom hajmning taxminan 1/3 qismi (~6.67 TB). Bu ishonchlilik uchun to'lanadigan narx.
+
+**(e)** 1000 ta kichik fayl → **1000 ta blok** (har bir fayl kamida bitta blok). Bitta 1000 MB fayl → **8 ta blok**. HDFS katta fayllar uchun mo'ljallangan. NameNode har bir fayl va blok haqidagi metadata'ni saqlaydi, shuning uchun 1000 ta yozuv 8 tadan ancha og'ir. Bundan tashqari, odatda har bir blok uchun alohida Map vazifasi ishga tushadi: 1000 ta mayda vazifa 8 ta katta vazifadan sekinroq ishlaydi.
+
+### H45 javobi
+**(a)**
+```
+DN1: B1, B3       → 2        DN4: B1, B3, B4   → 3
+DN2: B1, B2       → 2        DN5: B2, B4       → 2
+DN3: B2, B3, B4   → 3        Jami: 12 = 4 blok × 3 nusxa ✓
+```
+**(b)** DN3 da B2, B3, B4 bor edi. Ularning har birida 2 tadan nusxa qoldi:
+```
+B1: DN1, DN2, DN4  (zarar yo'q)     B3: DN1, DN4
+B2: DN2, DN5                         B4: DN4, DN5
+```
+Har bir blokning kamida bitta nusxasi bor, shuning uchun **F faylni o'qish mumkin**.
+
+**(c)** NameNode DataNode'lardan "tirikman" signali kelmayotganini sezadi va har bir blokning nusxalar soni 3 dan kam ekanini aniqlaydi. Keyin qolgan nusxadan yangi nusxa ko'chiriladi, buning uchun shu blokni saqlamagan tirik tugun tanlanadi:
+```
+B2 (DN2, DN5 da) → DN1 yoki DN4
+B3 (DN1, DN4 da) → DN2 yoki DN5
+B4 (DN4, DN5 da) → DN1 yoki DN2
+```
+Bitta blokning ikki nusxasi bitta tugunda turishi ma'nosiz: o'sha tugun buzilsa, ikkalasi ham yo'qoladi.
+
+**(d)** DN3 + DN5: B2 faqat DN2 da, B4 faqat DN4 da qoladi. Har bir blokning kamida bitta nusxasi bor, shuning uchun fayl **hali o'qiladi**. Lekin bu xavfli holat: NameNode B2 va B4 ni birinchi navbatda nusxalashi kerak.
+
+**(e)** DN3 + DN4 + DN5: B4 ning uchala nusxasi (DN3, DN4, DN5) yo'qoldi. B4 ni tiklab bo'lmaydi, shuning uchun **F faylni to'liq o'qib bo'lmaydi**. Shu sababli nusxalar odatda turli rack'larga joylashtiriladi: bitta rack'ning elektri o'chsa ham, boshqasida nusxa qoladi.
+
+**(f)** Bloklarning o'zi DataNode'larda saqlanib qoladi, lekin ular qayerda ekanini (metadata) faqat NameNode biladi. NameNode'siz qaysi fayl qaysi bloklardan iboratligini bilib bo'lmaydi, ya'ni tizim ishlamay qoladi. Shuning uchun zaxira NameNode ishlatiladi.
+
+### H46 javobi
+**(a) R = 3**
+```
+big    14 mod 3 = 2     map     31 mod 3 = 1     spark  18 mod 3 = 0
+data   22 mod 3 = 1     reduce  40 mod 3 = 1
+cloud   9 mod 3 = 0     hadoop  25 mod 3 = 1
+
+R0: cloud, spark                 → 80 + 90             = 170 juftlik
+R1: data, map, reduce, hadoop    → 300 + 40 + 40 + 60  = 440 juftlik
+R2: big                          → 120 juftlik
+```
+**(b) R = 4**
+```
+big 14 mod 4 = 2,  data 22 mod 4 = 2,  cloud 9 mod 4 = 1,  map 31 mod 4 = 3,
+reduce 40 mod 4 = 0,  hadoop 25 mod 4 = 1,  spark 18 mod 4 = 2
+
+R0: reduce               →  40
+R1: cloud, hadoop        → 140
+R2: big, data, spark     → 510
+R3: map                  →  40
+```
+**(c)** Yo'q, aksincha yomonlashdi: eng ko'p yuklangan Reducer 440 dan 510 ga oshdi. Ish eng sekin Reducer tugaguncha tugamaydi. Hash kalitlarni taxminan teng taqsimlaydi, lekin kalitlar soni bo'yicha, juftliklar soni bo'yicha emas. "data" juda ko'p uchraydi (300), u qaysi Reducer'ga tushsa, o'sha Reducer og'ir bo'ladi. Bunday holatda Combine yordam beradi: Mapper'lar 300 ta (data, 1) o'rniga har biri bitta (data, n) yuboradi.
+
+**(d)** Reducer kalitning yakuniy natijasini hisoblaydi (masalan, "data" ning jami soni). Agar "data" ning bir qismi R1 ga, bir qismi R2 ga borsa, ikkita qisman natija chiqadi va to'g'ri javob hech qayerda bo'lmaydi.
+
+### H47 javobi
+**(a)** 1.5 GB = 1536 MB, 1536/128 = **12** ta blok → odatda **12** ta Map vazifasi (har bir blokka bittadan).
+
+**(b)** Avval B5 nusxasi turgan tugunlardan biriga: **DN2, DN4 yoki DN7** (ma'lumot lokal diskdan o'qiladi). Ular band bo'lsa, shu tugunlar bilan **bir rack'dagi** tugunga: rack ichidagi tarmoq tezroq va arzonroq. Bu ham bo'lmasa, istalgan bo'sh tugunga.
+
+**(c)**
+```
+Data locality'siz: har bir Map o'z blokini tarmoq orqali oladi → 12 × 128 MB = 1536 MB
+Data locality bilan: faqat kod yuboriladi                    → 12 × 50 KB  = 600 KB
+```
+Farq ~2600 barobar. Shuning uchun "kodni ma'lumotga olib boriladi".
+
+**(d)**
+1. **Map xatosi:** vazifa boshqa tugunda (iloji bo'lsa, shu blok nusxasi bor tugunda) qayta ishga tushiriladi.
+2. **Tugun buzildi:** uning Map natijalari o'sha tugunning **lokal diskida** edi va ular ham yo'qoldi. Shuning uchun 3 ta Map vazifasi boshqa tugunlarda qayta bajariladi (HDFS'dagi boshqa nusxalardan o'qib).
+3. **Sekin vazifa:** **speculative execution**: xuddi shu vazifa boshqa tugunda ham ishga tushiriladi, qaysi biri birinchi tugatsa, o'sha natija olinadi.
+4. **Reducer buzildi:** faqat Reducer qayta ishga tushiriladi. Map natijalari Mapper'larning lokal diskida saqlangani uchun Map'larni qayta bajarish shart emas.
+
+### H48 javobi
+**(a)**
+```
+Transparency    → MapReduce (dasturchi faqat Map va Reduce yozadi)
+Fault tolerance → GFS ma'lumotni nusxalaydi, buzilgan vazifa qayta ishga tushadi
+Scalability     → shunchaki yangi arzon PC qo'shiladi
+```
+**(b)** GFS → **HDFS**, BigTable → **HBase**, MapReduce → **Hadoop MapReduce**. Ustiga Hive (SQL) va Pig qo'shiladi.
+
+**(c)** Boshlanish 2020-10-10 23:55:40, tugash 2020-10-11 00:02:15. Qo'ng'iroq yarim tundan o'tgan, shuning uchun sanaga ham qarash kerak:
+```
+23:55:40 → 24:00:00 = 4 daqiqa 20 soniya
+00:00:00 → 00:02:15 = 2 daqiqa 15 soniya
+Jami: 6 daqiqa 35 soniya
+```
+Faqat soat qismini ayirsak (00:02:15 − 23:55:40), manfiy son chiqadi. Big Data'da bunday "chegaraviy holatlar" millionlab yozuvlar ichida albatta uchraydi.
+
+**(d)**
+```
+Hudud     R1      R2      R3      R4      R5
+Farq      3000    −500    9000    4000    2000
+```
+Tanlov: **R3 (9000)** va **R4 (4000)**. R5 da tunda 20 000 kishi bor, lekin ularning 18 000 tasi shu yerda yashaydi, ya'ni allaqachon uyida. Avtobus uyga qaytishi kerak bo'lgan odamlar uchun, shuning uchun hisobga mutlaq son emas, **farq** olinadi. R2 da farq manfiy: tunda bu hudud yashovchilarining bir qismi ham boshqa joyda.
+
+**(e)** Kuchli server ma'lum chegaragacha kengayadi va juda qimmat: yetmay qolsa, undan ham qimmatrog'ini sotib olish kerak. Arzon PC'lar bilan esa shunchaki yangi kompyuter qo'shiladi (scalability). Arzon kompyuterlar tez-tez buziladi, lekin bu muammo dasturiy ta'minot bilan hal qilinadi: GFS nusxalash orqali, MapReduce vazifani qayta ishga tushirish orqali (fault tolerance).
+
+### H49 javobi
+| | Javob | Izoh |
+|---|---|---|
+| a | **F** | HDFS append-only: faqat oxiriga qo'shish mumkin. |
+| b | **F** | NameNode faqat metadata (fayl nomlari, bloklar qayerda) saqlaydi. Ma'lumot DataNode'larda turadi. |
+| c | **T** | Har bir blok 3 nusxada (H44). |
+| d | **F** | 2 ta blok bo'ladi, lekin ikkinchisi faqat 2 MB joy egallaydi. |
+| e | **F** | Teskari: kod ma'lumot turgan tugunga yuboriladi (H47(c)). |
+| f | **T** | Qaysi biri birinchi tugatsa, o'sha natija olinadi. |
+| g | **T** | hash(key) mod R kalitga bog'liq, shuning uchun natija har doim bir xil (H46(d)). |
+| h | **T** | Pig — Yahoo, HBase — Powerset, Hive — Facebook. |
+| i | **F** | Teskari: minglab arzon commodity PC ishlatgan (H48(e)). |
+| j | **F** | Map natijalari Mapper'larning lokal diskida saqlanadi. Faqat Reducer qayta ishga tushadi. |
