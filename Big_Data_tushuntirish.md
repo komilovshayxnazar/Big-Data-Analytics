@@ -3070,7 +3070,7 @@ Z³ = [1.193, 1.112, 1.262, 1.343]
 
 ## 18. Uy vazifasi uslubidagi mashq masalalar
 
-Bu masalalar HW1 va HW2 bilan bir xil formatda tuzilgan: savollar ketma-ketligi, ball taqsimoti va yaxlitlash qoidalari ham o'sha. Raqamlar boshqa. Har bir variantni 90 daqiqada, kalkulyator bilan yechib ko'ring. Javoblar bo'lim oxirida, ularning hammasi kompyuterda tekshirilgan.
+Bu masalalar HW1 va HW2 bilan bir xil formatda tuzilgan: savollar ketma-ketligi, ball taqsimoti va yaxlitlash qoidalari ham o'sha. Raqamlar boshqa. Har bir variantni 90 daqiqada, kalkulyator bilan yechib ko'ring. A va B variantlarining javoblari H9 dan keyin, backprop'ga bag'ishlangan C variantining javoblari esa o'zidan keyin berilgan. Barcha javoblar kompyuterda tekshirilgan.
 
 ### Variant A (HW1 uslubida)
 
@@ -3438,3 +3438,229 @@ w³ = [1, −1] − 0.4·[−0.034, −0.011] = [1.014, −0.996]
 ¹δ²       = [0.109·0.197, −0.109·0.25] = [0.021, −0.027]
 ```
 **Talqin:** 1-kirishda tarmoq 0.443 dedi, kerakli javob esa 0, shuning uchun ¹δ³ musbat. 2- va 3-kirishlarda javob 1 dan kichik, shuning uchun δ³ manfiy. O'rtachada manfiylar ustun, shuning uchun b³ oshdi.
+
+<div style="page-break-before: always"></div>
+
+### Variant C (Back Propagation chuqurroq)
+
+HW2 da faqat chiqish qatlami (w³, b³) yangilanadi. Imtihonda yashirin qatlam (δ², w², b²) ham so'ralishi mumkin, shuning uchun bu variantda butun backprop zanjiri ishlanadi: BP1 → BP2 → BP3, BP4 → yangilash. Barcha sonlarni 0.001 gacha yaxlitlang. δ ni HW dagi kabi bitta ko'paytma bilan hisoblang: δ = (a − y)·a·(1 − a), oraliq qiymatlarni yaxlitlamang.
+
+### H10. Bitta kirish uchun to'liq backprop [30 ball]
+2-2-1 tarmoq, sigmoid, quadratic cost C = ½(a³ − y)².
+```
+w² = [ 0.5  −0.5 ]    b² = [  0.5 ]    w³ = [ 1  −1 ]    b³ = [ 0 ]
+     [ 1     1   ]         [ −2   ]
+x = (1, 0),  y = 1,  η = 0.6
+
+z :  −1     1      0.462
+σ :  0.269  0.731  0.613
+```
+- (a) z², a², z³, a³ ni toping.
+- (b) δ³ ni toping (BP1).
+- (c) δ² ni toping (BP2). Nima uchun δ²₁ va δ²₂ ning ishoralari qarama-qarshi?
+- (d) ∂C/∂b³, ∂C/∂w³ (BP3, BP4).
+- (e) ∂C/∂b², ∂C/∂w² (BP3, BP4). Nima uchun w² ning 2-ustuni gradienti 0?
+- (f) Barcha og'irlik va bias'larni yangilang.
+- (g) Yangi parametrlar bilan feedforward natijasi a³ = 0.636. Bu nimani ko'rsatadi?
+
+### H11. Mini-batch, yashirin qatlam bilan [40 ball]
+2-2-1 tarmoq, sigmoid, quadratic cost, mini-batch o'lchami 2.
+```
+w² = [  1  1 ]    b² = [  0 ]    w³ = [ 1  −1 ]    b³ = [ 0 ]
+     [ −1  0 ]         [ −1 ]
+X = [ 1  1 ]    Y = [ 1  0 ]    η = 0.5
+    [ 0  1 ]
+
+z :  −2     1      2      0.612  0.762
+σ :  0.119  0.731  0.881  0.648  0.682
+```
+- (a) Z² = w²·X + b² va A² (matritsa ko'rinishida).
+- (b) Z³ va A³.
+- (c) ¹δ³ va ²δ³.
+- (d) ¹δ² va ²δ² (BP2).
+- (e) O'rtacha ∂C/∂b³ va ∂C/∂w³.
+- (f) O'rtacha ∂C/∂b² va ∂C/∂w² (2 × 2 matritsa).
+- (g) Barcha parametrlarni yangilang.
+- (h) Nima uchun gradientlar shunchalik kichik chiqdi?
+
+### H12. Cross-entropy bilan backprop [15 ball]
+H10 dagi tarmoq va ma'lumot, lekin cost **cross-entropy**: C = −[y·ln a + (1 − y)·ln(1 − a)].
+- (a) δ³ ni toping. Formula nima uchun o'zgardi?
+- (b) δ², ∂C/∂w³, ∂C/∂b³, ∂C/∂w², ∂C/∂b² ni toping.
+- (c) Parametrlarni yangilang (η = 0.6). Yangi parametrlar bilan a³ = 0.705. H10 natijasi (0.636) bilan solishtiring.
+
+### H13. O'lchamlar (shape) [10 ball]
+Tarmoq 3-4-2 (kirish 3, yashirin 4, chiqish 2), mini-batch o'lchami m = 10.
+- (a) w², b², w³, b³ ning o'lchamlari? Jami nechta parametr bor?
+- (b) X, Z², A², Z³, δ³, δ² ning o'lchamlari?
+- (c) ∂C/∂w³ = (1/m)·δ³·(A²)ᵀ ning o'lchami? Nima uchun aynan (A²)ᵀ, A² emas?
+- (d) BP2 dagi (w³)ᵀ·δ³ ning o'lchami?
+
+### H14. Isbot va tushuncha [15 ball]
+- (a) BP2 ni isbotlang: δˡ = ((wˡ⁺¹)ᵀ·δˡ⁺¹) ⊙ σ'(zˡ).
+- (b) BP4 ni isbotlang: ∂C/∂wˡⱼₖ = aˡ⁻¹ₖ·δˡⱼ.
+- (c) Neyronning chiqishi 0.99 ga yaqin (to'yingan). Unga kiruvchi og'irliklar nima uchun sekin o'rganadi?
+- (d) Kirish aˡ⁻¹ₖ = 0 bo'lsa, wˡⱼₖ og'irlik nima uchun o'zgarmaydi?
+
+<div style="page-break-before: always"></div>
+
+### Variant C javoblari
+
+### H10 javobi
+**(a)**
+```
+z² = w²·x + b² = [0.5·1 − 0.5·0 + 0.5,  1·1 + 1·0 − 2] = [1, −1]
+a² = [0.731, 0.269]
+z³ = 1·0.731 − 1·0.269 + 0 = 0.462
+a³ = 0.613
+```
+**(b)** δ³ = (0.613 − 1)·0.613·0.387 = −0.387·0.613·0.387 = **−0.092**
+
+**(c)**
+```
+(w³)ᵀ·δ³ = [1·(−0.092), −1·(−0.092)] = [−0.092, 0.092]
+σ'(z²)   = [0.731·0.269, 0.269·0.731] = [0.197, 0.197]
+δ²       = [−0.092·0.197, 0.092·0.197] = [−0.018, 0.018]
+```
+Ishoralar qarama-qarshi, chunki w³₁ = 1, w³₂ = −1. Chiqishni oshirish uchun 1-yashirin neyron faolroq, 2-si esa sustroq bo'lishi kerak.
+
+**(d)**
+```
+∂C/∂b³ = δ³ = −0.092
+∂C/∂w³ = δ³·(a²)ᵀ = [−0.092·0.731, −0.092·0.269] = [−0.067, −0.025]
+```
+**(e)**
+```
+∂C/∂b² = δ² = [−0.018, 0.018]
+∂C/∂w² = δ²·xᵀ = [ −0.018·1   −0.018·0 ]  =  [ −0.018   0 ]
+                 [  0.018·1    0.018·0 ]     [  0.018   0 ]
+```
+x₂ = 0, shuning uchun 2-kirishdan chiquvchi og'irliklar gradienti 0 (BP4: aˡ⁻¹ₖ = 0).
+
+**(f)** yangi = eski − 0.6·gradient:
+```
+b³ = 0 − 0.6·(−0.092)                 = 0.055
+w³ = [1 + 0.6·0.067, −1 + 0.6·0.025]  = [1.040, −0.985]
+b² = [0.5 + 0.6·0.018, −2 − 0.6·0.018] = [0.511, −2.011]
+w² = [ 0.5 + 0.011   −0.5 ]  =  [ 0.511  −0.5 ]
+     [ 1   − 0.011    1   ]     [ 0.989   1   ]
+```
+**(g)** a³ 0.613 → 0.636 ga ko'tarildi, ya'ni javob y = 1 ga yaqinlashdi. Bitta qadamda cost ½(0.387)² = 0.075 dan ½(0.364)² = 0.066 ga tushdi.
+
+### H11 javobi
+**(a)**
+```
+w²·X = [ 1·1 + 1·0    1·1 + 1·1 ]  =  [  1   2 ]       Z² = [  1   2 ]
+       [ −1·1 + 0     −1·1 + 0  ]     [ −1  −1 ]  + b²       [ −2  −2 ]
+
+A² = [ 0.731  0.881 ]
+     [ 0.119  0.119 ]
+```
+**(b)**
+```
+Z³ = 1·(1-qator) − 1·(2-qator) + 0 = [0.731 − 0.119, 0.881 − 0.119] = [0.612, 0.762]
+A³ = [0.648, 0.682]
+```
+**(c)**
+```
+¹δ³ = (0.648 − 1)·0.648·0.352 = −0.352·0.648·0.352 = −0.080
+²δ³ = (0.682 − 0)·0.682·0.318 =  0.682·0.682·0.318 =  0.148
+```
+**(d)** (w³)ᵀ·δ³ = [δ³, −δ³], σ'(z²) = a²(1 − a²):
+```
+                 1-kirish                    2-kirish
+(w³)ᵀ·δ³    [−0.080,  0.080]            [ 0.148, −0.148]
+σ'(z²)      [ 0.197,  0.105]            [ 0.105,  0.105]
+δ²          [−0.016,  0.008]            [ 0.016, −0.016]
+
+δ² matritsasi (ustunlar = kirishlar):  [ −0.016   0.016 ]
+                                       [  0.008  −0.016 ]
+```
+**(e)**
+```
+∂C/∂b³   = (−0.080 + 0.148)/2                       = 0.034
+∂C/∂w³₁₁ = (0.731·(−0.080) + 0.881·0.148)/2
+         = (−0.058 + 0.130)/2 = 0.072/2              = 0.036
+∂C/∂w³₁₂ = (0.119·(−0.080) + 0.119·0.148)/2
+         = (−0.010 + 0.018)/2 = 0.008/2              = 0.004
+```
+**(f)** ∂C/∂w²ⱼₖ = (1/2)·Σ δ²ⱼ·xₖ. 1-kirish x = (1, 0), 2-kirish x = (1, 1):
+```
+∂C/∂w²₁₁ = (−0.016·1 + 0.016·1)/2 =  0
+∂C/∂w²₁₂ = (−0.016·0 + 0.016·1)/2 =  0.008
+∂C/∂w²₂₁ = ( 0.008·1 − 0.016·1)/2 = −0.004
+∂C/∂w²₂₂ = ( 0.008·0 − 0.016·1)/2 = −0.008
+∂C/∂b²   = [(−0.016 + 0.016)/2, (0.008 − 0.016)/2] = [0, −0.004]
+```
+Matritsa ko'rinishida: ∂C/∂w² = (1/2)·δ²·Xᵀ = (1/2)·[−0.016 0.016; 0.008 −0.016]·[1 0; 1 1].
+
+**(g)**
+```
+b³ = 0 − 0.5·0.034                    = −0.017
+w³ = [1 − 0.5·0.036, −1 − 0.5·0.004]  = [0.982, −1.002]
+b² = [0 − 0, −1 + 0.5·0.004]          = [0, −0.998]
+w² = [  1 − 0       1 − 0.004 ]  =  [  1       0.996 ]
+     [ −1 + 0.002   0 + 0.004 ]     [ −0.998   0.004 ]
+```
+**(h)** Ikki kirish bir-biriga qarama-qarshi "talab" qiladi: 1-kirish chiqishni oshirishni (y = 1), 2-kirish kamaytirishni (y = 0) xohlaydi. δ³ larning ishoralari har xil, o'rtachada ular bir-birini qisman yo'qotadi. Masalan, ∂C/∂w²₁₁ = 0. Bundan tashqari 2-yashirin neyron to'yingan (a = 0.119, σ' = 0.105), shuning uchun uning δ si kichik.
+
+### H12 javobi
+**(a)** Cross-entropy'da ∂C/∂a = (a − y)/(a(1 − a)). Uni σ'(z) = a(1 − a) ga ko'paytirsak, maxraj qisqaradi (14.5-bo'lim):
+```
+δ³ = a³ − y = 0.613 − 1 = −0.387
+```
+Bu quadratic'dagi −0.092 dan 4.2 marta katta.
+
+**(b)**
+```
+δ²     = [−0.387·0.197, 0.387·0.197]   = [−0.076, 0.076]
+∂C/∂b³ = −0.387
+∂C/∂w³ = [−0.387·0.731, −0.387·0.269] = [−0.283, −0.104]
+∂C/∂b² = [−0.076, 0.076]
+∂C/∂w² = [ −0.076  0 ]
+         [  0.076  0 ]
+```
+BP2, BP3, BP4 o'zgarmaydi, faqat BP1 (δ³ formulasi) o'zgaradi.
+
+**(c)**
+```
+b³ = 0 + 0.6·0.387                       = 0.232
+w³ = [1 + 0.6·0.283, −1 + 0.6·0.104]     = [1.170, −0.938]
+b² = [0.5 + 0.6·0.076, −2 − 0.6·0.076]   = [0.546, −2.046]
+w² = [ 0.546  −0.5 ]
+     [ 0.954   1   ]
+```
+Bitta qadamdan keyin: quadratic bilan a³ = 0.636, cross-entropy bilan **0.705**. Cross-entropy bilan tarmoq to'g'ri javobga tezroq yaqinlashadi.
+
+### H13 javobi
+**(a)** wˡ ning o'lchami (shu qatlam neyronlari) × (oldingi qatlam neyronlari):
+```
+w²: 4 × 3    b²: 4 × 1    w³: 2 × 4    b³: 2 × 1
+Parametrlar: 12 + 4 + 8 + 2 = 26
+```
+**(b)** Har bir ustun bitta misol, shuning uchun ustunlar soni m = 10:
+```
+X: 3 × 10    Z², A², δ²: 4 × 10    Z³, δ³: 2 × 10
+```
+**(c)** δ³·(A²)ᵀ = (2 × 10)·(10 × 4) = **2 × 4**, ya'ni w³ bilan bir xil o'lcham. Transpozitsiya ikki ishni bajaradi: o'lchamlar mos keladi va ko'paytirishda 10 ta misol bo'yicha yig'indi avtomatik hisoblanadi. A² ning o'zi bilan (2 × 10)·(4 × 10) ko'paytirib bo'lmaydi.
+
+**(d)** (w³)ᵀ·δ³ = (4 × 2)·(2 × 10) = 4 × 10, σ'(Z²) bilan bir xil. Shuning uchun ⊙ (element-wise) ko'paytirish mumkin.
+
+**Tekshirish qoidasi:** gradient har doim o'zi tegishli parametr bilan bir xil o'lchamda bo'ladi. O'lcham mos kelmasa, formulada xato bor.
+
+### H14 javobi
+**(a), (b)** To'liq isbotlar 14.4-bo'limda. Qisqa reja:
+```
+BP2:  δˡⱼ = Σₖ (∂C/∂zˡ⁺¹ₖ)·(∂zˡ⁺¹ₖ/∂zˡⱼ)              (chain rule)
+      zˡ⁺¹ₖ = Σⱼ wˡ⁺¹ₖⱼ·σ(zˡⱼ) + bˡ⁺¹ₖ  →  ∂zˡ⁺¹ₖ/∂zˡⱼ = wˡ⁺¹ₖⱼ·σ'(zˡⱼ)
+      δˡⱼ = Σₖ wˡ⁺¹ₖⱼ·δˡ⁺¹ₖ·σ'(zˡⱼ)                    ■
+
+BP4:  ∂C/∂wˡⱼₖ = Σᵢ (∂C/∂zˡᵢ)·(∂zˡᵢ/∂wˡⱼₖ)
+      wˡⱼₖ faqat zˡⱼ da, koeffitsienti aˡ⁻¹ₖ  →  ∂zˡⱼ/∂wˡⱼₖ = aˡ⁻¹ₖ
+      ∂C/∂wˡⱼₖ = δˡⱼ·aˡ⁻¹ₖ                             ■
+```
+Imtihonda har bir qadamni so'z bilan izohlang: "yig'indidan nima uchun bitta had qoladi" degan joy eng ko'p ball beradi.
+
+**(c)** a = 0.99 bo'lsa σ'(z) = 0.99·0.01 ≈ 0.01. BP1/BP2 da δ ga σ'(z) ko'paytuvchi bo'lib kiradi, shuning uchun δ ≈ 0. BP4 bo'yicha kiruvchi og'irliklar gradienti ham ≈ 0. H11 da 2-yashirin neyron (a = 0.119) shu holatga yaqin.
+
+**(d)** BP4: ∂C/∂wˡⱼₖ = aˡ⁻¹ₖ·δˡⱼ = 0·δˡⱼ = 0. Bu og'irlik z ga hech qanday hissa qo'shmagan (0 ga ko'paytirilgan), shuning uchun uni o'zgartirish cost'ga ta'sir qilmaydi. H10(e) dagi w² ning 2-ustuni shunga misol.
