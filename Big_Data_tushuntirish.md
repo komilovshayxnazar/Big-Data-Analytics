@@ -29,6 +29,7 @@ Bu qo'llanma 1–12-hafta ma'ruzalari asosida yozilgan (8-hafta fayli papkada yo
 15. Imtihon uchun formulalar ro'yxati
 16. Mashq masalalar (javoblari bilan)
 17. Uy vazifalari yechimlari (HW1, HW2)
+18. Uy vazifasi uslubidagi mashq masalalar (javoblari bilan)
 
 ---
 
@@ -3064,3 +3065,376 @@ Z³ = [1.193, 1.112, 1.262, 1.343]
 **(l) Yangi w³** = [−1, 1, −1] − 0.4·[−0.008, −0.029, −0.012] = **[−0.997, 1.012, −0.995]**
 
 **Talqin:** hamma labellar 1, tarmoq esa ~0.77 deydi. Shuning uchun hamma δ³ manfiy, b³ oshadi va barcha w³ og'irliklari oshadi (2-og'irlik eng ko'p, chunki 2-yashirin neyron eng faol: a² ≈ 0.5–0.88). Keyingi qadamda chiqish 1 ga yaqinlashadi.
+
+<div style="page-break-before: always"></div>
+
+## 18. Uy vazifasi uslubidagi mashq masalalar
+
+Bu masalalar HW1 va HW2 bilan bir xil formatda tuzilgan: savollar ketma-ketligi, ball taqsimoti va yaxlitlash qoidalari ham o'sha. Raqamlar boshqa. Har bir variantni 90 daqiqada, kalkulyator bilan yechib ko'ring. Javoblar bo'lim oxirida, ularning hammasi kompyuterda tekshirilgan.
+
+### Variant A (HW1 uslubida)
+
+### H1. Frequent Pattern Mining [37 ball]
+```
+T0 = {B, C, E}          T3 = {B, C, E, F}
+T1 = {A, B, C, E}       T4 = {A, B, C, E}
+T2 = {A, B, E}
+min_sup = 60%, min_conf = 80%
+```
+- (a) Frequent 1-itemsets ni yozing.
+- (b) 2-itemsets: self-join natijasi va nomzodlar (candidate).
+- (c) Frequent 2-itemsets.
+- (d) 3-itemsets: self-join natijasi, nomzodlar va frequent 3-itemsets. 4-itemset nomzodi bormi?
+- (e) Barcha kuchli qoidalarni support va confidence bilan yozing: `{X} → {Y}, xx%, yy%`.
+
+### H2. Inverted Index va PageRank [25 ball]
+```
+D0: DATA CLOUD SPARK           D0 → D1, D2
+D1: SPARK HADOOP DATA          D1 → D3
+D2: CLOUD AI                   D2 → D0, D1, D3
+D3: AI DATA HADOOP             D3 → D0
+```
+- (a) M0–M3 Mapper'lar D0–D3 ni oladi. Inverted index uchun har bir Mapper chiqishini yozing.
+- (b) R0 birinchi harfi 'A'–'J' bo'lgan kalitlarni, R1 qolganlarini oladi. Reducer chiqishlarini yozing.
+- (c) PR(A) = d·Σ PR(Tᵢ)/C(Tᵢ) + (1 − d)/N, d = 0.8, d faqat Reducer'da ko'paytiriladi. Boshlang'ich PageRank 12. Ikkinchi qismni hisobga olmang. Mapper chiqishlarini yozing (0.1 gacha yaxlitlang).
+- (d) R0–R3 Reducer chiqishlarini yozing.
+- (e) Yana bitta MapReduce sikli: Mapper va Reducer chiqishlari.
+- (f) Foydalanuvchi **DATA HADOOP** deb qidirsa, hujjatlar qaysi tartibda chiqadi?
+
+### H3. Tavsiya tizimi [7 ball]
+"Big Stream" kompaniyasida 6 ta mijoz bor. C1: M1, M2, M5. C2: M2, M3, M4, M6. C3: M1, M3, M4. C4: M1, M2, M4. C5: M2, M4, M5, M6. C6: M1, M2, M3, M4. C4 uchun eng o'xshash 3 ta mijoz Jaccard koeffitsienti bilan topiladi. Ular ko'rgan, lekin C4 ko'rmagan filmlar tavsiya qilinadi.
+
+- (a) Jaccard(C4, C1), (C4, C2), (C4, C3), (C4, C5), (C4, C6) ni hisoblang.
+- (b) C4 ga tavsiya ro'yxatini yozing.
+
+### H4. Decision Tree [15 ball]
+Sinf belgisi: play (yes/no).
+```
+RID  outlook    temp   play
+1    sunny      hot    no
+2    sunny      hot    no
+3    overcast   hot    yes
+4    rain       mild   yes
+5    rain       cool   yes
+6    rain       cool   no
+7    overcast   cool   yes
+8    sunny      mild   no
+9    sunny      cool   yes
+10   rain       mild   yes
+```
+log₂ jadvali: log₂1 = 0, log₂2 = 1, log₂3 = 1.6, log₂4 = 2, log₂6 = 2.6, log₂10 = 3.3.
+
+- (a) Info(D) ni toping.
+- (b) Info_outlook(D) va Info_temp(D) ni toping.
+- (c) Gain(outlook) va Gain(temp) ni toping.
+- (d) Qaysi atribut bo'linish mezoni bo'ladi?
+
+### H5. Confusion Matrix [16 ball]
+- (a) M1 modeli kasallikni aniqlaydi. 2000 ta test, ulardan 40 tasi haqiqatan kasal. M1 50 kishini "kasal" dedi, ulardan 30 tasi haqiqatan kasal. Confusion matrix'ni to'ldiring va accuracy, precision, recall'ni toping.
+- (b) M2 modeli spam'ni aniqlaydi. 1000 ta xat, ulardan 400 tasi spam. M2 380 ta xatni "spam" dedi, ulardan 360 tasi haqiqatan spam. Xuddi shuni bajaring.
+- (c) M1 uchun qaysi metrika eng muhim? Nima uchun?
+
+### Variant B (HW2 uslubida)
+
+### H6. True/False [10 ball]
+- a. Apriori'da biror itemset frequent bo'lmasa, uning hech bir superset'i frequent bo'lmaydi.
+- b. MapReduce'da Reducer'lar Mapper'lar ishini boshlashidan oldin ishga tushadi.
+- c. Jaccard koeffitsienti har doim 0 va 1 orasida bo'ladi.
+- d. Decision tree'da information gain eng kichik bo'lgan atribut tanlanadi.
+- e. Sinflar nomutanosib bo'lsa, accuracy ishonchli metrika emas.
+- f. AdaBoost'da to'g'ri klassifikatsiya qilingan tuple'larning og'irligi oshadi.
+- g. AdaBoost'da error(Mᵢ) > 0.5 bo'lsa, model tashlanadi va qaytadan quriladi.
+- h. Bagging'da har bir model aynan bir xil training set bilan o'qitiladi.
+- i. Sigmoid hosilasi σ'(z) ning eng katta qiymati 0.25.
+- j. Cross-entropy cost'da chiqish qatlami gradientida σ'(z) ko'paytuvchisi qoladi.
+
+### H7. Least Squares [14 ball]
+Ma'lumot: (1, 2), (2, 4), (3, 5), (4, 7), (5, 7). Model y = ax + b, C = Σ(yᵢ − (axᵢ + b))².
+
+- (a) Cost'ni minimallashtiradigan 2 ta chiziqli tenglamani yozing.
+- (b) a va b ni toping.
+- (c) x = 8 bo'lganda y qancha?
+
+### H8. AdaBoost [18 ball]
+d = 5, boshlang'ich og'irliklar 1/5. 3 xonagacha yaxlitlang.
+
+1-raund: D1 = (X1, X2, X2, X4, X5). M1 X1, X2, X5 ni to'g'ri, X4 ni noto'g'ri klassifikatsiya qildi.
+- (a) error(M1) ni toping.
+- (b) Normallashtirishdan oldingi og'irliklar.
+- (c) Eski va yangi og'irliklar yig'indisi, normallashtirilgan og'irliklar.
+
+2-raund: D2 = (X1, X3, X4, X4, X5). M2 X3, X4, X5 ni to'g'ri, X1 ni noto'g'ri klassifikatsiya qildi.
+- (d) error(M2) va normallashtirishdan oldingi og'irliklar.
+- (e) Eski va yangi yig'indi, normallashtirilgan og'irliklar.
+
+### H9. Feedforward va Back Propagation [50 ball]
+2-2-1 tarmoq, sigmoid, quadratic cost, mini-batch o'lchami 3. Barcha sonlarni 0.001 gacha yaxlitlang.
+```
+w² = [ 1  −1 ]    b² = [  0 ]    w³ = [ 1  −1 ]    b³ = [ 0 ]
+     [ 0   1 ]         [ −1 ]
+X = [ 0  1  1 ]    Y = [ 0  1  1 ]    η = 0.4
+    [ 1  0  1 ]
+
+z :  −1     0     1      −0.231  0.462
+σ :  0.269  0.5   0.731  0.443   0.613
+```
+- (a) Z² = w²·X + b² (matritsa ko'rinishida).
+- (b) A² = σ(Z²).
+- (c) Z³ = w³·A² + b³.
+- (d) A³ = σ(Z³).
+- (e–g) ¹δ³, ²δ³, ³δ³ (BP1: δ³ = (a³ − y)·σ'(z³)).
+- (h) O'rtacha ∂C/∂b³.
+- (i) O'rtacha ∂C/∂w³.
+- (j) Yangi b³ va w³.
+- (k) 1-kirish uchun ¹δ² ni BP2 bo'yicha toping.
+
+<div style="page-break-before: always"></div>
+
+### 18-bo'lim javoblari
+
+### H1 javobi
+Bu safar 5 ta tranzaksiya (HW1 da 4 ta edi): support count ≥ 5 × 0.6 = **3**.
+```
+(a) A:3 ✓  B:5 ✓  C:4 ✓  E:5 ✓  F:1 ✗        L1 = {A}, {B}, {C}, {E}
+
+(b) Self-join = Nomzodlar = {A,B}, {A,C}, {A,E}, {B,C}, {B,E}, {C,E}
+
+(c) AB:3 ✓  AC:2 ✗  AE:3 ✓  BC:4 ✓  BE:5 ✓  CE:4 ✓
+    L2 = {A,B}, {A,E}, {B,C}, {B,E}, {C,E}
+
+(d) Self-join (birinchi elementi bir xil):
+    A: {A,B}+{A,E} → {A,B,E}
+    B: {B,C}+{B,E} → {B,C,E}
+    C: faqat {C,E}
+    Pruning: {A,B,E}: AB ✓ AE ✓ BE ✓     {B,C,E}: BC ✓ BE ✓ CE ✓
+    Nomzodlar = {A,B,E}, {B,C,E}
+    Sanash: {A,B,E}: 3 ✓   {B,C,E}: 4 ✓
+    L3 = {A,B,E}, {B,C,E}
+    4-itemset: {A,B,E} va {B,C,E} ning birinchi 2 elementi har xil → nomzod yo'q.
+```
+**(e)** Kuchli qoidalar (16 ta):
+```
+{A} → {B},     60%, 3/3 = 100%       {A} → {B,E},   60%, 3/3 = 100%
+{A} → {E},     60%, 3/3 = 100%       {A,B} → {E},   60%, 3/3 = 100%
+{B} → {C},     80%, 4/5 =  80%       {A,E} → {B},   60%, 3/3 = 100%
+{C} → {B},     80%, 4/4 = 100%       {B} → {C,E},   80%, 4/5 =  80%
+{B} → {E},    100%, 5/5 = 100%       {C} → {B,E},   80%, 4/4 = 100%
+{E} → {B},    100%, 5/5 = 100%       {E} → {B,C},   80%, 4/5 =  80%
+{C} → {E},     80%, 4/4 = 100%       {B,C} → {E},   80%, 4/4 = 100%
+{E} → {C},     80%, 4/5 =  80%       {B,E} → {C},   80%, 4/5 =  80%
+                                     {C,E} → {B},   80%, 4/4 = 100%
+```
+O'tmaganlar (confidence 3/5 = 60%): B → A, E → A, B → AE, E → AB, BE → A.
+
+**Tuzoq:** 80% chegarada qoidalar "≥" bilan o'tadi. B → C (4/5 = 80%) kuchli qoida.
+
+### H2 javobi
+```
+(a) M0 = <DATA, D0>, <CLOUD, D0>, <SPARK, D0>
+    M1 = <SPARK, D1>, <HADOOP, D1>, <DATA, D1>
+    M2 = <CLOUD, D2>, <AI, D2>
+    M3 = <AI, D3>, <DATA, D3>, <HADOOP, D3>
+
+(b) R0 = <AI, (D2, D3)>, <CLOUD, (D0, D2)>, <DATA, (D0, D1, D3)>, <HADOOP, (D1, D3)>
+    R1 = <SPARK, (D0, D1)>
+```
+**(c, d) 1-sikl**
+```
+M0 = <D1, 12/2 = 6.0>, <D2, 6.0>
+M1 = <D3, 12/1 = 12.0>
+M2 = <D0, 12/3 = 4.0>, <D1, 4.0>, <D3, 4.0>
+M3 = <D0, 12.0>
+
+R0 = <D0, 0.8 × (4.0 + 12.0) = 12.8>
+R1 = <D1, 0.8 × (6.0 + 4.0)  = 8.0>
+R2 = <D2, 0.8 × 6.0          = 4.8>
+R3 = <D3, 0.8 × (12.0 + 4.0) = 12.8>
+```
+**(e) 2-sikl**
+```
+M0 = <D1, 12.8/2 = 6.4>, <D2, 6.4>
+M1 = <D3, 8.0>
+M2 = <D0, 4.8/3 = 1.6>, <D1, 1.6>, <D3, 1.6>
+M3 = <D0, 12.8>
+
+R0 = <D0, 0.8 × (1.6 + 12.8) = 0.8 × 14.4 = 11.52 ≈ 11.5>
+R1 = <D1, 0.8 × (6.4 + 1.6)  = 6.4>
+R2 = <D2, 0.8 × 6.4          = 5.12  ≈ 5.1>
+R3 = <D3, 0.8 × (8.0 + 1.6)  = 7.68  ≈ 7.7>
+```
+**(f)** DATA → (D0, D1, D3), HADOOP → (D1, D3). Kesishma: D1, D3. Tartib: **D3 (7.7) → D1 (6.4)**. D0 ning PageRank'i eng katta, lekin unda HADOOP yo'q, shuning uchun u chiqmaydi.
+
+### H3 javobi
+C4 = {M1, M2, M4}
+```
+Jaccard(C4, C1) = |{M1,M2}|    / |{M1,M2,M4,M5}|       = 2/4 = 0.50
+Jaccard(C4, C2) = |{M2,M4}|    / |{M1,M2,M3,M4,M6}|    = 2/5 = 0.40
+Jaccard(C4, C3) = |{M1,M4}|    / |{M1,M2,M3,M4}|       = 2/4 = 0.50
+Jaccard(C4, C5) = |{M2,M4}|    / |{M1,M2,M4,M5,M6}|    = 2/5 = 0.40
+Jaccard(C4, C6) = |{M1,M2,M4}| / |{M1,M2,M3,M4}|       = 3/4 = 0.75
+```
+Eng o'xshash 3 kishi: C6 (0.75), C1 (0.5), C3 (0.5). Ularning C4 ko'rmagan filmlari: C6 → M3, C1 → M5, C3 → M3.
+Tavsiya ro'yxati: **{M3, M5}** (M3 ikki marta chiqsa ham, ro'yxatda bir marta yoziladi).
+
+### H4 javobi
+Kasrlarning log₂ qiymati: log₂(a/b) = log₂a − log₂b.
+
+**(a)** yes = 6, no = 4:
+```
+Info(D) = −0.6·(log₂6 − log₂10) − 0.4·(log₂4 − log₂10)
+        = 0.6·(3.3 − 2.6) + 0.4·(3.3 − 2) = 0.42 + 0.52 = 0.94      (aniq: 0.971)
+```
+**(b)** 4 ta yozuvli guruh (3:1) va 3 ta yozuvli guruh (2:1) entropiyasi:
+```
+Info(3,1) = 0.75·(2 − 1.6) + 0.25·(2 − 0) = 0.3 + 0.5 = 0.8          (aniq: 0.811)
+Info(2,1) = (2/3)·(1.6 − 1) + (1/3)·1.6  = 0.4 + 0.533 = 0.933       (aniq: 0.918)
+
+outlook:  sunny 4 ta (1 yes, 3 no) → 0.8
+          overcast 2 ta (2 yes, 0 no) → 0
+          rain 4 ta (3 yes, 1 no) → 0.8
+Info_outlook(D) = 0.4·0.8 + 0.2·0 + 0.4·0.8 = 0.64                    (aniq: 0.649)
+
+temp:     hot 3 ta (1 yes, 2 no) → 0.933
+          mild 3 ta (2 yes, 1 no) → 0.933
+          cool 4 ta (3 yes, 1 no) → 0.8
+Info_temp(D) = 0.3·0.933 + 0.3·0.933 + 0.4·0.8
+             = 0.28 + 0.28 + 0.32 = 0.88                (aniq: 0.875)
+```
+**(c)**
+```
+Gain(outlook) = 0.94 − 0.64 = 0.30     (aniq: 0.322)
+Gain(temp)    = 0.94 − 0.88 = 0.06     (aniq: 0.095)
+```
+**(d)** **outlook**. Uning "overcast" qiymati sof guruh beradi (hammasi yes), shuning uchun gain katta.
+
+### H5 javobi
+```
+(a) M1         Bashorat: Yes   Bashorat: No   Total
+    Haqiqiy Yes  TP = 30         FN = 10        40
+    Haqiqiy No   FP = 20         TN = 1940      1960
+    Total        50              1950           2000
+
+    Accuracy  = (30 + 1940)/2000 = 98.5%
+    Precision = 30/50            = 60%
+    Recall    = 30/40            = 75%
+
+(b) M2         Bashorat: Yes   Bashorat: No   Total
+    Haqiqiy Yes  TP = 360        FN = 40        400
+    Haqiqiy No   FP = 20         TN = 580       600
+    Total        380             620            1000
+
+    Accuracy  = (360 + 580)/1000 = 94%
+    Precision = 360/380          = 94.7%
+    Recall    = 360/400          = 90%
+```
+**(c)** M1 uchun **recall** muhim: kasal odamni "sog'" deb qo'yib yuborish (FN) eng xavfli xato. Accuracy 98.5% bo'lsa ham, 40 ta kasaldan 10 tasi topilmadi. Spam'da esa precision muhimroq: muhim xatni spam'ga tashlab yuborish (FP) qimmatroq.
+
+### H6 javobi
+| | Javob | Izoh |
+|---|---|---|
+| a | **T** | Apriori xossasi: frequent itemset'ning barcha qism-to'plamlari ham frequent. Teskarisi: infrequent itemset'ning superset'i infrequent. |
+| b | **F** | Reducer Mapper chiqishlari (shuffle va sort) tayyor bo'lgandan keyin ishlaydi. |
+| c | **T** | Kesishma birlashmadan katta bo'lolmaydi: 0 ≤ \|A∩B\|/\|A∪B\| ≤ 1. |
+| d | **F** | Gain **eng katta** atribut tanlanadi (Info_A(D) eng kichigi). |
+| e | **T** | HW1-5(a) va H5(a) dagi kabi: hammasini "no" desa ham accuracy yuqori chiqadi. |
+| f | **F** | To'g'rilarning og'irligi error/(1 − error) ga ko'paytirilib **kamayadi**. Normallashtirishdan keyin xatolarning og'irligi nisbatan oshadi. |
+| g | **T** | error > 0.5 bo'lsa model tasodifiy taxmindan yomon, u tashlanadi va yangi D tanlanadi. |
+| h | **F** | Har bir model qaytarish bilan tanlangan **o'z** bootstrap namunasida o'qitiladi. |
+| i | **T** | σ'(z) = σ(1 − σ), maksimumi z = 0 da: 0.5·0.5 = 0.25. |
+| j | **F** | Cross-entropy'da σ'(z) qisqarib ketadi: ∂C/∂b = a − y. Shuning uchun sekin o'rganish muammosi yo'qoladi. |
+
+### H7 javobi
+```
+Σx = 15    Σy = 25    Σx² = 1+4+9+16+25 = 55    Σxy = 2+8+15+28+35 = 88    n = 5
+
+(a) a·Σx² + b·Σx = Σxy   →   55a + 15b = 88     ... (1)
+    a·Σx  + b·n  = Σy    →   15a +  5b = 25     ... (2)
+
+(b) (2) × 3:  45a + 15b = 75.   (1) − shu:  10a = 13  →  a = 1.3
+    (2) ga:   19.5 + 5b = 25  →  b = 1.1
+
+(c) y(8) = 1.3·8 + 1.1 = 11.5
+```
+
+### H8 javobi
+**1-raund**
+```
+(a) D1 da xato faqat X4:  error(M1) = 0.2
+    error/(1 − error) = 0.2/0.8 = 0.25
+
+(b) X1: to'g'ri     → 0.2 × 0.25 = 0.05
+    X2: to'g'ri     → 0.2 × 0.25 = 0.05      (2 marta tushgan, 1 marta ko'paytiriladi)
+    X3: D1 da yo'q  → 0.2
+    X4: xato        → 0.2
+    X5: to'g'ri     → 0.2 × 0.25 = 0.05
+
+(c) Eski yig'indi = 1,  yangi yig'indi = 0.05 + 0.05 + 0.2 + 0.2 + 0.05 = 0.55
+    X1 = 0.05/0.55 = 0.091   X2 = 0.091   X5 = 0.091
+    X3 = 0.2/0.55  = 0.364   X4 = 0.364
+```
+**2-raund**
+```
+(d) D2 da xato faqat X1:  error(M2) = 0.091
+    error/(1 − error) = 0.091/0.909 = 0.1
+
+    X1: xato        → 0.091
+    X2: D2 da yo'q  → 0.091
+    X3: to'g'ri     → 0.364 × 0.1 = 0.036
+    X4: to'g'ri     → 0.364 × 0.1 = 0.036
+    X5: to'g'ri     → 0.091 × 0.1 = 0.009
+
+(e) Eski yig'indi = 0.091 + 0.091 + 0.364 + 0.364 + 0.091 = 1.001 ≈ 1
+    Yangi yig'indi = 0.091 + 0.091 + 0.036 + 0.036 + 0.009 = 0.263
+    X1 = 0.091/0.263 = 0.346   X2 = 0.346   X3 = 0.036/0.263 = 0.137
+    X4 = 0.137                 X5 = 0.009/0.263 = 0.034
+```
+**Kuzatish:** X2 ikkala raundda ham hech qachon xato qilinmagan, lekin uning og'irligi 0.2 dan 0.346 ga oshdi. Sababi: 2-raundda u D2 ga tushmadi, og'irligi o'zgarmadi, boshqalarniki esa kamaydi. Normallashtirish faqat nisbatni saqlaydi.
+
+### H9 javobi
+**(a)**
+```
+w²·X = [ 1·0 − 1·1   1·1 − 1·0   1·1 − 1·1 ]  =  [ −1   1   0 ]
+       [ 0·0 + 1·1   0·1 + 1·0   0·1 + 1·1 ]     [  1   0   1 ]
+
+Z² = w²·X + b² = [ −1   1   0 ]
+                 [  0  −1   0 ]
+```
+**(b)**
+```
+A² = [ 0.269  0.731  0.5 ]
+     [ 0.5    0.269  0.5 ]
+```
+**(c)** Z³ = 1·(1-qator) − 1·(2-qator) + 0:
+```
+Z³ = [0.269 − 0.5,  0.731 − 0.269,  0.5 − 0.5] = [−0.231, 0.462, 0]
+```
+**(d)** A³ = [0.443, 0.613, 0.5]
+
+**(e–g)**
+```
+¹δ³ = (0.443 − 0)·0.443·0.557 =  0.443·0.443·0.557 =  0.109
+²δ³ = (0.613 − 1)·0.613·0.387 = −0.387·0.613·0.387 = −0.092
+³δ³ = (0.5 − 1)·0.5·0.5       = −0.125
+```
+**(h)** ∂C/∂b³ = (0.109 − 0.092 − 0.125)/3 = −0.108/3 = **−0.036**
+
+**(i)** ∂C/∂w³ = (1/3)·Σ δ³·(a²)ᵀ:
+```
+∂C/∂w³₁₁ = (0.269·0.109 + 0.731·(−0.092) + 0.5·(−0.125))/3
+         = (0.029 − 0.067 − 0.063)/3 = −0.101/3 = −0.034
+∂C/∂w³₁₂ = (0.5·0.109 + 0.269·(−0.092) + 0.5·(−0.125))/3
+         = (0.055 − 0.025 − 0.063)/3 = −0.033/3 = −0.011
+∂C/∂w³ = [−0.034, −0.011]
+```
+**(j)**
+```
+b³ = 0 − 0.4·(−0.036)            = 0.014
+w³ = [1, −1] − 0.4·[−0.034, −0.011] = [1.014, −0.996]
+```
+**(k)** BP2: δ² = ((w³)ᵀ·δ³) ⊙ σ'(z²). 1-kirish: z² = (−1, 0), a² = (0.269, 0.5).
+```
+(w³)ᵀ·¹δ³ = [1·0.109, −1·0.109]   = [0.109, −0.109]
+σ'(z²)    = [0.269·0.731, 0.5·0.5] = [0.197, 0.25]
+¹δ²       = [0.109·0.197, −0.109·0.25] = [0.021, −0.027]
+```
+**Talqin:** 1-kirishda tarmoq 0.443 dedi, kerakli javob esa 0, shuning uchun ¹δ³ musbat. 2- va 3-kirishlarda javob 1 dan kichik, shuning uchun δ³ manfiy. O'rtachada manfiylar ustun, shuning uchun b³ oshdi.
