@@ -30,6 +30,16 @@ Bu qo'llanma 1–12-hafta ma'ruzalari asosida yozilgan (8-hafta fayli papkada yo
 16. Mashq masalalar (javoblari bilan)
 17. Uy vazifalari yechimlari (HW1, HW2)
 18. Uy vazifasi uslubidagi mashq masalalar (javoblari bilan)
+    - **Variant A** (HW1 uslubida), H1–H5: Apriori, Inverted Index va PageRank, Jaccard, Decision Tree, Confusion Matrix — 86-bet
+    - **Variant B** (HW2 uslubida), H6–H9: True/False, Least Squares, AdaBoost, Backprop — 87-bet
+    - **Variant C** (Back Propagation chuqurroq), H10–H14 — 95-bet
+    - **Variant D** (Apriori va Decision Tree chuqurroq), H15–H19 — 101-bet
+    - **Variant E** (MapReduce va AdaBoost chuqurroq), H20–H25 — 107-bet
+    - **Variant F** (Neyron tarmoqlar, Least Squares, Gradient Descent), H26–H31 — 114-bet
+    - **Variant G** (K-means va Jaccard), H32–H37 — 120-bet
+    - **Variant H** (Data Mining turlari va klassifikatsiya), H38–H43 — 126-bet
+    - **Variant I** (Hadoop va Cloud Computing), H44–H49 — 132-bet
+    - **Variant J** (Cross-entropy va Deep Learning), H50–H55 — 138-bet
 
 ---
 
