@@ -1,6 +1,6 @@
 # Big Data Analytics — mavzular, g'oyalar va hisob-kitoblar
 
-Bu qo'llanma 1–11-hafta ma'ruzalari asosida yozilgan (8-hafta fayli papkada yo'q). Har bir mavzu bir xil tartibda tushuntiriladi:
+Bu qo'llanma 1–12-hafta ma'ruzalari asosida yozilgan (8-hafta fayli papkada yo'q). Har bir mavzu bir xil tartibda tushuntiriladi:
 
 - **G'oya** — oddiy tilda, misol yoki o'xshatish bilan.
 - **Rasm** — jarayonni ko'z bilan ko'rish uchun.
@@ -25,8 +25,9 @@ Bu qo'llanma 1–11-hafta ma'ruzalari asosida yozilgan (8-hafta fayli papkada yo
 11. Ensemble: Bagging, Boosting, AdaBoost
 12. Neyron tarmoqlar, Least Squares, Gradient Descent
 13. Back Propagation (to'liq ishlangan misollar)
-14. Imtihon uchun formulalar ro'yxati
-15. Mashq masalalar (javoblari bilan)
+14. Mini-batch amaliyoti, BP isboti, Cross-entropy, Deep Learning (12-hafta)
+15. Imtihon uchun formulalar ro'yxati
+16. Mashq masalalar (javoblari bilan)
 
 ---
 
@@ -1316,7 +1317,242 @@ Har bir epoxada barcha 4 ta misol bir marta ishlatiladi. Lekin full batch bir ep
 
 ---
 
-## 14. Imtihon uchun formulalar ro'yxati
+## 14. Mini-batch amaliyoti, BP isboti, Cross-entropy va Deep Learning (12-hafta)
+
+12-hafta to'rt qismdan iborat:
+
+1. Mini-batch gradient descent bo'yicha imtihon uslubidagi 2 ta to'liq masala.
+2. BP1–BP4 tenglamalarining isboti (chain rule orqali).
+3. Cross-entropy cost funksiyasi: u quadratic cost'dagi "sekin o'rganish" muammosini qanday hal qiladi.
+4. Deep learning g'oyasi: murakkab masalani kichik savollarga bo'lish.
+
+### 14.1 Mini-batch gradient descent (eslatma)
+**G'oya:** gradientni n ta misolning hammasi bo'yicha emas, tasodifiy tanlangan m ta misol bo'yicha hisoblaymiz. m yetarlicha katta bo'lsa, ularning o'rtachasi haqiqiy gradientga yaqin bo'ladi:
+```
+∇C ≈ (1/m) · Σⱼ ∇C_Xⱼ
+w → w' = w − (η/m) · Σⱼ ∂C_Xⱼ/∂w
+b → b' = b − (η/m) · Σⱼ ∂C_Xⱼ/∂b
+```
+Slayddagi nishon (mishen) rasmi shuni bildiradi: har bir mini-batch qadami markazga to'g'ridan-to'g'ri emas, biroz tebranib boradi, lekin o'rtacha to'g'ri yo'nalishda.
+
+**Imtihon formati (ikkala masalada bir xil):** 4 ta kirish bitta matritsaga ustun sifatida yoziladi, javoblar 0.001 gacha yaxlitlanadi va σ jadvali beriladi:
+```
+z   :  −2     −1.5   −1     −0.962  −0.5   −0.462  0      0.5    1      1.5    2
+σ(z):  0.119  0.182  0.269  0.276   0.378  0.387   0.5    0.622  0.731  0.818  0.881
+
+z   :  1.111  1.122  1.211  1.231   1.308  1.318   1.411  1.422  1.511  2.5    3
+σ(z):  0.752  0.754  0.770  0.774   0.787  0.789   0.804  0.806  0.819  0.924  0.953
+```
+
+### 14.2 Ma'ruzadagi 1-masala (η = 0.6)
+```
+w² = [  1  0 ]    b² = [ −1 ]    w³ = [ 1  0  −1 ]    b³ = [ 0 ]
+     [  0  1 ]         [  0 ]
+     [ −1  0 ]         [  1 ]
+X  = [ 0  0  1  1 ]    (x1, x2, x3, x4 — ustunlar)
+     [ 0  1  0  1 ]
+Y  = [ 0  0  1  1 ]
+```
+**(a) Z² = w²·X + b²**
+```
+w²·X = [  0   0   1   1 ]   + b² har bir ustunga →   Z² = [ −1  −1   0   0 ]
+       [  0   1   0   1 ]                               [  0   1   0   1 ]
+       [  0   0  −1  −1 ]                               [  1   1   0   0 ]
+```
+**(b) A² = σ(Z²)**
+```
+A² = [ 0.269  0.269  0.5    0.5   ]
+     [ 0.5    0.731  0.5    0.731 ]
+     [ 0.731  0.731  0.5    0.5   ]
+```
+**(c) Z³ = w³·A² + b³ = [1, 0, −1]·A²** (1-qator minus 3-qator; 2-qator 0 ga ko'paytiriladi)
+```
+Z³ = [ 0.269 − 0.731,  0.269 − 0.731,  0.5 − 0.5,  0.5 − 0.5 ] = [ −0.462, −0.462, 0, 0 ]
+```
+**(d) A³ = σ(Z³) = [0.387, 0.387, 0.5, 0.5]**
+
+**(e–h) δ³ = (a − y)·a·(1 − a)**
+```
+¹δ³ (y=0):  (0.387 − 0)·0.387·0.613 =  0.092
+²δ³ (y=0):  xuddi shunday            =  0.092
+³δ³ (y=1):  (0.5 − 1)·0.5·0.5        = −0.125
+⁴δ³ (y=1):  xuddi shunday            = −0.125
+```
+**(i) O'rtacha ∂C/∂b³** = (0.092 + 0.092 − 0.125 − 0.125)/4 = −0.066/4 = **−0.017**
+
+**(j) O'rtacha ∂C/∂w³** (har bir ustun uchun a²ₖ·δ³, keyin o'rtacha):
+```
+∂C/∂w³₁₁ = (0.269·0.092 + 0.269·0.092 − 0.5·0.125 − 0.5·0.125)/4     = −0.019
+∂C/∂w³₁₂ = (0.5·0.092 + 0.731·0.092 − 0.5·0.125 − 0.731·0.125)/4     = −0.010
+∂C/∂w³₁₃ = (0.731·0.092 + 0.731·0.092 − 0.5·0.125 − 0.5·0.125)/4     =  0.002
+∂C/∂w³   = [−0.019, −0.010, 0.002]
+```
+**(k) Yangi b³** = 0 − 0.6·(−0.017) = **0.010**
+**(l) Yangi w³** = [1, 0, −1] − 0.6·[−0.019, −0.010, 0.002] = **[1.011, 0.006, −1.001]**
+
+Talqin: 3- va 4-kirishlarda (y = 1) chiqish 0.5, ya'ni juda kichik. Shuning uchun b³ oshdi. w³₁₃ salgina kamaydi, chunki 3-yashirin neyron (a²₃ = 0.731) aynan y = 0 bo'lgan kirishlarda faol.
+
+### 14.3 Ma'ruzadagi 2-masala (η = 0.8)
+```
+w² = [ 0.5  −0.5 ]    b² = [ 1 ]    w³ = [ 1  1  0 ]    b³ = [ 0 ]
+     [ 0     0   ]         [ 0 ]
+     [ 1     1   ]         [ 1 ]
+Y  = [ 0  0  1  0 ]       (X oldingi masaladagi bilan bir xil)
+```
+**(a)**
+```
+w²·X = [ 0  −0.5  0.5  0 ]   + b²  →   Z² = [ 1    0.5   1.5   1 ]
+       [ 0   0    0    0 ]                  [ 0    0     0     0 ]
+       [ 0   1    1    2 ]                  [ 1    2     2     3 ]
+```
+**(b)**
+```
+A² = [ 0.731  0.622  0.818  0.731 ]
+     [ 0.5    0.5    0.5    0.5   ]
+     [ 0.731  0.881  0.881  0.953 ]
+```
+**(c)** Z³ = [1, 1, 0]·A² = 1-qator + 2-qator = **[1.231, 1.122, 1.318, 1.231]**
+**(d)** A³ = **[0.774, 0.754, 0.789, 0.774]**
+
+**(e–h)**
+```
+¹δ³ (y=0):  0.774·0.774·0.226          =  0.135
+²δ³ (y=0):  0.754·0.754·0.246          =  0.140
+³δ³ (y=1):  (0.789 − 1)·0.789·0.211    = −0.035
+⁴δ³ (y=0):  0.774·0.774·0.226          =  0.135
+```
+**(i)** ∂C/∂b³ = (0.135 + 0.140 − 0.035 + 0.135)/4 = **0.094**
+
+**(j)**
+```
+∂C/∂w³₁₁ = (0.731·0.135 + 0.622·0.140 − 0.818·0.035 + 0.731·0.135)/4 = 0.064
+∂C/∂w³₁₂ = (0.5·0.135 + 0.5·0.140 − 0.5·0.035 + 0.5·0.135)/4         = 0.047
+∂C/∂w³₁₃ = (0.731·0.135 + 0.881·0.140 − 0.881·0.035 + 0.953·0.135)/4 = 0.080
+```
+**(k)** b³' = 0 − 0.8·0.094 = **−0.075**
+**(l)** w³' = [1, 1, 0] − 0.8·[0.064, 0.047, 0.080] = **[0.949, 0.962, −0.064]**
+
+Talqin: 4 ta kirishdan 3 tasida y = 0, lekin tarmoq hammasiga ~0.77 deydi. Shuning uchun o'rtacha gradient musbat va hamma og'irliklar hamda bias kamayadi.
+
+> **Imtihon maslahati:** 2-qatlamdagi δ² ham so'ralishi mumkin. 1-masalada w³ ning 2-elementi 0, shuning uchun BP2 bo'yicha δ²₂ = 0·δ³·σ'(z²₂) = 0. Ya'ni 2-yashirin neyronning og'irliklari bu qadamda umuman o'zgarmaydi. 2-masalada esa w³₃ = 0, shuning uchun 3-yashirin neyron o'zgarmaydi. Bunday "nol" joylarni oldindan ko'rish vaqtni tejaydi.
+
+### 14.4 BP1–BP4 isboti
+Hammasi bitta g'oyaga tayanadi: **chain rule** (murakkab funksiya hosilasi). Agar C qandaydir oraliq o'zgaruvchilar u₁, u₂, … orqali x ga bog'liq bo'lsa:
+```
+∂C/∂x = Σₖ (∂C/∂uₖ) · (∂uₖ/∂x)
+```
+Boshlang'ich ta'rif: **δˡⱼ = ∂C/∂zˡⱼ**.
+
+**BP1 isboti** (chiqish qatlami):
+```
+δᴸⱼ = ∂C/∂zᴸⱼ = Σₖ (∂C/∂aᴸₖ)·(∂aᴸₖ/∂zᴸⱼ)
+```
+aᴸₖ = σ(zᴸₖ) faqat o'zining zᴸₖ siga bog'liq. Demak k ≠ j bo'lganda ∂aᴸₖ/∂zᴸⱼ = 0 va yig'indidan faqat k = j qoladi:
+```
+δᴸⱼ = (∂C/∂aᴸⱼ)·(∂aᴸⱼ/∂zᴸⱼ) = (∂C/∂aᴸⱼ)·σ'(zᴸⱼ)          ■
+```
+Quadratic cost uchun ∂C/∂aᴸⱼ = (aᴸⱼ − yⱼ), shuning uchun δᴸ = (aᴸ − y) ⊙ σ'(zᴸ).
+
+**BP2 isboti** (xatoni orqaga uzatish). zˡⱼ keyingi qatlamdagi **barcha** zˡ⁺¹ₖ larga ta'sir qiladi:
+```
+δˡⱼ = ∂C/∂zˡⱼ = Σₖ (∂C/∂zˡ⁺¹ₖ)·(∂zˡ⁺¹ₖ/∂zˡⱼ) = Σₖ (∂zˡ⁺¹ₖ/∂zˡⱼ)·δˡ⁺¹ₖ
+```
+Endi ∂zˡ⁺¹ₖ/∂zˡⱼ ni topamiz:
+```
+zˡ⁺¹ₖ = Σⱼ wˡ⁺¹ₖⱼ·aˡⱼ + bˡ⁺¹ₖ = Σⱼ wˡ⁺¹ₖⱼ·σ(zˡⱼ) + bˡ⁺¹ₖ
+∂zˡ⁺¹ₖ/∂zˡⱼ = wˡ⁺¹ₖⱼ·σ'(zˡⱼ)
+```
+O'rniga qo'yamiz:
+```
+δˡⱼ = Σₖ wˡ⁺¹ₖⱼ·δˡ⁺¹ₖ·σ'(zˡⱼ)
+```
+Σₖ wˡ⁺¹ₖⱼ·δˡ⁺¹ₖ — bu (wˡ⁺¹)ᵀ·δˡ⁺¹ vektorning j-elementi (k bo'yicha yig'ilyapti, ya'ni w ning j-**ustuni**). Shuning uchun δˡ = ((wˡ⁺¹)ᵀδˡ⁺¹) ⊙ σ'(zˡ). ■
+
+**BP3 isboti:**
+```
+∂C/∂bˡⱼ = Σₖ (∂C/∂zˡₖ)·(∂zˡₖ/∂bˡⱼ)
+```
+zˡₖ = Σ wˡₖₕaˡ⁻¹ₕ + bˡₖ ichida bˡⱼ faqat k = j bo'lganda qatnashadi va uning koeffitsienti 1:
+```
+∂C/∂bˡⱼ = (∂C/∂zˡⱼ)·1 = δˡⱼ          ■
+```
+**BP4 isboti:**
+```
+∂C/∂wˡⱼₖ = Σᵢ (∂C/∂zˡᵢ)·(∂zˡᵢ/∂wˡⱼₖ),     zˡᵢ = Σₕ wˡᵢₕ·aˡ⁻¹ₕ + bˡᵢ
+```
+wˡⱼₖ faqat i = j va h = k bo'lgan hadda bor, uning koeffitsienti aˡ⁻¹ₖ:
+```
+∂zˡⱼ/∂wˡⱼₖ = aˡ⁻¹ₖ   →   ∂C/∂wˡⱼₖ = δˡⱼ·aˡ⁻¹ₖ          ■
+```
+
+> **Eslab qolish uchun:** BP1 va BP2 — δ ni topish (birinchisi oxirgi qatlam, ikkinchisi qolganlari). BP3 va BP4 — δ dan gradientga o'tish. Isbotlarda har safar bitta hiyla ishlatiladi: yig'indidagi hadlarning ko'pchiligi 0 ga teng, chunki o'zgaruvchi faqat bitta hadda qatnashadi.
+
+### 14.5 Cross-entropy cost funksiyasi
+
+**Muammo: sekin o'rganish (learning slowdown).** Odam katta xato qilsa, odatda tezroq o'rganadi. Quadratic cost bilan sigmoid neyron esa aksincha ishlaydi: qattiq adashganda juda sekin o'rganadi.
+
+**Ma'ruzadagi tajriba:** bitta neyron, kirish x = 1, kerakli javob y = 0, η = 0.15.
+```
+C = (y − a)²/2
+∂C/∂w = (a − y)·σ'(z)·x = a·σ'(z)          (x = 1, y = 0)
+∂C/∂b = (a − y)·σ'(z)   = a·σ'(z)
+```
+```
+Boshlanish        z     a       σ'(z)    ∂C/∂b (quadratic)
+w = 0.6, b = 0.9  1.5   0.818   0.149    0.818·0.149 = 0.122
+w = b = 2         4     0.982   0.018    0.982·0.018 = 0.017
+```
+Ikkinchi holatda xato kattaroq (0.98 va 0.82), lekin gradient **7 barobar kichik**. Sababi σ'(4) ≈ 0.018: neyron "to'yingan", sigmoid egri chizig'i deyarli tekis. Shuning uchun ikkinchi tarmoq ~150 epoxa davomida deyarli joyidan qimirlamaydi.
+
+![Quadratic va cross-entropy cost bilan o'rganish](figures/f25_cross_entropy.svg)
+
+**Yechim: cross-entropy cost**
+```
+C = −(1/n) · Σₓ [ y·ln a + (1 − y)·ln(1 − a) ]
+```
+**Bu haqiqatan cost funksiyami?** Ikkita shart bajariladi:
+1. **C > 0.** a 0 va 1 orasida, shuning uchun ln a va ln(1 − a) manfiy. Oldidagi minus ishorasi C ni musbat qiladi.
+2. **To'g'ri javobga yaqinlashganda C → 0.** y = 0 va a ≈ 0 bo'lsa, C ≈ −ln(1) = 0. y = 1 va a ≈ 1 bo'lsa ham C ≈ 0.
+
+Misol: y = 1, a = 0.9 → C = −ln 0.9 = 0.105 (kichik). y = 1, a = 0.1 → C = −ln 0.1 = 2.303 (katta).
+
+**Sekin o'rganish muammosini hal qiladimi?** Hosilani hisoblaymiz (a = σ(z)):
+```
+∂C/∂wⱼ = −(1/n) Σₓ ( y/σ(z) − (1 − y)/(1 − σ(z)) ) · ∂σ/∂wⱼ
+       = −(1/n) Σₓ ( y/σ(z) − (1 − y)/(1 − σ(z)) ) · σ'(z)·xⱼ
+       =  (1/n) Σₓ σ'(z)·xⱼ / (σ(z)(1 − σ(z))) · (σ(z) − y)
+```
+σ'(z) = σ(z)(1 − σ(z)), shuning uchun kasrdagi σ'(z) **qisqarib ketadi**:
+```
+∂C/∂wⱼ = (1/n) Σₓ xⱼ·(σ(z) − y)
+∂C/∂b  = (1/n) Σₓ (σ(z) − y)
+```
+Gradient endi faqat xatoga, ya'ni (a − y) ga proporsional. Xato qancha katta bo'lsa, o'rganish shuncha tez. w = b = 2 holatida ∂C/∂b = 0.982, quadratic'dagi 0.017 dan 57 barobar katta. Grafikda cross-entropy bilan ikkala boshlanish ham taxminan bir xil tezlikda o'rganadi.
+
+> **Qachon cross-entropy ishlatiladi?** Chiqish neyronlari sigmoid bo'lsa, deyarli har doim quadratic cost'dan yaxshiroq. Bugun klassifikatsiya modellarining ko'pchiligi (rasm tanish, spam filtri, til modellari) cross-entropy'ning bir turi bilan o'qitiladi.
+
+### 14.6 Deep Learning sari
+
+**Muammo:** tarmoqdagi og'irlik va bias'lar avtomatik o'rganiladi. Natijada har bir neyron nima qilayotganini tushunish qiyin. Olimlar inson miyasi va neyron tarmoqlar qanday ishlashini tushunishga harakat qilmoqda, lekin ikkalasini ham to'liq tushunmasligimiz mumkin.
+
+**G'oya: masalani kichik masalalarga bo'lish.** "Rasmda yuz bormi?" degan savolga bitta neyron javob berishi qiyin. Lekin uni kichikroq savollarga bo'lish mumkin:
+
+![Yuzni aniqlash masalasini bo'lish](figures/f26_deep_face.svg)
+
+Agar kichik savollarning javobi "ha" yoki "ehtimol ha" bo'lsa, chiqish neyroni "bu yuz" deydi. Har bir kichik savolni yana bo'lish mumkin: "Tepada chapda ko'z bormi?" → "Qosh bormi?", "Kipriklar bormi?", "Ko'z qorachig'i bormi?". Bu savollar yanada oddiyroq: ular piksellar darajasidagi chiziq va shakllarni aniqlaydi.
+
+Shunday qilib **ko'p yashirin qatlamli (deep) tarmoq** paydo bo'ladi:
+- birinchi qatlamlar oddiy narsalarni (qirralar, chiziqlar) taniydi;
+- o'rta qatlamlar ularni murakkabroq shakllarga (ko'z, burun) birlashtiradi;
+- oxirgi qatlamlar butun obyekt haqida qaror qiladi.
+
+Muhimi: bu savollarni biz qo'lda yozmaymiz. Tarmoq backprop va gradient descent orqali ularni o'zi o'rganadi.
+
+> **Real hayotda:** smartfonlardagi Face ID, ijtimoiy tarmoqlarda rasmdagi odamlarni belgilash, tibbiyotda rentgen va MRT rasmlaridan kasallikni aniqlash, o'zi yuradigan avtomobillarda piyoda va belgilarni tanish — hammasi ko'p qatlamli (odatda konvolyutsion) neyron tarmoqlarga asoslangan. Ularning birinchi qatlamlari aynan qirra va chiziqlarni aniqlashini tadqiqotchilar vizualizatsiya qilib ko'rsatgan.
+
+---
+
+## 15. Imtihon uchun formulalar ro'yxati
 
 ```
 MAPREDUCE
@@ -1367,6 +1603,11 @@ NEYRON TARMOQ
   BP4: ∂C/∂wⱼₖ = aₖ(oldingi qatlam) · δⱼ
   Yangilash: w' = w − η·∂C/∂w,   b' = b − η·∂C/∂b
   Mini-batch: gradientlarning o'rtachasi olinadi (1/m)
+
+CROSS-ENTROPY
+  C = −(1/n) Σ [y·ln a + (1−y)·ln(1−a)]
+  ∂C/∂wⱼ = (1/n) Σ xⱼ(a − y)      ∂C/∂b = (1/n) Σ (a − y)    (σ' yo'q!)
+  Quadratic: ∂C/∂w = (a − y)σ'(z)x  → a≈0 yoki a≈1 da sekin o'rganadi
 ```
 
 ### Imtihonda ko'p uchraydigan xatolar
@@ -1383,7 +1624,7 @@ NEYRON TARMOQ
 
 <div style="page-break-before: always"></div>
 
-## 15. Mashq masalalar
+## 16. Mashq masalalar
 
 Bu masalalar ma'ruzalardagi va imtihondagi masalalar uslubida tuzilgan, lekin raqamlari yangi. Avval o'zingiz yechib ko'ring, keyin keyingi bo'limdagi javob bilan solishtiring. Barcha javoblar kompyuterda tekshirilgan.
 
@@ -1697,7 +1938,51 @@ Yordam: ln 9 = 2.197, ln(7/3) = 0.847, ln 1.5 = 0.405, ln 3 = 1.099.
 
 <div style="page-break-before: always"></div>
 
-## 15-bo'lim javoblari
+### Qo'shimcha masalalar: 12-hafta (Cross-entropy, BP isboti, mini-batch)
+
+### K1. Quadratic va cross-entropy: bitta qadam
+Bitta neyron: x = 1, y = 1, w = −1, b = −1, η = 0.5.
+Yordam: σ(−2) = 0.119, σ(−1.908) = 0.129, σ(−1.119) = 0.246.
+
+- (a) z, a ni toping. Neyron qanchalik adashgan?
+- (b) Quadratic cost bilan ∂C/∂b ni hisoblang va w, b ni yangilang. Yangi a qancha?
+- (c) Cross-entropy cost bilan xuddi shuni bajaring.
+- (d) Qaysi cost bilan neyron to'g'ri javobga tezroq yaqinlashdi va nima uchun?
+
+### K2. Cross-entropy qiymatlari
+Bitta misol uchun C = −[y·ln a + (1 − y)·ln(1 − a)] ni hisoblang:
+
+(a) y = 1, a = 0.9; (b) y = 1, a = 0.5; (c) y = 1, a = 0.1; (d) y = 0, a = 0.98.
+
+Yordam: ln 0.9 = −0.105, ln 0.5 = −0.693, ln 0.1 = −2.303, ln 0.02 = −3.912.
+Natijalardan qanday xulosa chiqarish mumkin?
+
+### K3. Cross-entropy, ikki misolli batch
+Uch kirishli bitta neyron: w = [0.5, −0.5, 0], b = 0.
+Misollar: x₁ = (1, 0, 1), y₁ = 1 va x₂ = (0, 1, 1), y₂ = 0.
+Yordam: σ(0.5) = 0.622, σ(−0.5) = 0.378, ln 0.622 = −0.475.
+
+- (a) Har bir misol uchun z va a ni toping.
+- (b) Cross-entropy cost C ni hisoblang (n = 2).
+- (c) ∂C/∂w₁, ∂C/∂w₂, ∂C/∂w₃, ∂C/∂b ni toping.
+- (d) Nima uchun ∂C/∂w₃ = 0 va ∂C/∂b = 0 chiqdi?
+
+### K4. 14.2-masaladagi tarmoq uchun δ²
+14.2 dagi 1-masala tarmog'ida 1-kirish (x₁ = (0, 0), ¹δ³ = 0.092) uchun:
+
+- (a) ¹δ² ni BP2 bo'yicha hisoblang.
+- (b) Nima uchun 2-yashirin neyronning δ si har qanday kirishda 0?
+- (c) ∂C/∂w² bu kirish uchun qanday? Nima uchun?
+
+### K5. Isbot savollari
+1. BP3 ni isbotlang: ∂C/∂bˡⱼ = δˡⱼ.
+2. BP1 isbotida Σₖ (∂C/∂aᴸₖ)(∂aᴸₖ/∂zᴸⱼ) yig'indisidan nima uchun faqat bitta had qoladi?
+3. Cross-entropy hosilasida σ'(z) qanday qisqarib ketadi? Bitta qatorda ko'rsating.
+4. Quadratic cost bilan chiqish neyroni a ≈ 1, y = 0 holatida nima uchun sekin o'rganadi?
+
+<div style="page-break-before: always"></div>
+
+## 16-bo'lim javoblari
 
 ### M1 javobi
 **(a)** 1-Mapper: (big,1) (data,1) (big,1) (data,1) (map,1) → 5 juftlik. 2-Mapper: (map,1) (big,1) (data,1) → 3 juftlik. **Jami 8 ta.**
@@ -2350,3 +2635,73 @@ no : 0.847 + 0.405 = 1.252
 2. error/(1 − error) = 0, ya'ni to'g'ri yozuvlarning og'irligi 0 ga tushadi. Ovoz og'irligi log((1 − 0)/0) = log(∞), aniqlanmagan. Amalda bunday holatda kichik son qo'shiladi yoki algoritm to'xtatiladi.
 3. log(0.5/0.5) = log 1 = **0**. Model tanga tashlash bilan bir xil, ovozi hisobga olinmaydi.
 4. Bitta tanlovda ma'lum yozuv tushmaslik ehtimoli 1 − 1/5 = 0.8. 5 ta tanlovda: 0.8⁵ = **0.328**. Demak yozuvning bootstrap namunaga tushish ehtimoli ≈ 67%. d juda katta bo'lsa (1 − 1/d)^d → 1/e ≈ 0.368, ya'ni har bir bootstrap'ga asl yozuvlarning ≈ **63.2%** i tushadi.
+
+<div style="page-break-before: always"></div>
+
+### Qo'shimcha masalalar javoblari: 12-hafta
+
+### K1 javobi
+**(a)** z = −1·1 − 1 = −2, a = σ(−2) = 0.119. Kerakli javob 1, neyron 0.119 deyapti, ya'ni qattiq adashgan.
+
+**(b) Quadratic:**
+```
+σ'(z) = 0.119·0.881 = 0.105
+∂C/∂b = (a − y)·σ'(z) = (0.119 − 1)·0.105 = −0.881·0.105 = −0.092
+∂C/∂w = x·(−0.092)  = −0.092
+w = −1 + 0.5·0.092 = −0.954     b = −0.954
+yangi z = −1.908  →  a = 0.129
+```
+**(c) Cross-entropy:**
+```
+∂C/∂b = a − y = 0.119 − 1 = −0.881
+∂C/∂w = x·(a − y) = −0.881
+w = −1 + 0.5·0.881 = −0.560     b = −0.560
+yangi z = −1.119  →  a = 0.246
+```
+**(d)** Cross-entropy bilan a bir qadamda 0.119 → 0.246 ga ko'tarildi, quadratic bilan esa faqat 0.129 ga. Quadratic gradientda σ'(z) = 0.105 ko'paytuvchisi bor va u gradientni ~10 barobar kichraytiradi. Cross-entropy'da bu ko'paytuvchi qisqarib ketadi.
+
+### K2 javobi
+```
+(a) y = 1, a = 0.9 :  −ln 0.9 = 0.105
+(b) y = 1, a = 0.5 :  −ln 0.5 = 0.693
+(c) y = 1, a = 0.1 :  −ln 0.1 = 2.303
+(d) y = 0, a = 0.98:  −ln(1 − 0.98) = −ln 0.02 = 3.912
+```
+Xulosa: to'g'ri javobga yaqin bo'lsa cost 0 ga yaqin. Model ishonch bilan noto'g'ri javob bersa (c, d), cost juda katta bo'ladi. Cross-entropy "ishonchli xato"ni qattiq jazolaydi, shuning uchun model undan tez qutuladi.
+
+### K3 javobi
+**(a)**
+```
+x₁: z = 0.5·1 − 0.5·0 + 0·1 + 0 =  0.5   →  a = 0.622
+x₂: z = 0.5·0 − 0.5·1 + 0·1 + 0 = −0.5   →  a = 0.378
+```
+**(b)**
+```
+x₁ (y = 1): −ln 0.622        = 0.475
+x₂ (y = 0): −ln(1 − 0.378)   = −ln 0.622 = 0.475
+C = (0.475 + 0.475)/2 = 0.475
+```
+**(c)** ∂C/∂wⱼ = (1/n)·Σ xⱼ·(a − y). Xatolar: x₁ uchun 0.622 − 1 = −0.378, x₂ uchun 0.378 − 0 = 0.378.
+```
+∂C/∂w₁ = (1·(−0.378) + 0·0.378)/2 = −0.189
+∂C/∂w₂ = (0·(−0.378) + 1·0.378)/2 =  0.189
+∂C/∂w₃ = (1·(−0.378) + 1·0.378)/2 =  0
+∂C/∂b  = (−0.378 + 0.378)/2       =  0
+```
+**(d)** 3-kirish ikkala misolda ham 1. Ikki misolning xatolari teng va qarama-qarshi ishorali: birinchisi "oshir", ikkinchisi "kamaytir" deydi. O'rtacha 0. Bias ham xuddi shunday, chunki u har doim 1 ga ko'paytiriladigan kirishga o'xshaydi.
+
+### K4 javobi
+**(a)** z²(x₁) = [−1, 0, 1], σ'(z²) = [0.269·0.731, 0.5·0.5, 0.731·0.269] = [0.197, 0.25, 0.197].
+```
+(w³)ᵀ·¹δ³ = [1·0.092, 0·0.092, −1·0.092] = [0.092, 0, −0.092]
+¹δ² = [0.092·0.197, 0·0.25, −0.092·0.197] = [0.018, 0, −0.018]
+```
+**(b)** BP2 da δ²₂ = w³₁₂·δ³·σ'(z²₂), w³₁₂ = 0. 2-yashirin neyron chiqishga umuman ulanmagan, shuning uchun u xatoga hech qanday hissa qo'shmaydi.
+
+**(c)** ∂C/∂w² = δ²·(a¹)ᵀ, a¹ = x₁ = (0, 0). Shuning uchun bu kirish uchun ∂C/∂w² = 0 (3 × 2 nol matritsa). Kirish 0 bo'lsa, unga ulangan og'irliklar o'zgarmaydi (BP4). Bias'lar esa o'zgaradi: ∂C/∂b² = ¹δ² = [0.018, 0, −0.018].
+
+### K5 javoblari
+1. ∂C/∂bˡⱼ = Σₖ (∂C/∂zˡₖ)(∂zˡₖ/∂bˡⱼ). zˡₖ = Σₕ wˡₖₕaˡ⁻¹ₕ + bˡₖ, shuning uchun ∂zˡₖ/∂bˡⱼ = 1 (agar k = j), aks holda 0. Yig'indidan faqat k = j qoladi: ∂C/∂bˡⱼ = ∂C/∂zˡⱼ = δˡⱼ.
+2. aᴸₖ = σ(zᴸₖ) faqat o'z zᴸₖ siga bog'liq. k ≠ j bo'lsa, zᴸⱼ o'zgarganda aᴸₖ o'zgarmaydi, ya'ni ∂aᴸₖ/∂zᴸⱼ = 0.
+3. Qavs ichidagi ifoda umumiy maxrajga keltiriladi: y/σ − (1 − y)/(1 − σ) = (y − σ)/(σ(1 − σ)). Uni σ'(z) = σ(1 − σ) ga ko'paytirsak, maxraj qisqaradi va faqat (y − σ) qoladi. Minus ishora bilan (σ(z) − y) chiqadi.
+4. ∂C/∂w = (a − y)·σ'(z)·x. a ≈ 1 bo'lsa σ'(z) = a(1 − a) ≈ 0, shuning uchun xato (a − y ≈ 1) katta bo'lsa ham gradient deyarli 0 bo'ladi.
