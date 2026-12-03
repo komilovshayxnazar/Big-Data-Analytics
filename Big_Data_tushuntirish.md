@@ -3070,7 +3070,7 @@ Z³ = [1.193, 1.112, 1.262, 1.343]
 
 ## 18. Uy vazifasi uslubidagi mashq masalalar
 
-Bu masalalar HW1 va HW2 bilan bir xil formatda tuzilgan: savollar ketma-ketligi, ball taqsimoti va yaxlitlash qoidalari ham o'sha. Raqamlar boshqa. Har bir variantni 90 daqiqada, kalkulyator bilan yechib ko'ring. A va B variantlarining javoblari H9 dan keyin, backprop'ga bag'ishlangan C, Apriori/decision tree'ga bag'ishlangan D, MapReduce/AdaBoost'ga bag'ishlangan E va neyron tarmoq/least squares'ga bag'ishlangan F variantlarining javoblari esa har birining o'zidan keyin berilgan. Barcha javoblar kompyuterda tekshirilgan.
+Bu masalalar HW1 va HW2 bilan bir xil formatda tuzilgan: savollar ketma-ketligi, ball taqsimoti va yaxlitlash qoidalari ham o'sha. Raqamlar boshqa. Har bir variantni 90 daqiqada, kalkulyator bilan yechib ko'ring. A va B variantlarining javoblari H9 dan keyin, backprop'ga bag'ishlangan C, Apriori/decision tree'ga bag'ishlangan D, MapReduce/AdaBoost'ga bag'ishlangan E, neyron tarmoq/least squares'ga bag'ishlangan F va K-means/Jaccard'ga bag'ishlangan G variantlarining javoblari esa har birining o'zidan keyin berilgan. Barcha javoblar kompyuterda tekshirilgan.
 
 ### Variant A (HW1 uslubida)
 
@@ -4357,3 +4357,230 @@ z = 0 da neyron eng tez o'rganadi: gradient σ'(z) ga proporsional. |z| katta bo
 | h | **F** | Maksimum z = 0 da, lekin qiymati 0.5·0.5 = **0.25**. |
 | i | **F** | Sigmoid chiqishi hech qachon aynan 0 yoki 1 bo'lmaydi, shuning uchun C > 0. "To'g'ri sinf" tanlansa ham, C faqat 0 ga yaqinlashadi. |
 | j | **F** | Training va test rasmlarni turli 250 kishidan iborat guruhlar yozgan. Model yangi qo'lyozmada tekshiriladi. |
+
+<div style="page-break-before: always"></div>
+
+### Variant G (K-means va Jaccard)
+
+HW1 dagi tavsiya masalasi faqat user-based Jaccard'ni so'raydi. Bu variantda item-based usul ham bor. K-means bo'yicha: bir necha iteratsiyali to'liq hisob, MapReduce versiyasi, silhouette score va boshlang'ich markazlarning natijaga ta'siri.
+
+### H32. K-means to'liq hisob [30 ball]
+K = 2, Evklid masofasi. Boshlang'ich markazlar: c₁ = A, c₂ = B.
+```
+A(1, 1)   B(2, 1)   C(1, 3)   D(5, 4)   E(6, 5)   F(7, 4)   G(4, 3)
+```
+- (a) 1-iteratsiya: har bir nuqtaning c₁ va c₂ gacha masofasi va klasteri.
+- (b) Yangi markazlarni toping.
+- (c) Yana biriktiring va markazlarni yangilang. Algoritm qachon to'xtaydi?
+- (d) Yakuniy klasterlar, markazlar va SSE (markazgacha masofa kvadratlari yig'indisi).
+- (e) Nima uchun boshlang'ich markazlar yomon tanlangan, lekin natija baribir yaxshi chiqdi?
+
+### H33. K-means MapReduce bilan [15 ball]
+H32 ning 2-iteratsiyasi: markazlar c₁ = (1, 2), c₂ = (4.8, 3.4). M0 Mapper A, B, C, D ni, M1 Mapper E, F, G ni oladi.
+- (a) Mapper'larga nima broadcast qilinadi? Nima uchun bu arzon?
+- (b) M0 va M1 chiqishlari: `<markaz, (nuqta, d²)>`.
+- (c) Reducer chiqishi: yangi markazlar va SSD.
+- (d) Mapper'larda combine ishlatilsa, ular nimani chiqaradi? Reducer yangi markazni qanday topadi?
+
+### H34. Boshlang'ich markazlar ta'siri [15 ball]
+Bir o'lchamli nuqtalar: 1, 2, 6, 7, 8, 14. K = 2. Masofa |x − c|.
+- (a) Boshlang'ich markazlar 1 va 14: yakuniy klasterlar va SSE.
+- (b) Boshlang'ich markazlar 1 va 2: yakuniy klasterlar va SSE.
+- (c) Boshlang'ich markazlar 6 va 14: yakuniy klasterlar va SSE.
+- (d) Qaysi natija eng yaxshi? Amalda bu muammo qanday hal qilinadi?
+
+### H35. Silhouette score [10 ball]
+H32 ning yakuniy klasterlari uchun:
+- (a) A nuqtaning silhouette qiymatini toping.
+- (b) G nuqtaning silhouette qiymatini toping.
+- (c) Natijalarni izohlang: qaysi nuqta yaxshi klasterlangan, qaysi biri chegarada?
+
+### H36. User-based va item-based Jaccard [20 ball]
+```
+      M1  M2  M3  M4  M5  M6
+U1     1   1   1   0   0   0
+U2     0   1   1   1   1   0
+U3     1   0   1   0   0   1
+U4     0   0   0   1   1   1
+U5     0   1   1   0   1   0
+```
+- (a) Har bir foydalanuvchini to'plam ko'rinishida yozing.
+- (b) Jaccard(U5, Uᵢ) ni i = 1..4 uchun toping.
+- (c) U5 ga eng o'xshash 2 ta foydalanuvchi orqali tavsiya ro'yxati.
+- (d) Item-based: U5 ko'rmagan har bir film (M1, M4, M6) uchun U5 ko'rgan filmlar (M2, M3, M5) bilan Jaccard o'xshashligini toping. Qaysi film birinchi tavsiya qilinadi?
+- (e) Nima uchun Jaccard ikkalasi ham ko'rmagan filmlarni (0–0) hisobga olmaydi?
+
+### H37. True/False [10 ball]
+- a. K-means natijasi boshlang'ich markazlarga bog'liq emas.
+- b. K-means'da har iteratsiyada SSE kamayadi yoki o'zgarmaydi.
+- c. K-means'da k ni algoritm o'zi aniqlaydi.
+- d. Eng yaqin markazni topish uchun masofa kvadratlarini solishtirish yetarli.
+- e. Silhouette qiymati manfiy bo'lsa, nuqta noto'g'ri klasterda bo'lishi ehtimoli katta.
+- f. K-means MapReduce versiyasida nuqtalar Reducer'larga broadcast qilinadi.
+- g. Jaccard(A, B) = Jaccard(B, A).
+- h. Jaccard(A, B) = 1 bo'lsa, A va B to'plamlar bir xil.
+- i. Item-based usulda foydalanuvchilar emas, filmlar orasidagi o'xshashlik hisoblanadi.
+- j. Ikki foydalanuvchi bir nechta umumiy film ko'rgan bo'lsa ham, ularning Jaccard o'xshashligi 0 bo'lishi mumkin.
+
+<div style="page-break-before: always"></div>
+
+### Variant G javoblari
+
+### H32 javobi
+**Maslahat:** eng yaqin markazni topish uchun d² ni solishtirish yetarli (ildiz olish shart emas). Quyida ikkalasi ham ko'rsatilgan.
+
+**(a)** c₁ = (1, 1), c₂ = (2, 1):
+```
+Nuqta    c₁ gacha d² (d)    c₂ gacha d² (d)    Klaster
+A(1,1)    0  (0)             1  (1)             1
+B(2,1)    1  (1)             0  (0)             2
+C(1,3)    4  (2)             5  (2.24)          1
+D(5,4)   25  (5)            18  (4.24)          2
+E(6,5)   41  (6.40)         32  (5.66)          2
+F(7,4)   45  (6.71)         34  (5.83)          2
+G(4,3)   13  (3.61)          8  (2.83)          2
+```
+**(b)**
+```
+c₁ = ((1 + 1)/2, (1 + 3)/2)                         = (1, 2)
+c₂ = ((2+5+6+7+4)/5, (1+4+5+4+3)/5) = (24/5, 17/5)  = (4.8, 3.4)
+```
+**(c) 2-iteratsiya** (c₁ = (1, 2), c₂ = (4.8, 3.4)):
+```
+Nuqta    c₁ gacha d² (d)    c₂ gacha d² (d)    Klaster
+A(1,1)    1  (1)            20.2  (4.49)        1
+B(2,1)    2  (1.41)         13.6  (3.69)        1   ← o'zgardi
+C(1,3)    1  (1)            14.6  (3.82)        1
+D(5,4)   20  (4.47)          0.4  (0.63)        2
+E(6,5)   34  (5.83)          4.0  (2)           2
+F(7,4)   40  (6.32)          5.2  (2.28)        2
+G(4,3)   10  (3.16)          0.8  (0.89)        2
+
+c₁ = ((1+2+1)/3, (1+1+3)/3) = (4/3, 5/3) ≈ (1.33, 1.67)
+c₂ = ((5+6+7+4)/4, (4+5+4+3)/4) = (22/4, 16/4) = (5.5, 4)
+```
+**3-iteratsiya** (c₁ = (1.33, 1.67), c₂ = (5.5, 4)):
+```
+A: 0.56 | 29.25 → 1    B: 0.89 | 21.25 → 1    C: 1.89 | 21.25 → 1
+D: 18.89 | 0.25 → 2    E: 32.89 | 1.25 → 2    F: 37.56 | 2.25 → 2
+G: 8.89 | 3.25 → 2
+```
+Hech bir nuqta klasterini o'zgartirmadi → **STOP**.
+
+**(d)**
+```
+Klaster 1 = {A, B, C},     markaz (4/3, 5/3)
+Klaster 2 = {D, E, F, G},  markaz (5.5, 4)
+SSE = (0.556 + 0.889 + 1.889) + (0.25 + 1.25 + 2.25 + 3.25) = 3.333 + 7 = 10.333
+```
+**(e)** Ikkala boshlang'ich markaz ham chap pastki guruhda edi, shuning uchun 1-iteratsiyada B noto'g'ri klasterga tushdi. Lekin c₂ ga ko'p nuqta yig'ilgani uchun u o'ng tomonga "tortildi" (4.8, 3.4), va 2-iteratsiyada B o'z joyiga qaytdi. Ma'lumotda ikki guruh aniq ajralgan bo'lsa, K-means ko'pincha o'zini tuzatadi. H34 da bu har doim ham shunday emasligi ko'rsatilgan.
+
+### H33 javobi
+**(a)** k = 2 ta markaz: c₁ = (1, 2), c₂ = (4.8, 3.4). Markazlar soni juda kichik (k ta son juftligi), nuqtalar esa millionlab bo'lishi mumkin. Shuning uchun nuqtalarni ko'chirmasdan markazlarni har bir Mapper'ga yuborish arzon.
+
+**(b)**
+```
+M0: <c₁, ((1,1), 1)>,  <c₁, ((2,1), 2)>,  <c₁, ((1,3), 1)>,  <c₂, ((5,4), 0.4)>
+M1: <c₂, ((6,5), 4.0)>,  <c₂, ((7,4), 5.2)>,  <c₂, ((4,3), 0.8)>
+```
+**(c)**
+```
+c₁: [(1,1), (2,1), (1,3)]          → yangi markaz (4/3, 5/3)
+                                     Σd² = 1 + 2 + 1 = 4
+c₂: [(5,4), (6,5), (7,4), (4,3)]   → yangi markaz (5.5, 4)
+                                     Σd² = 0.4 + 4 + 5.2 + 0.8 = 10.4
+<"SSD", 4 + 10.4 = 14.4>
+```
+SSD eski markazlarga nisbatan hisoblangan (14.4). Yangi markazlar bilan u 10.333 ga tushadi (H32(d)).
+
+**(d)** Combine har bir markaz uchun (koordinatalar yig'indisi, nuqtalar soni, Σd²) ni chiqaradi. Bu o'rtacha qiymatni combine qilish usuli bilan bir xil (H23):
+```
+M0: <c₁, ((4, 5), 3, 4)>,     <c₂, ((5, 4), 1, 0.4)>
+M1: <c₂, ((17, 12), 3, 10.0)>
+Reducer c₂: ((5 + 17)/(1 + 3), (4 + 12)/(1 + 3)) = (22/4, 16/4) = (5.5, 4)
+```
+
+### H34 javobi
+**(a)** Markazlar 1 va 14:
+```
+1, 2, 6, 7 → c=1 ga yaqinroq (7: |7−1| = 6 < |7−14| = 7);  8, 14 → c=14
+Yangi markazlar: (1+2+6+7)/4 = 4,   (8+14)/2 = 11
+Qayta: 6 → |6−4| = 2 < 5,  7 → 3 < 4,  8 → 4 > 3   → o'zgarish yo'q, STOP
+Klasterlar {1, 2, 6, 7}, {8, 14}
+SSE = (9 + 4 + 4 + 9) + (9 + 9) = 44
+```
+**(b)** Markazlar 1 va 2:
+```
+1 → c=1;  2, 6, 7, 8, 14 → c=2           Markazlar: 1,  (2+6+7+8+14)/5 = 7.4
+Qayta: 2 → |2−1| = 1 < 5.4 → 1-klasterga
+{1, 2}, {6, 7, 8, 14}                    Markazlar: 1.5,  35/4 = 8.75
+Qayta: 6 → |6−1.5| = 4.5 > 2.75 → o'zgarish yo'q, STOP
+SSE = (0.25 + 0.25) + (7.5625 + 3.0625 + 0.5625 + 27.5625) = 0.5 + 38.75 = 39.25
+```
+**(c)** Markazlar 6 va 14:
+```
+1, 2, 6, 7, 8 → c=6  (8: |8−6| = 2 < 6);  14 → c=14
+Markazlar: (1+2+6+7+8)/5 = 4.8,  14.  Qayta: 8 → 3.2 < 6 → o'zgarish yo'q, STOP
+Klasterlar {1, 2, 6, 7, 8}, {14}
+SSE = (14.44 + 7.84 + 1.44 + 4.84 + 10.24) + 0 = 38.8
+```
+**(d)** Eng kichik SSE — **(c), 38.8**. Uchta start uchta har xil natija berdi, (a) va (b) esa mahalliy (lokal) minimumda to'xtab qoldi. Amalda K-means turli boshlang'ich markazlar bilan bir necha marta ishga tushiriladi va SSE eng kichik natija tanlanadi.
+
+### H35 javobi
+**(a)** A(1, 1), o'z klasteri {B, C}, boshqa klaster {D, E, F, G}:
+```
+i = (d(A,B) + d(A,C))/2 = (1 + 2)/2 = 1.5
+n = (d(A,D) + d(A,E) + d(A,F) + d(A,G))/4 = (5 + 6.403 + 6.708 + 3.606)/4 = 5.429
+s = (5.429 − 1.5)/5.429 = 0.724
+```
+**(b)** G(4, 3), o'z klasteri {D, E, F}, boshqa klaster {A, B, C}:
+```
+i = (√2 + √8 + √10)/3 = (1.414 + 2.828 + 3.162)/3 = 2.468
+n = (√13 + √8 + 3)/3  = (3.606 + 2.828 + 3)/3     = 3.145
+s = (3.145 − 2.468)/3.145 = 0.215
+```
+**(c)** A yaxshi klasterlangan (0.724): o'z guruhiga yaqin, boshqasidan uzoq. G chegaraga yaqin (0.215): u ikki guruh orasida joylashgan, o'z klasteridagi nuqtalargacha o'rtacha masofa boshqa klasternikidan unchalik kichik emas. Qiymat musbat, shuning uchun G noto'g'ri klasterda emas.
+
+### H36 javobi
+**(a)**
+```
+U1 = {M1, M2, M3}          U4 = {M4, M5, M6}
+U2 = {M2, M3, M4, M5}      U5 = {M2, M3, M5}
+U3 = {M1, M3, M6}
+```
+**(b)**
+```
+J(U5, U1) = |{M2,M3}|    / |{M1,M2,M3,M5}|        = 2/4 = 0.50
+J(U5, U2) = |{M2,M3,M5}| / |{M2,M3,M4,M5}|        = 3/4 = 0.75
+J(U5, U3) = |{M3}|       / |{M1,M2,M3,M5,M6}|     = 1/5 = 0.20
+J(U5, U4) = |{M5}|       / |{M2,M3,M4,M5,M6}|     = 1/5 = 0.20
+```
+**(c)** Eng o'xshash 2 kishi: U2 (0.75), U1 (0.50). U2 → M4, U1 → M1. Tavsiya: **{M1, M4}** (U2 o'xshashroq, shuning uchun M4 birinchi).
+
+**(d)** Ustunlar (filmni kim ko'rgan):
+```
+M1 = {U1, U3}   M2 = {U1, U2, U5}   M3 = {U1, U2, U3, U5}
+M4 = {U2, U4}   M5 = {U2, U4, U5}   M6 = {U3, U4}
+
+          M2            M3            M5            Eng kattasi
+M1    1/4 = 0.25    2/4 = 0.50    0/5 = 0       0.50 (M3)
+M4    1/4 = 0.25    1/5 = 0.20    2/3 = 0.667   0.667 (M5)
+M6    0/5 = 0       1/5 = 0.20    1/4 = 0.25    0.25 (M5)
+```
+Birinchi **M4** (M5 ga juda o'xshash: M5 ni ko'rganlarning 2 tasi M4 ni ham ko'rgan), keyin M1, keyin M6. Ikkala usul ham bir xil 2 ta filmni tanladi.
+
+**(e)** Har bir foydalanuvchi filmlarning juda kichik qismini ko'radi, shuning uchun "ikkalasi ham ko'rmagan" filmlar juda ko'p. Ularni o'xshashlik sifatida hisoblasak, deyarli hamma juftlik o'xshash bo'lib chiqadi. Ikkala odamning ham bir filmni ko'rmagani ular haqida hech narsa demaydi.
+
+### H37 javobi
+| | Javob | Izoh |
+|---|---|---|
+| a | **F** | H34 da uchta start uch xil natija berdi. |
+| b | **T** | Biriktirish ham, markazni o'rtachaga ko'chirish ham SSE ni oshirmaydi. Shuning uchun algoritm albatta to'xtaydi (lekin lokal minimumda bo'lishi mumkin). |
+| c | **F** | k oldindan beriladi. Uni tanlash uchun turli k da silhouette yoki SSE solishtiriladi. |
+| d | **T** | √ o'suvchi funksiya, tartib o'zgarmaydi (H32 dagi maslahat). |
+| e | **T** | s < 0 → boshqa klasterdagi nuqtalar o'zinikidan yaqinroq. |
+| f | **F** | **Markazlar** Mapper'larga broadcast qilinadi, nuqtalar joyida qoladi. |
+| g | **T** | Kesishma va birlashma simmetrik. |
+| h | **T** | \|A∩B\| = \|A∪B\| faqat A = B bo'lganda. |
+| i | **T** | Ustunlar (filmni kim ko'rgan) solishtiriladi (H36(d)). |
+| j | **F** | Umumiy film bo'lsa, kesishma ≥ 1, demak Jaccard > 0. |
