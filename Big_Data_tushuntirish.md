@@ -3070,7 +3070,7 @@ Z³ = [1.193, 1.112, 1.262, 1.343]
 
 ## 18. Uy vazifasi uslubidagi mashq masalalar
 
-Bu masalalar HW1 va HW2 bilan bir xil formatda tuzilgan: savollar ketma-ketligi, ball taqsimoti va yaxlitlash qoidalari ham o'sha. Raqamlar boshqa. Har bir variantni 90 daqiqada, kalkulyator bilan yechib ko'ring. A va B variantlarining javoblari H9 dan keyin, backprop'ga bag'ishlangan C, Apriori/decision tree'ga bag'ishlangan D, MapReduce/AdaBoost'ga bag'ishlangan E, neyron tarmoq/least squares'ga bag'ishlangan F, K-means/Jaccard'ga bag'ishlangan G, data mining/klassifikatsiyaga bag'ishlangan H va Hadoop/Cloud'ga bag'ishlangan I variantlarining javoblari esa har birining o'zidan keyin berilgan. Barcha javoblar kompyuterda tekshirilgan.
+Bu masalalar HW1 va HW2 bilan bir xil formatda tuzilgan: savollar ketma-ketligi, ball taqsimoti va yaxlitlash qoidalari ham o'sha. Raqamlar boshqa. Har bir variantni 90 daqiqada, kalkulyator bilan yechib ko'ring. A va B variantlarining javoblari H9 dan keyin, backprop'ga bag'ishlangan C, Apriori/decision tree'ga bag'ishlangan D, MapReduce/AdaBoost'ga bag'ishlangan E, neyron tarmoq/least squares'ga bag'ishlangan F, K-means/Jaccard'ga bag'ishlangan G, data mining/klassifikatsiyaga bag'ishlangan H, Hadoop/Cloud'ga bag'ishlangan I va cross-entropy/deep learning'ga bag'ishlangan J variantlarining javoblari esa har birining o'zidan keyin berilgan. Barcha javoblar kompyuterda tekshirilgan.
 
 ### Variant A (HW1 uslubida)
 
@@ -5000,3 +5000,227 @@ Tanlov: **R3 (9000)** va **R4 (4000)**. R5 da tunda 20 000 kishi bor, lekin ular
 | h | **T** | Pig — Yahoo, HBase — Powerset, Hive — Facebook. |
 | i | **F** | Teskari: minglab arzon commodity PC ishlatgan (H48(e)). |
 | j | **F** | Map natijalari Mapper'larning lokal diskida saqlanadi. Faqat Reducer qayta ishga tushadi. |
+
+<div style="page-break-before: always"></div>
+
+### Variant J (Cross-entropy va Deep Learning)
+
+Bu variant 14.5 va 14.6-bo'limlarni qamraydi: sekin o'rganish muammosi raqamlarda, cross-entropy cost va uning gradienti, hosilaning keltirib chiqarilishi va deep learning g'oyasi. Barcha sonlarni 0.001 gacha yaxlitlang.
+
+### H50. Sekin o'rganish: quadratic va cross-entropy [25 ball]
+Bitta neyron, kirish x = 1, kerakli javob y = 0, η = 0.4. Ikki xil boshlanish: (i) w = b = 0.5; (ii) w = b = 1.5.
+```
+z :  0.416  0.884  1      2.238  2.966  3
+σ :  0.603  0.708  0.731  0.904  0.951  0.953
+```
+- (a) Har bir boshlanish uchun z, a, σ'(z) ni toping. Qaysi holatda neyron qattiqroq adashgan?
+- (b) Quadratic cost C = (y − a)²/2 uchun ∂C/∂b ni toping (x = 1 bo'lgani uchun ∂C/∂w ham shunga teng).
+- (c) Cross-entropy uchun ∂C/∂b ni toping.
+- (d) Har bir boshlanish uchun cross-entropy gradienti quadratic'dan necha barobar katta?
+- (e) Har bir holat va har bir cost uchun bitta qadam bajaring: yangi w = b, yangi z va a.
+- (f) Natijalardan xulosa chiqaring.
+
+### H51. Cross-entropy qiymatlari [15 ball]
+4 ta misol: (y, a) = (1, 0.9), (1, 0.6), (0, 0.2), (0, 0.95).
+Yordam: ln 0.9 = −0.105, ln 0.6 = −0.511, ln 0.8 = −0.223, ln 0.05 = −2.996, ln 0.001 = −6.908.
+- (a) Har bir misol uchun cross-entropy hadini va o'rtacha C ni toping.
+- (b) Xuddi shu misollar uchun quadratic cost ½(y − a)² va uning o'rtachasini toping.
+- (c) Qaysi misol eng katta hissa qo'shadi? Nima uchun?
+- (d) y = 0, a = 0.999 bo'lsa, ikkala cost qancha? Quadratic cost qanday chegaradan oshmaydi?
+
+### H52. Cross-entropy bilan batch gradient [20 ball]
+Ikki kirishli neyron: w = (1, −1), b = 0, η = 0.6. Batch (n = 3):
+```
+x₁ = (1, 0), y₁ = 1      x₂ = (0, 1), y₂ = 1      x₃ = (1, 1), y₃ = 0
+
+z :  −1     0     1      −0.854  0.1    1.054
+σ :  0.269  0.5   0.731  0.299   0.525  0.742
+ln 0.731 = −0.313,  ln 0.269 = −1.313,  ln 0.5 = −0.693
+ln 0.742 = −0.298,  ln 0.299 = −1.207,  ln 0.475 = −0.744
+```
+- (a) Har bir misol uchun z, a va xato (a − y).
+- (b) Cross-entropy cost C.
+- (c) ∂C/∂w₁, ∂C/∂w₂, ∂C/∂b.
+- (d) w va b ni yangilang.
+- (e) Yangi parametrlar bilan C ni qayta hisoblang. Cost kamaydimi?
+
+### H53. Hosila va isbot [15 ball]
+- (a) Cross-entropy C haqiqatan cost funksiyasi ekanini ko'rsating: (i) C > 0, (ii) to'g'ri javobga yaqinlashganda C → 0.
+- (b) Bitta misol uchun ∂C/∂a ni toping.
+- (c) σ'(z) = σ(z)(1 − σ(z)) dan foydalanib, ∂C/∂b = a − y ekanini ko'rsating.
+- (d) Nima uchun quadratic cost'da σ'(z) qisqarmaydi va bu qanday muammoga olib keladi?
+
+### H54. Deep Learning [15 ball]
+- (a) "Rasmda avtomobil bormi?" degan savolni kamida 4 ta kichik savolga bo'ling. Ulardan birini yana 3 ta oddiyroq savolga bo'ling.
+- (b) Ko'p qatlamli tarmoqda birinchi, o'rta va oxirgi qatlamlar nimani taniydi?
+- (c) MNIST uchun ikkita tarmoq: 784-30-10 va 784-30-30-30-10. Har birining parametrlari soni?
+- (d) Kichik savollarni (masalan, "g'ildirak bormi?") kim yozadi: dasturchimi yoki tarmoqmi? Qanday qilib?
+- (e) Nima uchun tarmoq yaxshi ishlasa ham, har bir neyron nima qilayotganini tushunish qiyin?
+
+### H55. True/False [10 ball]
+- a. Quadratic cost va sigmoid bilan neyron qattiq adashganda eng tez o'rganadi.
+- b. Cross-entropy'da gradient (a − y) ga proporsional.
+- c. Cross-entropy cost manfiy bo'lishi mumkin.
+- d. Cross-entropy'ga o'tganda BP1 formulasi o'zgaradi, BP2–BP4 esa o'zgarmaydi.
+- e. y = 1 va a = 0.1 bo'lsa, cross-entropy y = 1, a = 0.9 dagidan katta.
+- f. Cross-entropy ishlatilsa, σ'(z) ≈ 0 bo'lgan chiqish neyroni sekin o'rganadi.
+- g. Deep network'da kichik savollarni dasturchi qo'lda belgilaydi.
+- h. Ko'p qatlamli tarmoqning birinchi qatlamlari odatda qirra va chiziqlarni taniydi.
+- i. Bitta misol uchun quadratic cost ½(y − a)² hech qachon 0.5 dan oshmaydi (y, a ∈ [0, 1]).
+- j. Deep learning'da ham og'irliklar backprop va gradient descent bilan o'rganiladi.
+
+<div style="page-break-before: always"></div>
+
+### Variant J javoblari
+
+### H50 javobi
+**(a)**
+```
+           z = w·1 + b    a        σ'(z) = a(1 − a)
+(i)   w=b=0.5   1         0.731    0.731·0.269 = 0.197
+(ii)  w=b=1.5   3         0.953    0.953·0.047 = 0.045
+```
+Kerakli javob 0. (ii) da neyron 0.953 deyapti, ya'ni qattiqroq adashgan.
+
+**(b) Quadratic:** ∂C/∂b = (a − y)·σ'(z) = a·σ'(z)
+```
+(i)   0.731·0.197 = 0.144
+(ii)  0.953·0.045 = 0.043
+```
+Xato kattaroq bo'lgan (ii) holatda gradient **kichikroq**.
+
+**(c) Cross-entropy:** ∂C/∂b = a − y = a
+```
+(i)   0.731
+(ii)  0.953
+```
+**(d)** (i): 0.731/0.144 = **5.1** barobar, (ii): 0.953/0.043 = **22.2** barobar. Neyron qanchalik to'yingan bo'lsa, farq shunchalik katta.
+
+**(e)** yangi w = b = eski − 0.4·gradient, z = 2·w (chunki x = 1):
+```
+                 Quadratic                           Cross-entropy
+(i)   0.5 − 0.4·0.144 = 0.442              0.5 − 0.4·0.731 = 0.208
+      z = 0.884, a = 0.708  (−0.023)       z = 0.416, a = 0.603  (−0.128)
+(ii)  1.5 − 0.4·0.043 = 1.483              1.5 − 0.4·0.953 = 1.119
+      z = 2.966, a = 0.951  (−0.002)       z = 2.238, a = 0.904  (−0.049)
+```
+**(f)** Quadratic bilan (ii) holatdagi neyron deyarli joyidan qimirlamadi: a atigi 0.002 ga kamaydi. Bu ma'ruzadagi "150 epoxa davomida plato" holati. Cross-entropy bilan esa u 25 barobar ko'proq siljidi. Cross-entropy'da neyron qattiq adashgan sari tezroq o'rganadi, xuddi odam kabi.
+
+### H51 javobi
+**(a)** Had: y = 1 bo'lsa −ln a, y = 0 bo'lsa −ln(1 − a).
+```
+(1, 0.9):   −ln 0.9         = 0.105
+(1, 0.6):   −ln 0.6         = 0.511
+(0, 0.2):   −ln(1 − 0.2)    = −ln 0.8  = 0.223
+(0, 0.95):  −ln(1 − 0.95)   = −ln 0.05 = 2.996
+C = (0.105 + 0.511 + 0.223 + 2.996)/4 = 3.835/4 = 0.959
+```
+**(b)**
+```
+½(1 − 0.9)²  = 0.005      ½(1 − 0.6)² = 0.080
+½(0 − 0.2)²  = 0.020      ½(0 − 0.95)² = 0.451
+O'rtacha = 0.556/4 = 0.139
+```
+**(c)** (0, 0.95): to'g'ri javob 0, model esa 95% ishonch bilan 1 deyapti. Cross-entropy bunday **ishonchli xato**ni qattiq jazolaydi: bu misolning hissasi 2.996, ya'ni jami cost'ning 78% i.
+
+**(d)** y = 0, a = 0.999:
+```
+Cross-entropy:  −ln(0.001) = 6.908
+Quadratic:      ½·(0.999)² = 0.499
+```
+Quadratic cost bitta misol uchun hech qachon ½·1² = **0.5** dan oshmaydi, a → 1 bo'lsa ham. Cross-entropy esa chegarasiz o'sadi (a → 1 da −ln(1 − a) → ∞). Shuning uchun model "ishonch bilan xato qilish"dan tezroq qutuladi.
+
+### H52 javobi
+**(a)**
+```
+x₁: z = 1·1 − 1·0 + 0 =  1   →  a = 0.731   a − y = 0.731 − 1 = −0.269
+x₂: z = 1·0 − 1·1 + 0 = −1   →  a = 0.269   a − y = 0.269 − 1 = −0.731
+x₃: z = 1·1 − 1·1 + 0 =  0   →  a = 0.5     a − y = 0.5 − 0   =  0.5
+```
+**(b)**
+```
+C = (−ln 0.731 − ln 0.269 − ln(1 − 0.5))/3
+  = (0.313 + 1.313 + 0.693)/3 = 2.319/3 = 0.773
+```
+**(c)** ∂C/∂wⱼ = (1/n)·Σ xⱼ·(a − y), ∂C/∂b = (1/n)·Σ (a − y):
+```
+∂C/∂w₁ = (1·(−0.269) + 0·(−0.731) + 1·0.5)/3 =  0.231/3 =  0.077
+∂C/∂w₂ = (0·(−0.269) + 1·(−0.731) + 1·0.5)/3 = −0.231/3 = −0.077
+∂C/∂b  = (−0.269 − 0.731 + 0.5)/3            = −0.5/3   = −0.167
+```
+**(d)**
+```
+w₁ = 1 − 0.6·0.077    = 0.954
+w₂ = −1 + 0.6·0.077   = −0.954
+b  = 0 + 0.6·0.167    = 0.100
+```
+**(e)**
+```
+x₁: z = 0.954 + 0.1            =  1.054  →  a = 0.742  →  −ln 0.742       = 0.298
+x₂: z = −0.954 + 0.1           = −0.854  →  a = 0.299  →  −ln 0.299       = 1.207
+x₃: z = 0.954 − 0.954 + 0.1    =  0.1    →  a = 0.525  →  −ln(1 − 0.525)  = 0.744
+C = (0.298 + 1.207 + 0.744)/3 = 2.249/3 = 0.750       (0.773 → 0.750, kamaydi ✓)
+```
+x₃ uchun cost oshdi (0.693 → 0.744): b oshgani uchun hamma chiqishlar ko'tarildi. Lekin x₁ va x₂ dagi yutuq kattaroq, shuning uchun o'rtacha cost kamaydi.
+
+### H53 javobi
+**(a)** (i) a ∈ (0, 1), shuning uchun ln a < 0 va ln(1 − a) < 0. Qavs ichi manfiy, oldidagi minus ishorasi C ni musbat qiladi. (ii) y = 1, a → 1: C = −ln a → −ln 1 = 0. y = 0, a → 0: C = −ln(1 − a) → 0.
+
+**(b)** C = −[y·ln a + (1 − y)·ln(1 − a)]:
+```
+∂C/∂a = −[y/a − (1 − y)/(1 − a)]
+      = −[y(1 − a) − a(1 − y)] / (a(1 − a))
+      = (a − y)/(a(1 − a))
+```
+**(c)**
+```
+∂C/∂b = (∂C/∂a)·(∂a/∂z)·(∂z/∂b) = (a − y)/(a(1 − a)) · a(1 − a) · 1 = a − y
+```
+Maxrajdagi a(1 − a) σ'(z) ga teng, shuning uchun ular qisqarib ketadi.
+
+**(d)** Quadratic'da ∂C/∂a = a − y, maxraj yo'q. Shuning uchun ∂C/∂b = (a − y)·σ'(z) da σ'(z) ko'paytuvchi bo'lib qoladi. Neyron to'yinsa (a ≈ 0 yoki 1), σ'(z) ≈ 0, ya'ni xato katta bo'lsa ham gradient deyarli 0. Bu sekin o'rganish (learning slowdown) muammosi (H50).
+
+### H54 javobi
+**(a)** Masalan:
+```
+Rasmda avtomobil bormi?
+├── Pastda g'ildiraklar bormi?
+├── Oynalar bormi?
+├── Faralar bormi?
+└── Kuzov (to'rtburchak tana) bormi?
+     ↳ "G'ildirak bormi?" → Doira shakli bormi?
+                           Qora rezina chegara bormi?
+                           O'rtada disk bormi?
+```
+Har bir keyingi savol oddiyroq bo'ladi va oxirida piksellar darajasidagi qirra va chiziqlarga yetib boradi.
+
+**(b)**
+```
+Birinchi qatlamlar:  oddiy narsalar — qirralar, chiziqlar, burchaklar
+O'rta qatlamlar:     ularni birlashtirib shakllar — doira, g'ildirak, oyna
+Oxirgi qatlamlar:    butun obyekt haqida qaror — "avtomobil bor / yo'q"
+```
+**(c)**
+```
+784-30-10:          784·30 + 30 + 30·10 + 10                           = 23 860
+784-30-30-30-10:    784·30 + 30 + 30·30 + 30 + 30·30 + 30 + 30·10 + 10 = 25 720
+```
+Ikkita qo'shimcha yashirin qatlam atigi 1860 ta parametr qo'shadi (+8%), lekin tarmoqqa masalani bosqichma-bosqich bo'lish imkonini beradi.
+
+**(d)** Dasturchi faqat tuzilmani (qatlamlar soni va o'lchami) tanlaydi. Har bir neyron qaysi "kichik savol"ga javob berishini **tarmoq o'zi** o'rganadi: backprop gradientni hisoblaydi, gradient descent og'irliklarni yangilaydi.
+
+**(e)** Og'irliklar avtomatik o'rganilgan va har bir neyron minglab og'irliklarning birgalikdagi natijasi. Neyronning roli odam tushunadigan bitta tushunchaga ("g'ildirak") aniq mos kelmasligi mumkin. Tadqiqotchilar buni vizualizatsiya orqali o'rganishadi, lekin to'liq tushunish hali ham qiyin.
+
+### H55 javobi
+| | Javob | Izoh |
+|---|---|---|
+| a | **F** | Aksincha: qattiq adashganda σ'(z) ≈ 0, shuning uchun juda sekin o'rganadi (H50(b)). |
+| b | **T** | ∂C/∂b = a − y, ∂C/∂wⱼ = xⱼ·(a − y). |
+| c | **F** | Har bir had −ln(son ∈ (0, 1)) > 0, shuning uchun C > 0 (H53(a)). |
+| d | **T** | Faqat chiqish qatlamidagi δᴸ = a − y bo'ladi. Ichki qatlamlar formulasi o'zgarmaydi. |
+| e | **T** | −ln 0.1 = 2.303 > −ln 0.9 = 0.105. |
+| f | **F** | Chiqish qatlamida σ'(z) qisqarib ketadi, shuning uchun to'yingan chiqish neyroni ham tez o'rganadi. |
+| g | **F** | Tarmoq ularni o'zi o'rganadi (H54(d)). |
+| h | **T** | Vizualizatsiyalar shuni ko'rsatadi (H54(b)). |
+| i | **T** | \|y − a\| ≤ 1, shuning uchun ½(y − a)² ≤ 0.5 (H51(d)). |
+| j | **T** | Deep tarmoqlar ham xuddi shu algoritmlar bilan o'qitiladi, faqat qatlamlar ko'proq. |
